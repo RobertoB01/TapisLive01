@@ -72,6 +72,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
     <div class="cell"><div class="lab">Tempo</div><div class="mid" id="tm">0:00</div></div>
     <div class="cell"><div class="lab">Velocità attuale</div><div><span class="mid" id="pc">--</span><span class="unit"> km/h</span></div></div>
     <div class="cell"><div class="lab">Velocità media</div><div><span class="mid" id="pa">--</span><span class="unit"> km/h</span></div></div>
+    <div class="cell" style="grid-column:1/-1"><div class="lab">Distanza (dal tapis)</div><div><span class="mid" id="ds">--</span><span class="unit"> km</span></div></div>
   </div>
 </div>
 
@@ -162,11 +163,11 @@ function goLive(){
   showHR();
 }
 
-var tmDev=null,tmOn=false,hrOk=false;
+var tmDev=null,tmOn=false,hrOk=false,tmDist=null,tmBase=null;
 function checkReady(){$("cont").disabled=!(hrOk&&tmOn)}
 function onTM(e){
   var v=e.target.value,f=v.getUint16(0,true);
-  if(!(f&1))sp=v.getUint16(2,true)/100/3.6;
+  var o=2;if(!(f&1)){sp=v.getUint16(o,true)/100/3.6;o+=2}if(f&2)o+=2;if((f&4)&&o+3<=v.byteLength){tmDist=v.getUint8(o)|(v.getUint8(o+1)<<8)|(v.getUint8(o+2)<<16)}
 }
 async function connectTM(alt){
   if(!navigator.bluetooth){msg("Bluetooth non disponibile in questo browser.");return}
@@ -210,7 +211,7 @@ function showLaps(){
   $("lapsbox").innerHTML=L.length?'<div class="lab">Giri (lap)</div>'+L.map(function(l){return '<div class="bar"><span style="width:80px">Giro '+l.n+'</span><span>'+fmtT(l.dur)+' · FC '+l.fc+' · '+l.v+' km/h</span></div>'}).join(""):"";
 }
 function startRun(){
-  data=[];laps=[];lapStart=0;t0=Date.now();pausedTotal=0;paused=false;
+  data=[];laps=[];lapStart=0;t0=Date.now();pausedTotal=0;paused=false;tmBase=tmDist;
   $("lap").classList.remove("hide");
   $("startb").classList.add("hide");$("pause").classList.remove("hide");msg("");
   clearInterval(timer);timer=setInterval(tick,1000);
@@ -229,10 +230,12 @@ function tick(){
   var d=drift();
   if(d===null){var m=Math.max(0,Math.ceil((600-t)/60));$("drn").textContent="disponibile tra circa "+m+" min"}
   else{$("dr").textContent=(d>0?"+":"")+d.toFixed(1);$("drn").textContent="seconda metà vs prima (dopo 5 min)"}
-  var rec=data.slice(-5).map(function(x){return x.sp}).filter(function(x){return x>.5});
+  var rec=data.slice(-2).map(function(x){return x.sp}).filter(function(x){return x>.5});
   $("pc").textContent=fmtV(avg(rec));
   var all=data.map(function(x){return x.sp}).filter(function(x){return x>.5});
   $("pa").textContent=fmtV(avg(all));
+  if(tmBase===null&&tmDist!==null)tmBase=tmDist;
+  $("ds").textContent=(tmDist!==null&&tmBase!==null)?((tmDist-tmBase)/1000).toFixed(2):"--";
 }
 
 function stop(){
@@ -250,7 +253,7 @@ function summary(){
   var dur=data.length?data[data.length-1].t:0,dd=drift();
   var items=[["Durata",fmtT(dur)],["FC media",hs.length?Math.round(avg(hs))+" bpm":"--"],["FC massima",hs.length?Math.max.apply(null,hs)+" bpm":"--"],
     ["Deriva cardiaca",dd===null?"n.d.":(dd>0?"+":"")+dd.toFixed(1)+" %"],["Velocità media",ps.length?fmtV(avg(ps))+" km/h":"--"],
-    ["Distanza",ps.length?(avg(ps)*ps.length/1000).toFixed(2)+" km":"--"]];
+    ["Distanza",(tmDist!==null&&tmBase!==null)?((tmDist-tmBase)/1000).toFixed(2)+" km":(ps.length?(avg(ps)*ps.length/1000).toFixed(2)+" km":"--")]];
   $("sum").innerHTML=items.map(function(i){return '<div class="cell"><div class="lab">'+i[0]+'</div><div class="mid" style="font-size:44px">'+i[1]+'</div></div>'}).join("");
   var cs=getComputedStyle(document.documentElement);
   draw($("c1"),data.map(function(d){return d.hr||null}),cs.getPropertyValue("--z5"),false,cs);

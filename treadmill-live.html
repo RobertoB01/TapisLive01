@@ -12,12 +12,13 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#0e1013;--fg:#f1f2f4;--card:#181b20;--mut:#979ca6;--line:#2a2e35;--btn:#f1f2f4;--btnfg:#0e1013}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
-body{padding:12px 12px 96px;max-width:900px;margin:0 auto}
+body{padding:12px 12px 110px;max-width:900px;margin:0 auto}
 h1{font-size:22px;margin:4px 0 10px;font-weight:600}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 button{font:inherit;font-size:20px;font-weight:600;padding:12px 18px;border-radius:10px;border:0;background:var(--btn);color:var(--btnfg)}
 button.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
 .row button{flex:1 1 0;padding:clamp(12px,2vh,22px) 6px;font-size:clamp(18px,2.8vh,26px);white-space:nowrap}
+button:disabled{opacity:.35}
 #ctl{position:fixed;left:0;right:0;bottom:0;max-width:900px;margin:0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line);z-index:5}
 #ctl.hide{display:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--z2);outline-offset:2px}
@@ -45,9 +46,16 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 <div class="row" id="top">
   <label for="mx">FC max</label><input id="mx" type="number" inputmode="numeric" value="190" min="120" max="230">
   </div>
-<div class="row" id="ctl">
-  <button id="go">Collega fascia</button>
-  <button id="go2" class="sec">Altre fasce</button>
+<div id="setup">
+  <div class="cell" style="margin:8px 0"><div class="lab">1. Fascia cardiaca</div>
+    <div class="row" style="margin:6px 0"><button id="go">Collega fascia</button><button id="go2" class="sec">Altre fasce</button></div>
+    <div class="lab" id="s1">Non collegata</div></div>
+  <div class="cell" style="margin:8px 0"><div class="lab">2. Tapis roulant</div>
+    <div class="row" style="margin:6px 0"><button id="tp">Cerca tapis</button><button id="tp2" class="sec">Altri tapis</button></div>
+    <div class="lab" id="s2">Non collegato</div></div>
+  <button id="cont" disabled style="width:100%;margin-top:6px">Continua</button>
+</div>
+<div class="row hide" id="ctl">
   <button id="startb" class="hide">Avvia</button>
   <button id="pause" class="sec hide">Pausa</button>
   <button id="lap" class="sec hide">Lap</button>
@@ -111,7 +119,7 @@ function onHR(e){
   showHR();
 }
 function onRSC(e){
-  var v=e.target.value;sp=v.getUint16(1,true)/256;
+  if(tmOn)return;var v=e.target.value;sp=v.getUint16(1,true)/256;
 }
 
 async function connect(alt){
@@ -140,19 +148,48 @@ async function connect(alt){
       await rc.startNotifications();
       pace="frequenza cardiaca e velocità";
     }catch(e){}
-    msg("Collegato: "+pace+". Premi Avvia quando inizi a correre.");
+    hrOk=true;$("s1").textContent="✔ Fascia collegata: "+pace;msg("");checkReady();
     start();
   }catch(err){clearTimeout(tm);var dt=(err&&(err.name||err.message))?((err.name||"")+" "+(err.message||"")):("codice "+String(err));msg("Connessione non riuscita ("+step+"): "+dt.trim())}
 }
 
-function start(){
+function start(){}
+function goLive(){
   data=[];sp=0;paused=false;pausedTotal=0;$("pause").textContent="Pausa";$("tm").textContent="0:00";$("startb").classList.remove("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");
-  $("go").classList.add("hide");$("go2").classList.add("hide");$("stop").classList.remove("hide");
+  $("setup").classList.add("hide");$("ctl").classList.remove("hide");$("stop").classList.remove("hide");
   $("live").classList.remove("hide");$("res").classList.add("hide");
   try{navigator.wakeLock.request("screen").then(function(l){wl=l})}catch(e){}
   showHR();
 }
 
+var tmDev=null,tmOn=false,hrOk=false;
+function checkReady(){$("cont").disabled=!(hrOk&&tmOn)}
+function onTM(e){
+  var v=e.target.value,f=v.getUint16(0,true);
+  if(!(f&1))sp=v.getUint16(2,true)/100/3.6;
+}
+async function connectTM(alt){
+  if(!navigator.bluetooth){msg("Bluetooth non disponibile in questo browser.");return}
+  var st="scelta tapis";
+  var FM="00001826-0000-1000-8000-00805f9b34fb",TD="00002acd-0000-1000-8000-00805f9b34fb";
+  try{
+    msg("Cerco il tapis…");
+    var d=await navigator.bluetooth.requestDevice(alt?{acceptAllDevices:true,optionalServices:[FM]}:{filters:[{services:[FM]}],optionalServices:[FM]});
+    st="collegamento";msg("Tapis scelto, mi collego…");
+    var s=await d.gatt.connect();
+    st="servizio FTMS";
+    var fs=await s.getPrimaryService(FM);
+    st="dati velocità";
+    var c=await fs.getCharacteristic(TD);
+    c.addEventListener("characteristicvaluechanged",onTM);
+    await c.startNotifications();
+    tmDev=d;tmOn=true;
+    $("s2").textContent="✔ Tapis collegato";msg("");checkReady();
+  }catch(err){
+    var dt=(err&&(err.name||err.message))?((err.name||"")+" "+(err.message||"")):("codice "+String(err));
+    msg("Tapis non collegato ("+st+"): "+dt.trim()+(st==="servizio FTMS"||st==="dati velocità"?". Il tapis potrebbe non supportare FTMS o essere già collegato a un’altra app.":""));
+  }
+}
 var laps=[],lapStart=0;
 function mkLap(a,b,n){
   var seg=data.slice(a,b);
@@ -202,6 +239,7 @@ function stop(){
   clearInterval(timer);
   try{if(wl)wl.release()}catch(e){}
   try{if(dev&&dev.gatt.connected)dev.gatt.disconnect()}catch(e){}
+  try{if(tmDev&&tmDev.gatt.connected)tmDev.gatt.disconnect()}catch(e){}tmOn=false;
   $("live").classList.add("hide");$("stop").classList.add("hide");$("pause").classList.add("hide");$("startb").classList.add("hide");$("lap").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
   summary();
 }
@@ -276,11 +314,14 @@ $("go2").onclick=function(){connect(true)};
 $("stop").onclick=stop;
 $("startb").onclick=startRun;
 $("lap").onclick=doLap;
+$("tp").onclick=function(){connectTM(false)};
+$("tp2").onclick=function(){connectTM(true)};
+$("cont").onclick=goLive;
 $("pause").onclick=function(){
   if(!paused){paused=true;pausedAt=Date.now();$("pause").textContent="Riprendi";msg("In pausa: tempo e dati sono fermi.")}
   else{pausedTotal+=Date.now()-pausedAt;paused=false;$("pause").textContent="Pausa";msg("")}
 };
-$("again").onclick=function(){$("res").classList.add("hide");$("go").classList.remove("hide");$("go2").classList.remove("hide");$("ctl").classList.remove("hide");$("ttl").classList.remove("hide");$("top").classList.remove("hide");msg("")};
+$("again").onclick=function(){$("res").classList.add("hide");$("go").classList.remove("hide");$("setup").classList.remove("hide");hrOk=false;tmOn=false;$("s1").textContent="Non collegata";$("s2").textContent="Non collegato";checkReady();$("ttl").classList.remove("hide");$("top").classList.remove("hide");msg("")};
 if(!navigator.bluetooth)msg("Su iPhone apri questa pagina con il browser Bluefy: Safari non supporta il Bluetooth.");
 </script>
 </body>

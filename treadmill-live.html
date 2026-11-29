@@ -66,6 +66,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 <div id="fr" class="hide cell" style="margin:8px 0"><div class="lab">Per il Bluetooth serve aprire questa pagina da sola. Tocca il link qui sotto, oppure copia l’indirizzo e incollalo nella barra di Bluefy.</div><p><a id="frl" target="_blank" rel="noopener" style="color:var(--z2);font-size:24px;font-weight:700">Apri a tutto schermo</a></p><input id="fru" readonly onclick="this.select()" style="width:100%;font-size:16px"></div>
 
 <div id="live" class="hide">
+  <div id="alr" class="hide" style="background:#ff5252;color:#000;border-radius:10px;padding:8px 10px;font-weight:600;margin:6px 0;font-size:18px"></div>
   <div class="hero" id="hero"><div class="lab">Frequenza cardiaca</div><div><span class="big" id="hr">--</span><span class="unit"> bpm</span></div>
   <div class="lab" id="zn">Zona --</div></div>
   <div class="grid">
@@ -118,6 +119,7 @@ function showHR(){
   }
 }
 function onHR(e){
+  lastHrAt=Date.now();
   var v=e.target.value,f=v.getUint8(0);
   hr=(f&1)?v.getUint16(1,true):v.getUint8(1);
   showHR();
@@ -137,6 +139,7 @@ async function connect(alt){
     dev=await navigator.bluetooth.requestDevice(alt?{filters:[{services:["heart_rate"]},{namePrefix:"HRM"},{namePrefix:"Polar"},{namePrefix:"TICKR"},{namePrefix:"Wahoo"},{namePrefix:"Coospo"},{namePrefix:"Magene"},{namePrefix:"Garmin"}],optionalServices:["heart_rate","running_speed_and_cadence"]}:{filters:[{services:["heart_rate"]}],optionalServices:["running_speed_and_cadence"]});
     clearTimeout(tm);
     step="collegamento";msg("Fascia scelta, mi collego…");
+    dev.addEventListener("gattserverdisconnected",function(){onDown("hr")});
     var srv=await dev.gatt.connect();
     step="frequenza cardiaca";msg("Fascia collegata, cerco la frequenza cardiaca…");
     var hs=await srv.getPrimaryService("heart_rate");
@@ -162,13 +165,54 @@ function goLive(){
   data=[];sp=0;paused=false;pausedTotal=0;$("pause").textContent="Pausa";$("tm").textContent="0:00";$("startb").classList.remove("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");
   $("setup").classList.add("hide");$("ctl").classList.remove("hide");$("stop").classList.remove("hide");
   $("live").classList.remove("hide");$("res").classList.add("hide");
+  stopping=false;inLive=true;lastHrAt=Date.now();lastTmAt=Date.now();hrStale=false;tmStale=false;gapIdx=-1;lastDm=null;clearInterval(watchT);watchT=setInterval(watch,1000);
   try{navigator.wakeLock.request("screen").then(function(l){wl=l})}catch(e){}
   showHR();
 }
 
 var tmDev=null,tmOn=false,hrOk=false,tmDist=null,tmBase=null;
+var lastHrAt=0,lastTmAt=0,hrStale=false,tmStale=false,hrBusy=false,tmBusy=false,stopping=false,inLive=false,watchT=null,gapIdx=-1,gapD0=0,lastDm=null;
+var FM0="00001826-0000-1000-8000-00805f9b34fb",TD0="00002acd-0000-1000-8000-00805f9b34fb";
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function reHR(){
+  if(hrBusy||stopping||!dev)return;hrBusy=true;
+  try{
+    if(!dev.gatt.connected)await dev.gatt.connect();
+    var sv=await dev.gatt.getPrimaryService("heart_rate"),ch=await sv.getCharacteristic("heart_rate_measurement");
+    ch.addEventListener("characteristicvaluechanged",onHR);await ch.startNotifications();
+  }catch(e){}
+  await wait(2000);hrBusy=false;
+}
+async function reTM(){
+  if(tmBusy||stopping||!tmDev)return;tmBusy=true;
+  try{
+    if(!tmDev.gatt.connected)await tmDev.gatt.connect();
+    var sv=await tmDev.gatt.getPrimaryService(FM0),ch=await sv.getCharacteristic(TD0);
+    ch.addEventListener("characteristicvaluechanged",onTM);await ch.startNotifications();
+  }catch(e){}
+  await wait(2000);tmBusy=false;
+}
+function watch(){
+  var now=Date.now();
+  hrStale=(now-lastHrAt>8000);
+  tmStale=tmOn&&(now-lastTmAt>8000);
+  var m=[];if(hrStale)m.push("Fascia");if(tmStale)m.push("Tapis");
+  var a=$("alr");
+  if(m.length){a.textContent=m.join(" e ")+(m.length>1?" scollegati":" scollegato")+": riprovo a collegare… I dati mancanti non vengono registrati.";a.classList.remove("hide")}
+  else a.classList.add("hide");
+  if(hrStale)reHR();
+  if(tmStale)reTM();
+}
+function onDown(which){
+  if(stopping)return;
+  if(inLive)return;
+  if(which==="hr"){hrOk=false;$("s1").textContent="Fascia scollegata: ricollegala";}
+  else{tmOn=false;$("s2").textContent="Tapis scollegato: ricollegalo";}
+  checkReady();
+}
 function checkReady(){$("cont").disabled=!(hrOk&&tmOn)}
 function onTM(e){
+  lastTmAt=Date.now();
   var v=e.target.value,f=v.getUint16(0,true);
   var o=2;if(!(f&1)){sp=v.getUint16(o,true)/100/3.6;o+=2}if(f&2)o+=2;if((f&4)&&o+3<=v.byteLength){tmDist=v.getUint8(o)|(v.getUint8(o+1)<<8)|(v.getUint8(o+2)<<16)}
 }
@@ -180,6 +224,7 @@ async function connectTM(alt){
     msg("Cerco il tapis…");
     var d=await navigator.bluetooth.requestDevice(alt?{acceptAllDevices:true,optionalServices:[FM]}:{filters:[{services:[FM]}],optionalServices:[FM]});
     st="collegamento";msg("Tapis scelto, mi collego…");
+    d.addEventListener("gattserverdisconnected",function(){onDown("tm")});
     var s=await d.gatt.connect();
     st="servizio FTMS";
     var fs=await s.getPrimaryService(FM);
@@ -222,7 +267,15 @@ function startRun(){
 function tick(){
   if(paused)return;
   var t=(Date.now()-t0-pausedTotal)/1000;
-  data.push({t:t,hr:hr,sp:sp,dm:(tmDist!==null&&tmBase!==null)?tmDist-tmBase:null});
+  var dmNow=(tmDist!==null&&tmBase!==null)?tmDist-tmBase:null;
+  if(tmStale&&gapIdx<0){gapIdx=data.length;gapD0=lastDm===null?0:lastDm}
+  if(!tmStale&&dmNow!==null)lastDm=dmNow;
+  data.push({t:t,hr:hrStale?0:hr,sp:tmStale?0:sp,dm:tmStale?null:dmNow});
+  if(!tmStale&&gapIdx>=0){
+    var nG=data.length-1-gapIdx;
+    if(nG>0&&dmNow!==null&&dmNow>gapD0){var vg=(dmNow-gapD0)/nG;for(var q=0;q<nG;q++){data[gapIdx+q].sp=vg;data[gapIdx+q].dm=gapD0+(q+1)*vg}}
+    gapIdx=-1;
+  }
   $("tm").textContent=fmtT(t);
   if(hr>0){
     var z=zone(hr);
@@ -242,6 +295,7 @@ function tick(){
 }
 
 function stop(){
+  stopping=true;inLive=false;clearInterval(watchT);$("alr").classList.add("hide");
   clearInterval(timer);
   try{if(wl)wl.release()}catch(e){}
   try{if(dev&&dev.gatt.connected)dev.gatt.disconnect()}catch(e){}

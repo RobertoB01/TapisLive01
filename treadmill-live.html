@@ -5,195 +5,361 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tapis live</title>
 <style>
-:root{--bg:#000;--fg:#fff;--card:#0d0d0d;--mut:#d4d8df;--line:#5a5f69;--btn:#fff;--btnfg:#000;
---z1:#c9ced8;--z2:#38b6ff;--z3:#3dff85;--z4:#ffd60a;--z5:#ff5252;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-
-:root[data-theme="dark"]{--bg:#0e1013;--fg:#f1f2f4;--card:#181b20;--mut:#979ca6;--line:#2a2e35;--btn:#f1f2f4;--btnfg:#0e1013}
+:root{
+  --bg:#000000;--fg:#ffffff;--card:#000000;--mut:#ffffff;--line:#ffffff;--btn:#ffffff;--btnfg:#000000;
+  --z1:#c9ced8;--z2:#38b6ff;--z3:#3dff85;--z4:#ffd60a;--z5:#ff5252;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
-body{padding:12px 12px 110px;max-width:900px;margin:0 auto}
-h1{font-size:22px;margin:4px 0 10px;font-weight:600}
+html,body{margin:0;background:#000000;color:#ffffff;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+body{padding:12px 12px 120px;max-width:900px;margin:0 auto}
+h1{font-size:24px;margin:4px 0 10px;font-weight:700;color:#ffffff}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-button{font:inherit;font-size:20px;font-weight:600;padding:12px 18px;border-radius:10px;border:0;background:var(--btn);color:var(--btnfg)}
-button.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button{font:inherit;font-size:20px;font-weight:700;padding:12px 18px;border-radius:10px;border:2px solid #ffffff;background:#ffffff;color:#000000;cursor:pointer}
+button.sec{background:#000000;color:#ffffff;border:2px solid #ffffff}
 .row button{flex:1 1 0;padding:clamp(12px,2vh,22px) 6px;font-size:clamp(18px,2.8vh,26px);white-space:nowrap}
-button:disabled{opacity:.35}
-#ctl{position:fixed;left:0;right:0;bottom:0;max-width:900px;margin:0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line);z-index:5}
+button:disabled{opacity:.4}
+#ctl{position:fixed;left:0;right:0;bottom:0;max-width:900px;margin:0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#000000;border-top:2px solid #ffffff;z-index:5}
 #ctl.hide{display:none}
-button:focus-visible,input:focus-visible{outline:3px solid var(--z2);outline-offset:2px}
-input{font:inherit;font-size:20px;width:80px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-label{color:var(--mut);font-size:18px}
-#msg{color:var(--mut);font-size:18px;margin:8px 0;min-height:22px}
-.hero{background:var(--card);border-radius:14px;padding:10px 16px;margin:10px 0;border-left:10px solid var(--zc,var(--z1))}
-.lab{color:var(--mut);font-size:clamp(17px,2.6vh,26px);font-weight:600}
-#zn{color:var(--zc,var(--fg));font-weight:700}
-#dr{color:var(--z4)}#pc{color:var(--z2)}#pa{color:var(--z3)}
-.big{font-size:clamp(56px,min(22vw,11vh),200px);line-height:.95;font-weight:700;font-variant-numeric:tabular-nums}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
+input{font:inherit;font-size:20px;width:80px;padding:8px;border-radius:8px;border:2px solid #ffffff;background:#000000;color:#ffffff}
+label,.lab{color:#ffffff;font-size:18px}
+#msg{color:#ffffff;font-size:18px;margin:8px 0;min-height:22px;font-weight:600}
+.hero{background:#000000;border-radius:14px;padding:10px 16px;margin:10px 0;border:2px solid #ffffff}
+.big{font-size:clamp(56px,min(22vw,11vh),200px);line-height:.95;font-weight:700;font-variant-numeric:tabular-nums;color:#ffffff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cell{background:var(--card);border-radius:14px;padding:10px 14px;border:2px solid var(--line)}
-.mid{font-size:clamp(30px,min(10.5vw,6vh),90px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
-.unit{font-size:clamp(18px,3vh,32px);color:var(--mut);font-weight:600}
+.cell{background:#000000;border-radius:14px;padding:10px 14px;border:2px solid #ffffff}
+.mid{font-size:clamp(30px,min(10.5vw,6vh),90px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:#ffffff}
+.unit{font-size:clamp(18px,3vh,32px);color:#ffffff;font-weight:600}
 .hide{display:none}
-.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:20px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:20px;color:#ffffff}
 .bar i{display:block;height:18px;border-radius:4px;min-width:2px}
-canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display:block;margin:6px 0 12px}
 .r1{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin:6px 0}
 .r1 .hero{margin:0}
-.zbox{background:var(--card);border:2px solid var(--zc,var(--z1));border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.zbox{background:#000000;border:2px solid #ffffff;border-radius:14px;display:flex;flex-direction:column;justify-content:center;padding:8px}
+.zsplit{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;text-align:center;margin-top:6px}
+.zhalf{border:1px solid #ffffff;border-radius:10px;padding:6px 4px;min-width:0}
 #live .grid{gap:8px}
 #live .cell{padding:6px 12px}
-#res{--mut:#fff;--line:#fff;--card:#000}
 @keyframes rot{to{transform:rotate(360deg)}}
 .sp{display:none;animation:rot 1.4s linear infinite}
 .sp.on{display:inline-block}
-.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
-.sel{width:100%;font:inherit;font-size:22px;font-weight:600;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-.tb{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-.tb th{text-align:left;border-bottom:2px solid #fff;padding:6px;vertical-align:bottom;line-height:1.15}
-.tb th small{font-weight:400}
-.tb td{padding:8px 6px;border-bottom:1px solid #555;white-space:nowrap}
-.tb th:first-child,.tb td:first-child{position:sticky;left:0;background:#000}
-.tb .k1{color:#38b6ff;font-weight:700}.tb .k2{color:#3dff85}
+.sel{width:100%;font:inherit;font-size:22px;font-weight:700;padding:8px;border-radius:8px;border:2px solid #ffffff;background:#000000;color:#ffffff}
+.tb{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;color:#ffffff}
+.tb th{text-align:left;border-bottom:2px solid #ffffff;padding:6px;vertical-align:bottom;line-height:1.15;color:#ffffff}
+.tb th small{font-weight:400;color:#ffffff}
+.tb td{padding:8px 6px;border-bottom:1px solid #ffffff;white-space:nowrap;color:#ffffff}
+.tb th:first-child,.tb td:first-child{position:sticky;left:0;background:#000000}
+
+/* Storico corse in Connessione */
+.hist-box{max-height:264px;overflow-y:auto;border:2px solid #ffffff;border-radius:12px;background:#000000;margin-top:6px}
+.hist-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #ffffff}
+.hist-row:last-child{border-bottom:0}
+.hist-link{background:#000000;color:#ffffff;border:0;padding:0;text-align:left;font-size:18px;font-weight:700;flex:1;min-width:0}
+.hist-del{background:#000000;color:#ffffff;border:1px solid #ffffff;border-radius:8px;padding:6px 10px;font-size:15px;font-weight:700;flex:none}
+
+/* Barra azioni in fondo al Riepilogo */
+.act-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.act-wrap{position:relative}
+.dl-menu{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:#000000;border:2px solid #ffffff;border-radius:12px;padding:6px;z-index:20;display:flex;flex-direction:column;gap:6px}
+.dl-menu button{width:100%;font-size:18px;padding:10px}
+
 @media print{
- :root,html,body{background:#fff!important;color:#000!important;--bg:#fff;--fg:#000;--card:#fff;--mut:#222;--line:#999;--z1:#555;--z2:#1565c0;--z3:#0a8f3c;--z4:#b8860b;--z5:#c62828}
- body{padding:0}
- #setup,#live,#ctl,#lapov,#top,#ttl,#alr,#msg,#fr,#again,#ted,#tsv,#tin,#tew{display:none!important}
- #res .cell{border-color:#999!important;background:#fff!important;color:#000!important;break-inside:avoid}
- #res .lab,#res .unit,#res .mid,#res .bar span{color:#000!important}
- #res svg{break-inside:avoid}
- #res svg [fill="#fff"]{fill:#000!important}
- #res svg [stroke="#fff"]{stroke:#000!important}
- #res svg [stroke="#444"]{stroke:#bbb!important}
- #res svg [stroke="#ff5252"]{stroke:#c62828!important}#res svg [fill="#ff5252"]{fill:#c62828!important}
- #res svg [stroke="#38b6ff"]{stroke:#1565c0!important}#res svg [fill="#38b6ff"]{fill:#1565c0!important}
- #res svg [stroke="#3dff85"]{stroke:#0a8f3c!important}#res svg [fill="#3dff85"]{fill:#0a8f3c!important}
- #res svg [stroke="#ffd60a"]{stroke:#b8860b!important}#res svg [fill="#ffd60a"]{fill:#b8860b!important}
- #res svg [stroke="#ff9f43"]{stroke:#d2691e!important}#res svg [fill="#ff9f43"]{fill:#d2691e!important}
- .tb th,.tb td{border-color:#999!important}.tb th:first-child,.tb td:first-child{background:#fff!important}
- .tb .k1{color:#1565c0!important}.tb .k2{color:#0a8f3c!important}
- thead{display:table-header-group}
+  :root,html,body{background:#ffffff!important;color:#000000!important}
+  body{padding:0}
+  #setup,#live,#cooldown,#ctl,#lapov,#top,#ttl,#alr,#msg,#fr,#again,#ted,#tsv,#tin,#tew,.act-bar,#backHist{display:none!important}
+  #res .cell{border-color:#000000!important;background:#ffffff!important;color:#000000!important;break-inside:avoid}
+  #res .lab,#res .unit,#res .mid,#res .bar span,.tb th,.tb td{color:#000000!important;border-color:#000000!important}
+  .tb th:first-child,.tb td:first-child{background:#ffffff!important}
+  thead{display:table-header-group}
 }
 </style>
 </head>
 <body>
 <h1 id="ttl">Tapis live</h1>
+
 <div id="top">
   <div class="grid" style="gap:8px;margin:6px 0">
     <div class="cell"><label class="lab" for="rs">FC a riposo</label><select id="rs" class="sel"></select></div>
     <div class="cell"><label class="lab" for="mx">FC max</label><select id="mx" class="sel"></select></div>
   </div>
-  <div class="lab" id="zNote" style="font-size:13px;margin-bottom:6px"></div>
+  <div class="lab" id="zNote" style="font-size:15px;margin-bottom:8px;line-height:1.3"></div>
   <div class="grid" style="gap:8px;margin:6px 0">
     <div class="cell"><label class="lab" for="cp">Critical Power</label><select id="cp" class="sel"></select></div>
     <div class="cell"><label class="lab" for="kg">Peso</label><select id="kg" class="sel"></select></div>
   </div>
 </div>
+
 <div id="setup">
-  <div id="alr2" class="hide" style="background:#ff5252;color:#000;border-radius:10px;padding:8px 10px;font-weight:600;margin:6px 0;font-size:18px"></div>
-  <div class="cell" style="margin:8px 0"><div class="lab">1. Fascia cardiaca</div>
+  <div id="alr2" class="hide" style="background:#000000;color:#ffffff;border:2px solid #ffffff;border-radius:10px;padding:8px 10px;font-weight:700;margin:6px 0;font-size:18px"></div>
+  <div class="cell" style="margin:8px 0">
+    <div class="lab">1. Fascia cardiaca</div>
     <div class="row" style="margin:6px 0"><button id="go">Collega fascia</button><button id="go2" class="sec">Altre fasce</button></div>
-    <div class="lab" id="s1">Non collegata</div></div>
-  <div class="cell" style="margin:8px 0"><div class="lab">2. Tapis roulant</div>
+    <div class="lab" id="s1">Non collegata</div>
+  </div>
+  <div class="cell" style="margin:8px 0">
+    <div class="lab">2. Tapis roulant</div>
     <div class="row" style="margin:6px 0"><button id="tp">Cerca tapis</button><button id="tp2" class="sec">Altri tapis</button></div>
-    <div class="lab" id="s2">Non collegato</div></div>
-  <button id="cont" disabled style="width:100%;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:10px"><svg class="sp" id="sp" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span id="cl">Continua</span></button>
+    <div class="lab" id="s2">Non collegato</div>
+  </div>
+  <button id="cont" disabled style="width:100%;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:10px">
+    <svg class="sp" id="sp" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+    <span id="cl">Continua</span>
+  </button>
+
+  <div class="cell" style="margin:12px 0">
+    <div class="lab">Corse salvate (dall’ultima alla prima)</div>
+    <div id="histBox" class="hist-box"></div>
+  </div>
 </div>
+
 <div class="row hide" id="ctl">
   <button id="startb" class="hide">Avvia</button>
   <button id="pause" class="sec hide">Pausa</button>
   <button id="lap" class="sec hide">Lap</button>
   <button id="stop" class="sec hide">Termina</button>
 </div>
+
 <div id="msg"></div>
-<div id="fr" class="hide cell" style="margin:8px 0"><div class="lab">Per il Bluetooth serve aprire questa pagina da sola. Tocca il link qui sotto, oppure copia l’indirizzo e incollalo nella barra di Bluefy.</div><p><a id="frl" target="_blank" rel="noopener" style="color:var(--z2);font-size:24px;font-weight:700">Apri a tutto schermo</a></p><input id="fru" readonly onclick="this.select()" style="width:100%;font-size:16px"></div>
+<div id="fr" class="hide cell" style="margin:8px 0">
+  <div class="lab">Per il Bluetooth serve aprire questa pagina da sola. Tocca il link qui sotto, oppure copia l’indirizzo e incollalo nella barra di Bluefy.</div>
+  <p><a id="frl" target="_blank" rel="noopener" style="color:#ffffff;text-decoration:underline;font-size:24px;font-weight:700">Apri a tutto schermo</a></p>
+  <input id="fru" readonly onclick="this.select()" style="width:100%;font-size:16px">
+</div>
 
 <div id="live" class="hide">
-  <div id="alr" class="hide" style="background:#ff5252;color:#000;border-radius:10px;padding:8px 10px;font-weight:600;margin:6px 0;font-size:18px"></div>
+  <div id="alr" class="hide" style="background:#000000;color:#ffffff;border:2px solid #ffffff;border-radius:10px;padding:8px 10px;font-weight:700;margin:6px 0;font-size:18px"></div>
   <div class="r1">
-    <div class="hero" id="hero"><div class="lab">Frequenza cardiaca</div><div><span class="big" id="hr">--</span><span class="unit"> bpm</span></div></div>
-    <div class="zbox"><div class="lab">Zona FC</div><div class="mid" id="znn" style="font-size:clamp(44px,min(16vw,9vh),120px)">--</div><div class="lab" id="znp"></div></div>
+    <div class="hero" id="hero">
+      <div class="lab">Frequenza cardiaca</div>
+      <div><span class="big" id="hr">--</span><span class="unit"> bpm</span></div>
+    </div>
+    <div class="zbox">
+      <div class="lab" style="text-align:center">Zona FC (Karvonen)</div>
+      <div class="zsplit">
+        <div class="zhalf">
+          <div class="mid" id="znn" style="font-size:clamp(34px,min(11vw,6.5vh),80px)">--</div>
+          <div class="lab" id="znp" style="font-size:14px">--%</div>
+        </div>
+        <div class="zhalf">
+          <div class="mid" id="zdelta" style="font-size:clamp(24px,min(7.5vw,4.5vh),54px)">--</div>
+          <div class="lab" id="zdeltaLab" style="font-size:14px">vs soglia</div>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="grid">
     <div class="cell"><div class="lab">Durata</div><div class="mid" id="tm">0:00</div></div>
     <div class="cell"><div class="lab">Distanza</div><div><span class="mid" id="ds">--</span><span class="unit"> km</span></div></div>
-    <div class="cell"><div class="lab">Velocità attuale</div><div><span class="mid" id="pc" style="color:var(--z2)">--</span><span class="unit"> km/h</span></div></div>
-    <div class="cell"><div class="lab">Velocità media</div><div><span class="mid" id="pa" style="color:var(--z3)">--</span><span class="unit"> km/h</span></div></div>
-    <div class="cell"><div class="lab">Pendenza attuale</div><div><span class="mid" id="inc" style="color:var(--z4)">--</span><span class="unit"> %</span></div></div>
-    <div class="cell"><div class="lab">Pendenza media</div><div><span class="mid" id="inca" style="color:var(--z4)">--</span><span class="unit"> %</span></div></div>
-    <div class="cell"><div class="lab">Deriva cardiaca</div><div><span class="mid" id="dr" style="color:var(--z4)">--</span><span class="unit"> %</span></div><div class="lab" id="drn" style="font-size:13px">serve almeno 10 min</div></div>
-    <div class="cell"><div class="lab">Efficienza</div><div><span class="mid" id="ef" style="color:var(--z3)">--</span></div><div class="lab" id="efn" style="font-size:13px">disponibile dopo 35'</div></div>
+    <div class="cell"><div class="lab">Velocità attuale</div><div><span class="mid" id="pc">--</span><span class="unit"> km/h</span></div></div>
+    <div class="cell"><div class="lab">Velocità media</div><div><span class="mid" id="pa">--</span><span class="unit"> km/h</span></div></div>
+    <div class="cell"><div class="lab">Pendenza attuale</div><div><span class="mid" id="inc">--</span><span class="unit"> %</span></div></div>
+    <div class="cell"><div class="lab">Pendenza media</div><div><span class="mid" id="inca">--</span><span class="unit"> %</span></div></div>
+    <div class="cell"><div class="lab">Deriva cardiaca</div><div><span class="mid" id="dr">--</span><span class="unit"> %</span></div><div class="lab" id="drn" style="font-size:14px">serve almeno 10 min</div></div>
+    <div class="cell"><div class="lab">Efficienza</div><div><span class="mid" id="ef">--</span></div><div class="lab" id="efn" style="font-size:14px">disponibile dopo 35'</div></div>
   </div>
+</div>
+
+<!-- Finestra Defaticamento / Camminata post-corsa (dopo "Termina") -->
+<div id="cooldown" class="hide">
+  <h1>Defaticamento / Camminata</h1>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0">
+    <div class="cell"><div class="lab">Timer</div><div class="mid" id="cdTm" style="font-size:clamp(26px,8vw,56px)">0:00</div></div>
+    <div class="cell"><div class="lab">Velocità tapis</div><div><span class="mid" id="cdSp" style="font-size:clamp(26px,8vw,56px)">--</span><span class="unit"> km/h</span></div></div>
+    <div class="cell"><div class="lab">Distanza</div><div><span class="mid" id="cdDs" style="font-size:clamp(26px,8vw,56px)">0,00</span><span class="unit"> km</span></div></div>
+  </div>
+  <div class="grid" style="gap:8px;margin:8px 0">
+    <div class="cell"><div class="lab">FC in diretta</div><div><span class="big" id="cdHr" style="font-size:clamp(48px,16vw,120px)">--</span><span class="unit"> bpm</span></div></div>
+    <div class="cell"><div class="lab">% FC (Karvonen)</div><div><span class="big" id="cdPct" style="font-size:clamp(48px,16vw,120px)">--</span><span class="unit"> %</span></div></div>
+  </div>
+  <div class="cell" style="margin:10px 0">
+    <div class="lab" style="margin-bottom:6px">Andamento FC (bande zone Karvonen)</div>
+    <svg id="cdSvg" viewBox="0 0 360 180" width="100%" role="img" aria-label="Andamento frequenza cardiaca durante defaticamento"></svg>
+  </div>
+  <button id="cdDone" style="width:100%;margin-top:10px;padding:16px;font-size:22px">Ok, ho finito</button>
 </div>
 
 <div id="res" class="hide">
   <h1>Riepilogo</h1>
   <div class="lab" id="rdate"></div>
-  <div class="row" id="tvw" style="flex-wrap:nowrap"><div id="rtitle" style="font-size:26px;font-weight:700;flex:1"></div><button id="ted" class="sec" style="flex:none;width:46px;padding:8px" aria-label="Modifica titolo">&#9998;</button></div>
-  <div class="row hide" id="tew" style="flex-wrap:nowrap"><input id="tin" aria-label="Titolo della corsa" style="flex:1;width:auto;min-width:0"><button id="tsv" style="flex:none">Salva</button></div>
+  <div class="row" id="tvw" style="flex-wrap:nowrap;margin-top:4px">
+    <div id="rtitle" style="font-size:26px;font-weight:700;flex:1"></div>
+    <button id="ted" class="sec" style="flex:none;width:46px;padding:8px" aria-label="Modifica titolo">&#9998;</button>
+  </div>
+  <div class="row hide" id="tew" style="flex-wrap:nowrap;margin-top:4px">
+    <input id="tin" aria-label="Titolo della corsa" style="flex:1;width:auto;min-width:0">
+    <button id="tsv" style="flex:none">Salva</button>
+  </div>
   <div class="lab" id="tnote" style="margin-bottom:8px;font-size:14px">Titolo riconosciuto dal profilo di velocità · modificabile</div>
+
   <div style="display:flex;gap:8px"><div id="col1" style="flex:1;min-width:0"></div><div id="col2" style="flex:1;min-width:0"></div></div>
   <div id="row3" style="margin-bottom:8px"></div>
-  <div class="lab">Commento sulla corsa</div><div class="cell" id="cm" style="font-size:22px;line-height:1.3;margin:6px 0 12px"></div>
-  <div class="lab">Frequenza cardiaca</div><svg id="g1" viewBox="0 0 340 158" width="100%" role="img" aria-label="Andamento della frequenza cardiaca"></svg>
-  <div class="lab" style="margin-top:10px">Zone cardiache</div><div id="zb"></div>
-  <div class="lab" style="margin-top:12px">Deriva cardiaca, velocità ed efficienza</div><svg id="g3" viewBox="0 0 340 206" width="100%" role="img" aria-label="Frequenza cardiaca, velocità ed efficienza"></svg>
-  <div class="lab" style="margin-bottom:8px"><span style="color:var(--z5)">&#9632; FC / deriva</span> &nbsp; <span style="color:var(--z2)">&#9632; Velocità</span> &nbsp; <span style="color:var(--z3)">&#9632; Efficienza</span> &nbsp; <span style="color:#ff9f43">&#9632; Inclinazione</span> &nbsp; <span style="color:var(--z4)">&#9474; inizio calo</span></div>
+
+  <div class="lab">Commento sulla corsa</div>
+  <div class="cell" id="cm" style="font-size:22px;line-height:1.3;margin:6px 0 12px"></div>
+
+  <div class="lab">Frequenza cardiaca</div>
+  <svg id="g1" viewBox="0 0 340 158" width="100%" role="img" aria-label="Andamento della frequenza cardiaca"></svg>
+
+  <div class="lab" style="margin-top:10px">Zone cardiache (Karvonen)</div>
+  <div id="zb"></div>
+
+  <div class="lab" style="margin-top:12px">Deriva cardiaca, velocità ed efficienza</div>
+  <svg id="g3" viewBox="0 0 340 206" width="100%" role="img" aria-label="Frequenza cardiaca, velocità ed efficienza"></svg>
+  <div class="lab" style="margin-bottom:8px">
+    <span style="color:#ff5252">&#9632; FC / deriva</span> &nbsp;
+    <span style="color:#38b6ff">&#9632; Velocità</span> &nbsp;
+    <span style="color:#3dff85">&#9632; Efficienza</span> &nbsp;
+    <span style="color:#ff9f43">&#9632; Inclinazione</span> &nbsp;
+    <span style="color:#ffd60a">&#9474; inizio calo</span>
+  </div>
+
   <div id="ph"></div>
   <div id="lapsbox"></div>
-  <p><button id="again">Nuova corsa</button></p>
+
+  <div class="act-bar">
+    <button id="shareBtn" class="sec">Condividi</button>
+    <div class="act-wrap">
+      <div id="dlMenu" class="dl-menu hide">
+        <button type="button" data-fmt="tcx" class="sec">Scarica .TCX</button>
+        <button type="button" data-fmt="fit" class="sec">Scarica .FIT</button>
+        <button type="button" data-fmt="csv" class="sec">Scarica .CSV</button>
+        <button type="button" data-fmt="pdf" class="sec">Scarica .PDF</button>
+      </div>
+      <button id="dlBtn" class="sec" style="width:100%">Scarica file ▾</button>
+    </div>
+    <button id="diaryBtn" class="sec">Diario</button>
+  </div>
+
+  <p><button id="again" style="width:100%">Nuova corsa</button></p>
 </div>
 
-<div id="lapov" class="hide" style="position:fixed;left:0;right:0;top:0;bottom:84px;z-index:4;background:rgba(0,0,0,.82);padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px;overflow:auto">
- <div style="border:3px solid var(--z2);border-radius:16px;background:#000;padding:12px;max-width:700px;margin:0 auto">
-  <div class="lab" id="lapn" style="text-align:center;color:#fff;font-weight:700">LAP</div>
-  <div class="grid" style="margin-top:8px">
-   <div class="cell"><div class="lab">Durata</div><div class="mid" id="lt">0:00</div></div>
-   <div class="cell"><div class="lab">Distanza</div><div><span class="mid" id="ld">--</span><span class="unit"> km</span></div></div>
-   <div class="cell"><div class="lab">Velocità media</div><div><span class="mid" id="lv" style="color:var(--z2)">--</span><span class="unit"> km/h</span></div></div>
-   <div class="cell"><div class="lab">FC media</div><div><span class="mid" id="lf">--</span><span class="unit"> bpm</span></div></div>
-   <div class="cell"><div class="lab">Inclinazione media</div><div><span class="mid" id="li" style="color:var(--z4)">--</span><span class="unit"> %</span></div></div>
-   <div class="cell"><div class="lab">Ascesa totale</div><div><span class="mid" id="la" style="color:var(--z4)">--</span><span class="unit"> m</span></div></div>
+<div id="lapov" class="hide" style="position:fixed;left:0;right:0;top:0;bottom:84px;z-index:4;background:#000000;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px;overflow:auto">
+  <div style="border:3px solid #ffffff;border-radius:16px;background:#000000;padding:12px;max-width:700px;margin:0 auto">
+    <div class="lab" id="lapn" style="text-align:center;color:#ffffff;font-weight:700">LAP</div>
+    <div class="grid" style="margin-top:8px">
+      <div class="cell"><div class="lab">Durata</div><div class="mid" id="lt">0:00</div></div>
+      <div class="cell"><div class="lab">Distanza</div><div><span class="mid" id="ld">--</span><span class="unit"> km</span></div></div>
+      <div class="cell"><div class="lab">Velocità media</div><div><span class="mid" id="lv">--</span><span class="unit"> km/h</span></div></div>
+      <div class="cell">
+        <div class="lab">Zona / FC media</div>
+        <div class="zsplit" style="margin-top:4px">
+          <div class="zhalf">
+            <div class="mid" id="lz" style="font-size:24px">--</div>
+            <div class="lab" id="lf" style="font-size:14px">-- bpm</div>
+          </div>
+          <div class="zhalf">
+            <div class="mid" id="ldelta" style="font-size:22px">--</div>
+            <div class="lab" id="ldeltaLab" style="font-size:13px">vs soglia</div>
+          </div>
+        </div>
+      </div>
+      <div class="cell"><div class="lab">Inclinazione media</div><div><span class="mid" id="li">--</span><span class="unit"> %</span></div></div>
+      <div class="cell"><div class="lab">Ascesa totale</div><div><span class="mid" id="la">--</span><span class="unit"> m</span></div></div>
+    </div>
+    <button id="lapx" style="width:100%;margin-top:12px">Lap (tocca per chiudere)</button>
   </div>
-  <button id="lapx" style="width:100%;margin-top:12px">Lap (tocca per chiudere)</button>
- </div>
 </div>
+
 <script>
 var $=function(i){return document.getElementById(i)};
 var ZC=["--z1","--z2","--z3","--z4","--z5"];
-var data=[],hr=0,sp=0,t0=0,timer=null,dev=null,wl=null,maxHR=190,paused=false,pausedAt=0,pausedTotal=0;
+var ZHEX=["#c9ced8","#38b6ff","#3dff85","#ffd60a","#ff5252"];
+var HIST_KEY="tapis_live_runs_v1";
 
-function zone(h){var p=h/maxHR;return p<.6?1:p<.7?2:p<.8?3:p<.9?4:5}
-function fmtT(s){s=Math.round(s);var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
-function fmtP(v){if(!v||v<.5)return "--";return fmtT(1000/v)}
+var data=[],hr=0,sp=0,t0=0,timer=null,dev=null,wl=null,restHR=60,maxHR=170,paused=false,pausedAt=0,pausedTotal=0;
+var tmDev=null,tmOn=false,hrOk=false,tmDist=null,tmBase=null,tmInc=null,runStart=0,okSince=0;
+var lastHrAt=0,lastTmAt=0,hrStale=false,tmStale=false,hrBusy=false,tmBusy=false,stopping=false,inLive=false,inCooldown=false,watchT=null,gapIdx=-1,gapD0=0,lastDm=null;
+var cdTimer=null,cdStart=0,cdBaseDist=null,cdSamples=[];
+var currentSummaryData=null,currentSummaryMeta=null;
+var FM0="00001826-0000-1000-8000-00805f9b34fb",TD0="00002acd-0000-1000-8000-00805f9b34fb";
+
+function getRestHR(){var v=parseInt($("rs").value);return isNaN(v)?60:v}
+function getMaxHR(){var v=parseInt($("mx").value);return isNaN(v)?170:v}
+
+function karvonenThresholds(rest,max){
+  var r=Math.max(10,max-rest);
+  return [
+    Math.round(rest),
+    Math.round(rest+0.60*r),
+    Math.round(rest+0.70*r),
+    Math.round(rest+0.80*r),
+    Math.round(rest+0.90*r)
+  ];
+}
+function karvonenPct(h,rest,max){
+  var r=Math.max(10,max-rest);
+  return Math.round(((h-rest)/r)*100);
+}
+function zoneKarvonen(h,rest,max){
+  var th=karvonenThresholds(rest,max);
+  if(h<th[1])return 1;
+  if(h<th[2])return 2;
+  if(h<th[3])return 3;
+  if(h<th[4])return 4;
+  return 5;
+}
+function deltaFromThreshold(h,z,rest,max){
+  var th=karvonenThresholds(rest,max);
+  var minBpm=th[z-1];
+  return h-minBpm;
+}
+function fmtDelta(d){
+  if(d===null||d===undefined||isNaN(d))return "--";
+  var r=Math.round(d);
+  return (r>0?"+":"")+r+" bpm";
+}
+
+function fmtT(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
 function fmtV(v){return v>.5?(v*3.6).toFixed(1):"--"}
 function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
+function nf(v,d){return Number(v).toFixed(d).replace(".",",")}
+function msg(t){$("msg").textContent=t}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
 function drift(){
   var a=data.filter(function(d){return d.t>=300&&d.hr>0}).map(function(d){return d.hr});
   if(a.length<300)return null;
   var h=Math.floor(a.length/2),x=avg(a.slice(0,h)),y=avg(a.slice(h));
   return (y-x)/x*100;
 }
-function msg(t){$("msg").textContent=t}
 
 function showHR(){
-  if(hr>0){var z=zone(hr);$("hr").textContent=hr;$("znn").textContent=z;$("znp").textContent=Math.round(hr/maxHR*100)+"% della FC max";
-    $("live").style.setProperty("--zc","var("+ZC[z-1]+")");$("znn").style.color="var("+ZC[z-1]+")"}
+  if(hr>0){
+    var rest=getRestHR(),max=getMaxHR();
+    var z=zoneKarvonen(hr,rest,max);
+    var pct=karvonenPct(hr,rest,max);
+    var dl=deltaFromThreshold(hr,z,rest,max);
+    $("hr").textContent=hr;
+    $("znn").textContent="Z"+z;
+    $("znp").textContent=pct+"% ris.";
+    $("zdelta").textContent=fmtDelta(dl);
+    $("zdeltaLab").textContent="soglia Z"+z;
+  }else{
+    $("hr").textContent="--";
+    $("znn").textContent="--";
+    $("znp").textContent="--%";
+    $("zdelta").textContent="--";
+    $("zdeltaLab").textContent="vs soglia";
+  }
 }
+
 function onHR(e){
   lastHrAt=Date.now();
   var v=e.target.value,f=v.getUint8(0);
   hr=(f&1)?v.getUint16(1,true):v.getUint8(1);
   showHR();
+  if(inCooldown)updateCooldownHR();
 }
 function onRSC(e){
-  if(tmOn)return;var v=e.target.value;sp=v.getUint16(1,true)/256;
+  if(tmOn)return;
+  var v=e.target.value;
+  sp=v.getUint16(1,true)/256;
 }
 
 async function connect(alt){
   if(!navigator.bluetooth){msg("Questo browser non supporta il Bluetooth. Su iPhone apri questa pagina con Bluefy.");return}
-  maxHR=parseInt($("mx").value)||190;
-  try{localStorage.setItem("maxhr",maxHR)}catch(e){}
+  restHR=getRestHR();maxHR=getMaxHR();
   try{
     msg("Cerco la fascia…");
     var step="scelta fascia";var framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
@@ -218,24 +384,28 @@ async function connect(alt){
       pace="frequenza cardiaca e velocità";
     }catch(e){}
     hrOk=true;$("s1").textContent="✔ Fascia collegata: "+pace;msg("");checkReady();
-    start();
-  }catch(err){clearTimeout(tm);var dt=(err&&(err.name||err.message))?((err.name||"")+" "+(err.message||"")):("codice "+String(err));msg("Connessione non riuscita ("+step+"): "+dt.trim())}
+  }catch(err){
+    var dt=(err&&(err.name||err.message))?((err.name||"")+" "+(err.message||"")):("codice "+String(err));
+    msg("Connessione non riuscita ("+step+"): "+dt.trim());
+  }
 }
 
-function start(){}
 function goLive(){
-  data=[];sp=0;paused=false;pausedTotal=0;$("pause").textContent="Pausa";$("tm").textContent="0:00";$("startb").classList.remove("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");
-  $("setup").classList.add("hide");$("ctl").classList.remove("hide");$("stop").classList.remove("hide");
+  restHR=getRestHR();maxHR=getMaxHR();
+  data=[];sp=0;paused=false;pausedTotal=0;
+  $("pause").textContent="Pausa";$("tm").textContent="0:00";
+  $("startb").classList.remove("hide");$("pause").classList.add("hide");$("lap").classList.add("hide");
+  $("ttl").classList.add("hide");$("top").classList.add("hide");
+  $("setup").classList.add("hide");$("cooldown").classList.add("hide");
+  $("ctl").classList.remove("hide");$("stop").classList.remove("hide");
   $("live").classList.remove("hide");$("res").classList.add("hide");
-  stopping=false;inLive=true;lastHrAt=Date.now();lastTmAt=Date.now();hrStale=false;tmStale=false;gapIdx=-1;lastDm=null;clearInterval(watchT);watchT=setInterval(watch,1000);
+  stopping=false;inLive=true;inCooldown=false;
+  lastHrAt=Date.now();lastTmAt=Date.now();hrStale=false;tmStale=false;gapIdx=-1;lastDm=null;
+  clearInterval(watchT);watchT=setInterval(watch,1000);
   try{navigator.wakeLock.request("screen").then(function(l){wl=l})}catch(e){}
   showHR();
 }
 
-var tmDev=null,tmOn=false,hrOk=false,tmDist=null,tmBase=null,tmInc=null,runStart=0,okSince=0;
-var lastHrAt=0,lastTmAt=0,hrStale=false,tmStale=false,hrBusy=false,tmBusy=false,stopping=false,inLive=false,watchT=null,gapIdx=-1,gapD0=0,lastDm=null;
-var FM0="00001826-0000-1000-8000-00805f9b34fb",TD0="00002acd-0000-1000-8000-00805f9b34fb";
-function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 async function reHR(){
   if(hrBusy||stopping||!dev)return;hrBusy=true;
   try{
@@ -267,33 +437,39 @@ function watch(){
 }
 function onDown(which){
   if(stopping)return;
-  if(inLive)return;
+  if(inLive||inCooldown)return;
   if(which==="hr"){hrOk=false;$("s1").textContent="Fascia scollegata: ricollegala";}
   else{tmOn=false;$("s2").textContent="Tapis scollegato: ricollegalo";}
   checkReady();
 }
 function checkReady(){watchSetup()}
 function watchSetup(){
-  if(inLive||$("setup").classList.contains("hide"))return;
+  if(inLive||inCooldown||$("setup").classList.contains("hide"))return;
   var now=Date.now(),hrF=hrOk&&lastHrAt>0&&now-lastHrAt<8000,tmF=tmOn&&lastTmAt>0&&now-lastTmAt<8000,bad=[];
   if(hrOk&&lastHrAt>0&&!hrF)bad.push("Fascia");
   if(tmOn&&lastTmAt>0&&!tmF)bad.push("Tapis");
   var a=$("alr2");
-  if(bad.length){a.textContent=bad.join(" e ")+(bad.length>1?" non inviano":" non invia")+" dati: riprovo a collegare\u2026 Non premere Continua finch\u00e9 questo avviso non sparisce.";a.classList.remove("hide");
-    if(bad.indexOf("Fascia")>=0)reHR();if(bad.indexOf("Tapis")>=0)reTM()}
-  else a.classList.add("hide");
+  if(bad.length){
+    a.textContent=bad.join(" e ")+(bad.length>1?" non inviano":" non invia")+" dati: riprovo a collegare… Non premere Continua finché questo avviso non sparisce.";
+    a.classList.remove("hide");
+    if(bad.indexOf("Fascia")>=0)reHR();if(bad.indexOf("Tapis")>=0)reTM();
+  }else a.classList.add("hide");
   if(hrF&&tmF){if(!okSince)okSince=now}else okSince=0;
   var ready=okSince>0&&now-okSince>=1500;
   $("cont").disabled=!ready;
   var ver=(hrOk||tmOn)&&!ready&&!bad.length;
   $("sp").classList.toggle("on",ver);
-  $("cl").textContent=ready?"Continua":(ver?"Verifico la connessione\u2026":"Continua");
+  $("cl").textContent=ready?"Continua":(ver?"Verifico la connessione…":"Continua");
 }
 setInterval(watchSetup,500);
+
 function onTM(e){
   lastTmAt=Date.now();
   var v=e.target.value,f=v.getUint16(0,true);
-  var o=2;if(!(f&1)){sp=v.getUint16(o,true)/100/3.6;o+=2}if(f&2)o+=2;if((f&4)&&o+3<=v.byteLength){tmDist=v.getUint8(o)|(v.getUint8(o+1)<<8)|(v.getUint8(o+2)<<16);o+=3}
+  var o=2;
+  if(!(f&1)){sp=v.getUint16(o,true)/100/3.6;o+=2}
+  if(f&2)o+=2;
+  if((f&4)&&o+3<=v.byteLength){tmDist=v.getUint8(o)|(v.getUint8(o+1)<<8)|(v.getUint8(o+2)<<16);o+=3}
   if((f&8)&&o+4<=v.byteLength){var ii=v.getInt16(o,true);tmInc=(ii===0x7FFF)?null:ii/10;o+=4}
 }
 async function connectTM(alt){
@@ -319,27 +495,47 @@ async function connectTM(alt){
     msg("Tapis non collegato ("+st+"): "+dt.trim()+(st==="servizio FTMS"||st==="dati velocità"?". Il tapis potrebbe non supportare FTMS o essere già collegato a un’altra app.":""));
   }
 }
+
 var laps=[],lapActive=false;
 function cdOf(dt){var cd=[],c=0;for(var i=0;i<dt.length;i++){var d=dt[i];if(d.dm!==null&&d.dm!==undefined)c=d.dm;else c+=(d.sp>.5?d.sp:0);cd.push(c)}return cd}
 function seg(cd,a,b){
   if(b-a<1)return null;
   var ts=a>0?data[a-1].t:0,du=Math.max(1,data[b-1].t-ts),d0=a>0?cd[a-1]:0,dist=cd[b-1]-d0,h=[],inc=[],asc=0;
-  for(var i=a;i<b;i++){if(data[i].hr>0)h.push(data[i].hr);var g=data[i].inc;
-    if(g!==null&&g!==undefined){inc.push(g);if(g>0){var q=g/100;asc+=(cd[i]-(i>0?cd[i-1]:0))*q/Math.sqrt(1+q*q)}}}
-  return {dur:du,dist:dist/1000,v:dist/du*3.6,fc:h.length?avg(h):null,inc:inc.length?avg(inc):null,asc:inc.length?asc:null}}
+  for(var i=a;i<b;i++){
+    if(data[i].hr>0)h.push(data[i].hr);
+    var g=data[i].inc;
+    if(g!==null&&g!==undefined){inc.push(g);if(g>0){var q=g/100;asc+=(cd[i]-(i>0?cd[i-1]:0))*q/Math.sqrt(1+q*q)}}
+  }
+  return {dur:du,dist:dist/1000,v:dist/du*3.6,fc:h.length?avg(h):null,inc:inc.length?avg(inc):null,asc:inc.length?asc:null}
+}
 function updLapOv(){
   if(!lapActive||!laps.length)return;
   var L=laps[laps.length-1],st=seg(cdOf(data),L.a,data.length);
   $("lapn").textContent="LAP "+laps.length+" in corso";
   if(!st)return;
-  $("lt").textContent=fmtT(st.dur);$("ld").textContent=nf(st.dist,2);$("lv").textContent=nf(st.v,1);
-  $("lf").textContent=st.fc?Math.round(st.fc):"--";$("li").textContent=st.inc===null?"--":nf(st.inc,1);$("la").textContent=st.asc===null?"--":Math.round(st.asc);
+  $("lt").textContent=fmtT(st.dur);
+  $("ld").textContent=nf(st.dist,2);
+  $("lv").textContent=nf(st.v,1);
+  if(st.fc){
+    var fcR=Math.round(st.fc);
+    var zL=zoneKarvonen(fcR,restHR,maxHR);
+    var dlL=deltaFromThreshold(fcR,zL,restHR,maxHR);
+    $("lz").textContent="Z"+zL;
+    $("lf").textContent=fcR+" bpm";
+    $("ldelta").textContent=fmtDelta(dlL);
+    $("ldeltaLab").textContent="soglia Z"+zL;
+  }else{
+    $("lz").textContent="--";$("lf").textContent="-- bpm";$("ldelta").textContent="--";$("ldeltaLab").textContent="vs soglia";
+  }
+  $("li").textContent=st.inc===null?"--":nf(st.inc,1);
+  $("la").textContent=st.asc===null?"--":Math.round(st.asc);
 }
 function doLap(){
   if(paused||data.length<2)return;
   if(!lapActive){laps.push({a:data.length,b:null});lapActive=true;$("lapov").classList.remove("hide");updLapOv()}
   else{laps[laps.length-1].b=data.length;lapActive=false;$("lapov").classList.add("hide")}
 }
+
 function phaseRows(){
   var nl=laps.length,n=data.length;if(!nl||n<2)return null;
   var cd=cdOf(data),L=laps.map(function(l){return {a:l.a,b:l.b===null?n:l.b}}),rows=[],rd=[],k;
@@ -356,18 +552,23 @@ function phaseRows(){
       if(n-e2>=5)rows.push(["Defaticamento",seg(cd,e2,n),0]);
     }else rows.push(["Recupero "+nl,seg(cd,lb,n),2]);
   }
-  return rows}
+  return rows;
+}
 function lapsTable(){
   var rows=phaseRows();if(!rows)return "";
   var h='<div class="lab" style="margin-top:12px">Tabella dei tratti</div><div style="overflow-x:auto"><table class="tb"><thead><tr><th>Fase</th><th>Durata<br><small>min:sec</small></th><th>Distanza<br><small>km</small></th><th>Velocità<br>media<br><small>km/h</small></th><th>FC<br>media<br><small>bpm</small></th></tr></thead><tbody>';
-  rows.forEach(function(r){var q=r[1];if(!q)return;h+='<tr><td class="k'+r[2]+'">'+r[0]+'</td><td>'+fmtT(q.dur)+'</td><td>'+nf(q.dist,2)+'</td><td>'+nf(q.v,1)+'</td><td>'+(q.fc?Math.round(q.fc):"--")+'</td></tr>'});
-  return h+'</tbody></table></div>'}
+  rows.forEach(function(r){var q=r[1];if(!q)return;h+='<tr><td>'+r[0]+'</td><td>'+fmtT(q.dur)+'</td><td>'+nf(q.dist,2)+'</td><td>'+nf(q.v,1)+'</td><td>'+(q.fc?Math.round(q.fc):"--")+'</td></tr>'});
+  return h+'</tbody></table></div>';
+}
+
 function startRun(){
-  runStart=Date.now();data=[];laps=[];lapActive=false;$("lapov").classList.add("hide");t0=Date.now();pausedTotal=0;paused=false;tmBase=tmDist;
+  runStart=Date.now();data=[];laps=[];lapActive=false;$("lapov").classList.add("hide");
+  t0=Date.now();pausedTotal=0;paused=false;tmBase=tmDist;
   $("lap").classList.remove("hide");
   $("startb").classList.add("hide");$("pause").classList.remove("hide");msg("");
   clearInterval(timer);timer=setInterval(tick,1000);
 }
+
 function tick(){
   if(paused)return;
   var t=(Date.now()-t0-pausedTotal)/1000;
@@ -384,13 +585,13 @@ function tick(){
   showHR();updLapOv();
   var d=drift();
   if(d===null){var m=Math.max(0,Math.ceil((600-t)/60));$("drn").textContent="disponibile tra circa "+m+" min"}
-  else{$("dr").textContent=(d>0?"+":"")+d.toFixed(1);$("drn").textContent="seconda metà vs prima (dopo 5 min)"}
+  else{$("dr").textContent=(d>0?"+":"")+nf(d,1);$("drn").textContent="seconda metà vs prima (dopo 5 min)"}
   var rec=data.slice(-2).map(function(x){return x.sp}).filter(function(x){return x>.5});
   $("pc").textContent=fmtV(avg(rec));
   var all=data.map(function(x){return x.sp}).filter(function(x){return x>.5});
   $("pa").textContent=fmtV(avg(all));
   if(tmBase===null&&tmDist!==null)tmBase=tmDist;
-  $("ds").textContent=(tmDist!==null&&tmBase!==null)?((tmDist-tmBase)/1000).toFixed(2):"--";
+  $("ds").textContent=(tmDist!==null&&tmBase!==null)?nf((tmDist-tmBase)/1000,2):"--";
   $("inc").textContent=(tmInc!==null&&!tmStale)?nf(tmInc,1):"--";
   var iv=data.filter(function(x){return x.inc!==null&&x.inc!==undefined}).map(function(x){return x.inc});
   $("inca").textContent=iv.length?nf(avg(iv),1):"--";
@@ -403,61 +604,156 @@ function tick(){
 }
 
 function stop(){
-  stopping=true;inLive=false;lapActive=false;$("lapov").classList.add("hide");clearInterval(watchT);$("alr").classList.add("hide");
-  clearInterval(timer);
-  try{if(wl)wl.release()}catch(e){}
-  try{if(dev&&dev.gatt.connected)dev.gatt.disconnect()}catch(e){}
-  try{if(tmDev&&tmDev.gatt.connected)tmDev.gatt.disconnect()}catch(e){}tmOn=false;
-  $("live").classList.add("hide");$("stop").classList.add("hide");$("pause").classList.add("hide");$("startb").classList.add("hide");$("lap").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
-  msg("");
-  summary();
+  inLive=false;inCooldown=true;lapActive=false;$("lapov").classList.add("hide");
+  clearInterval(timer);paused=false;$("pause").textContent="Pausa";
+  $("live").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.add("hide");
+  $("cooldown").classList.remove("hide");
+  msg("Defaticamento attivo: fascia e tapis restano collegati fino a 'Ok, ho finito'.");
+  cdStart=Date.now();cdBaseDist=tmDist;cdSamples=[];
+  $("cdTm").textContent="0:00";$("cdDs").textContent="0,00";
+  updateCooldownHR();drawCooldownChart();
+  clearInterval(cdTimer);cdTimer=setInterval(tickCooldown,1000);
 }
 
-function nf(v,d){return v.toFixed(d).replace(".",",")}
+function updateCooldownHR(){
+  if(hr>0){
+    var pct=karvonenPct(hr,restHR,maxHR);
+    $("cdHr").textContent=hr;
+    $("cdPct").textContent=pct;
+  }else{
+    $("cdHr").textContent="--";
+    $("cdPct").textContent="--";
+  }
+}
+
+function tickCooldown(){
+  if(!inCooldown)return;
+  var sec=(Date.now()-cdStart)/1000;
+  var distM=(tmDist!==null&&cdBaseDist!==null)?Math.max(0,tmDist-cdBaseDist):0;
+  $("cdTm").textContent=fmtT(sec);
+  $("cdSp").textContent=(!tmStale&&sp>.2)?(sp*3.6).toFixed(1):"--";
+  $("cdDs").textContent=nf(distM/1000,2);
+  updateCooldownHR();
+  cdSamples.push({t:sec,hr:hr>0?hr:null});
+  drawCooldownChart();
+}
+
+function drawCooldownChart(){
+  var svg=$("cdSvg");
+  var W=360,H=180,X0=36,XR=348,Y0=10,YB=156;
+  var minBpm=Math.max(40,restHR-5);
+  var maxBpm=Math.max(minBpm+20,maxHR+5);
+  var th=karvonenThresholds(restHR,maxHR);
+  var bands=[
+    {lo:th[4],hi:maxBpm,col:"#ff5252"},
+    {lo:th[3],hi:th[4],col:"#ffd60a"},
+    {lo:th[2],hi:th[3],col:"#3dff85"},
+    {lo:th[1],hi:th[2],col:"#38b6ff"},
+    {lo:minBpm,hi:th[1],col:"#c9ced8"}
+  ];
+  function yOf(b){
+    var cl=Math.max(minBpm,Math.min(maxBpm,b));
+    return Y0+(maxBpm-cl)/(maxBpm-minBpm)*(YB-Y0);
+  }
+  var out="";
+  bands.forEach(function(b){
+    var topY=yOf(b.hi),botY=yOf(b.lo);
+    var hB=Math.max(1,botY-topY);
+    out+='<rect x="'+X0+'" y="'+topY.toFixed(1)+'" width="'+(XR-X0)+'" height="'+hB.toFixed(1)+'" fill="'+b.col+'" opacity="0.28"/>';
+  });
+  out+='<line x1="'+X0+'" x2="'+XR+'" y1="'+Y0+'" y2="'+Y0+'" stroke="#ffffff"/>';
+  out+='<line x1="'+X0+'" x2="'+XR+'" y1="'+YB+'" y2="'+YB+'" stroke="#ffffff"/>';
+  out+='<text x="2" y="'+(Y0+9)+'" fill="#ffffff" font-size="11">'+maxBpm+'</text>';
+  out+='<text x="2" y="'+(YB+3)+'" fill="#ffffff" font-size="11">'+minBpm+'</text>';
+
+  var valid=cdSamples.filter(function(p){return p.hr!==null});
+  if(valid.length>=2){
+    var tMax=Math.max(10,cdSamples[cdSamples.length-1].t);
+    var pts=[];
+    cdSamples.forEach(function(p){
+      if(p.hr===null)return;
+      var px=X0+(p.t/tMax)*(XR-X0);
+      var py=yOf(p.hr);
+      pts.push(px.toFixed(1)+","+py.toFixed(1));
+    });
+    if(pts.length>=2){
+      out+='<polyline fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" points="'+pts.join(" ")+'"/>';
+    }
+  }
+  var endLabel=cdSamples.length?fmtT(cdSamples[cdSamples.length-1].t):"0:00";
+  out+='<text x="'+X0+'" y="'+(H-4)+'" fill="#ffffff" font-size="11">0:00</text>';
+  out+='<text x="'+XR+'" y="'+(H-4)+'" fill="#ffffff" font-size="11" text-anchor="end">'+endLabel+'</text>';
+  svg.innerHTML=out;
+}
+
+function finishCooldown(){
+  inCooldown=false;stopping=true;
+  clearInterval(cdTimer);clearInterval(watchT);
+  $("alr").classList.add("hide");
+  try{if(wl)wl.release()}catch(e){}
+  try{if(dev&&dev.gatt.connected)dev.gatt.disconnect()}catch(e){}
+  try{if(tmDev&&tmDev.gatt.connected)tmDev.gatt.disconnect()}catch(e){}
+  tmOn=false;hrOk=false;
+  $("cooldown").classList.add("hide");
+  $("res").classList.remove("hide");
+  msg("");
+  summary(true);
+}
+
 function rollMean(a,w){var o=[],s=0,c=0,q=[];for(var i=0;i<a.length;i++){var v=a[i];q.push(v);if(v!==null){s+=v;c++}if(q.length>w){var r=q.shift();if(r!==null){s-=r;c--}}o.push(c?s/c:null)}return o}
 function avgN(a){var s=0,k=0;a.forEach(function(v){if(v!==null){s+=v;k++}});return k?s/k:null}
 function maxN(a){var m=null;a.forEach(function(v){if(v!==null&&(m===null||v>m))m=v});return m}
-function analyze(data,mxh,rest){
-  var n=data.length;if(n<2)return null;
-  var R={n:n,dur:data[n-1].t},i,cd=[],c=0,e=[],hrA=[],spA=[],incA=[];
-  for(i=0;i<n;i++){var d=data[i];
+
+function analyze(dt,mxh,rest){
+  var n=dt.length;if(n<2)return null;
+  var R={n:n,dur:dt[n-1].t},i,cd=[],c=0,e=[],hrA=[],spA=[],incA=[];
+  for(i=0;i<n;i++){
+    var d=dt[i];
     if(d.dm!==null&&d.dm!==undefined)c=d.dm;else c+=(d.sp>.5?d.sp:0);
-    cd.push(c);incA.push(d.inc!==null&&d.inc!==undefined?d.inc:null);hrA.push(d.hr>0?d.hr:null);spA.push(d.sp>.5?d.sp:null);
-    e.push(d.hr>0&&d.sp>.5?d.sp*60/d.hr:null)}
-  var dur=R.dur;R.cd=cd;R.hrA=hrA;R.spA=spA;R.e=e;
+    cd.push(c);
+    incA.push(d.inc!==null&&d.inc!==undefined?d.inc:null);
+    hrA.push(d.hr>0?d.hr:null);
+    spA.push(d.sp>.5?d.sp:null);
+    e.push(d.hr>0&&d.sp>.5?d.sp*60/d.hr:null);
+  }
+  R.cd=cd;R.hrA=hrA;R.spA=spA;R.e=e;R.incA=incA;
   R.fcMed=avgN(hrA);R.fcMax=maxN(hrA);
   var vm=avgN(spA),vx=maxN(rollMean(spA,5));
   R.vm=vm===null?null:vm*3.6;R.vx=vx===null?null:vx*3.6;
   R.dist=cd[n-1]/1000;R.incM=avgN(incA);R.incX=maxN(incA);
-  var sl=0,sk=0,hasInc=false;R.incA=incA;
+  var sl=0,sk=0,hasInc=false;
   for(i=1;i<n;i++)if(incA[i]!==null){hasInc=true;var g=incA[i]/100;if(g>0){sl+=(cd[i]-cd[i-1])*g/Math.sqrt(1+g*g);sk+=cd[i]-cd[i-1]}}
-  R.salita=hasInc?sl:null;R.salKm=hasInc?sk/1000:null;R.em=avgN(e);R.ex=maxN(rollMean(e,30));
-  var a=[];for(i=0;i<n;i++)if(data[i].t>=300&&data[i].hr>0)a.push(data[i].hr);
+  R.salita=hasInc?sl:null;R.salKm=hasInc?sk/1000:null;
+  R.em=avgN(e);R.ex=maxN(rollMean(e,30));
+
+  var a=[];for(i=0;i<n;i++)if(dt[i].t>=300&&dt[i].hr>0)a.push(dt[i].hr);
   R.dd=null;if(a.length>=300){var h=Math.floor(a.length/2),x=avgN(a.slice(0,h)),y=avgN(a.slice(h));R.dd=(y-x)/x*100}
-  var rr=[];for(i=0;i<n;i++)if(data[i].t>=300&&data[i].t<600&&data[i].hr>0)rr.push(data[i].hr);
+
+  var rr=[];for(i=0;i<n;i++)if(dt[i].t>=300&&dt[i].t<600&&dt[i].hr>0)rr.push(dt[i].hr);
   R.ddMax=null;
-  if(dur>=600&&rr.length>=60){var ref=avgN(rr),rm=rollMean(hrA,120),mx=null;
-    for(i=0;i<n;i++)if(data[i].t>=600&&rm[i]!==null){var v=(rm[i]-ref)/ref*100;if(mx===null||v>mx)mx=v}
+  if(R.dur>=600&&rr.length>=60){var ref=avgN(rr),rm=rollMean(hrA,120),mx=null;
+    for(i=0;i<n;i++)if(dt[i].t>=600&&rm[i]!==null){var v=(rm[i]-ref)/ref*100;if(mx===null||v>mx)mx=v}
     R.ddMax=mx}
-  var vs=[],hh=[];
-  for(i=0;i<n;i++)if(data[i].t>=300&&data[i].hr>0&&data[i].sp>.5){var vv=data[i].sp*60,gg=(incA[i]||0)/100;vs.push(0.2*vv+0.9*vv*gg+3.5);hh.push(data[i].hr)}
-  R.vo2=null;
-  if(vs.length>=120){var vo=avgN(vs),hm=avgN(hh);
-    if(hm>rest+10&&mxh>rest+20){var est=vo*(mxh-rest)/(hm-rest);if(est>=15&&est<=85)R.vo2=est}}
-  var tr=0;
-  for(i=1;i<n;i++)if(data[i].hr>0){var dt=Math.min(5,data[i].t-data[i-1].t)/60,hr2=Math.max(0,Math.min(1,(data[i].hr-rest)/(mxh-rest)));tr+=dt*hr2*0.64*Math.exp(1.92*hr2)}
+
+  var tr=0,karvR=Math.max(10,mxh-rest);
+  for(i=1;i<n;i++)if(dt[i].hr>0){
+    var dts=Math.min(5,dt[i].t-dt[i-1].t)/60;
+    var hr2=Math.max(0,Math.min(1,(dt[i].hr-rest)/karvR));
+    tr+=dts*hr2*0.64*Math.exp(1.92*hr2);
+  }
   R.trimp=tr;
+
   var sp=spA.filter(function(v){return v!==null}).sort(function(p,q){return p-q}),groups=[];
-  R.ph="nd";R.title="Corsa "+Math.round(dur/60)+"'";R.effs=null;
+  R.ph="nd";R.title="Corsa "+Math.round(R.dur/60)+"'";R.effs=null;
   if(sp.length>60){
     var p20=sp[Math.floor(sp.length*.2)],p80=sp[Math.min(sp.length-1,Math.floor(sp.length*.95))];
-    if((p80-p20)*3.6<1.5){if(dur>=2100)for(var s0=600;s0+300<=dur;s0+=300)groups.push([s0,s0+300])}
+    if((p80-p20)*3.6<1.5){if(R.dur>=2100)for(var s0=600;s0+300<=R.dur;s0+=300)groups.push([s0,s0+300])}
     else{var thr=(p20+p80)/2,segs=[],cur=null;
-      for(i=0;i<n;i++)if(data[i].sp>thr){if(cur&&data[i].t-cur[1]<=10)cur[1]=data[i].t;else{cur=[data[i].t,data[i].t];segs.push(cur)}}
+      for(i=0;i<n;i++)if(dt[i].sp>thr){if(cur&&dt[i].t-cur[1]<=10)cur[1]=dt[i].t;else{cur=[dt[i].t,dt[i].t];segs.push(cur)}}
       R.effs=segs.filter(function(g){return g[1]-g[0]>=15});groups=R.effs.map(function(g){return [g[0],g[1]+1]})}
   }
   if(sp.length>60){
-    var mins=Math.round(dur/60),steady=(p80-p20)*3.6<1.5,k20=Math.max(1,Math.floor(sp.length*0.2)),sT=spA.filter(function(v){return v!==null});
+    var mins=Math.round(R.dur/60),steady=(p80-p20)*3.6<1.5,k20=Math.max(1,Math.floor(sp.length*0.2)),sT=spA.filter(function(v){return v!==null});
     var prog=(avgN(sT.slice(-k20))-avgN(sT.slice(0,k20)))*3.6>=1.5;
     if(!steady&&R.effs&&R.effs.length>=3){
       var du=R.effs.map(function(g){return g[1]-g[0]+1}).sort(function(p,q){return p-q}),md=du[Math.floor(du.length/2)],nE=R.effs.length;
@@ -467,59 +763,81 @@ function analyze(data,mxh,rest){
     }else if(!steady&&prog)R.title="Progressivo "+mins+"'";
     else if(!steady)R.title="Corsa variata "+mins+"'";
   }
+
   var er=[],el=[];
-  for(i=0;i<n;i++){if(data[i].t>=300&&data[i].t<900&&e[i]!==null)er.push(e[i]);if(data[i].t>=dur-600&&e[i]!==null)el.push(e[i])}
-  R.effVar=(dur>=1500&&er.length>=60&&el.length>=60)?(avgN(el)/avgN(er)-1)*100:null;
+  for(i=0;i<n;i++){if(dt[i].t>=300&&dt[i].t<900&&e[i]!==null)er.push(e[i]);if(dt[i].t>=R.dur-600&&e[i]!==null)el.push(e[i])}
+  R.effVar=(R.dur>=1500&&er.length>=60&&el.length>=60)?(avgN(el)/avgN(er)-1)*100:null;
+
   if(groups.length>=5){
-    var ge=groups.map(function(g){var s=[];for(var j=0;j<n;j++)if(data[j].t>=g[0]&&data[j].t<g[1])s.push(e[j]);return avgN(s)});
+    var ge=groups.map(function(g){var s=[];for(var j=0;j<n;j++)if(dt[j].t>=g[0]&&dt[j].t<g[1])s.push(e[j]);return avgN(s)});
     if(ge.every(function(v){return v!==null})){
       var ref3=(ge[0]+ge[1]+ge[2])/3;R.ph="ok";R.tf=null;
       for(var k=3;k<ge.length;k++)if(ge[k]<0.96*ref3){R.tf=groups[k][0];break}}
   }
   if(R.ph==="ok"){
-    var t1=R.tf===null?dur:R.tf,j2=0;while(j2<n-1&&data[j2].t<t1)j2++;
+    var t1=R.tf===null?R.dur:R.tf,j2=0;while(j2<n-1&&dt[j2].t<t1)j2++;
     R.t1=t1;R.d1=cd[j2]/1000;R.v1=R.d1/(t1/3600);
-    if(R.tf!==null){R.t2=dur-t1;R.d2=(cd[n-1]-cd[j2])/1000;R.v2=R.t2>0?R.d2/(R.t2/3600):null}}
-  return R}
-function distAt(R,data,m){var j=0;while(j<R.n-1&&data[j].t<m*60)j++;return R.cd[j]/1000}
-function axisSvg(R,data,y,X0,W){
-  var o='<line x1="'+X0+'" x2="'+(X0+W)+'" y1="'+y+'" y2="'+y+'" stroke="#fff"/><text x="2" y="'+(y+16)+'" fill="#fff" font-size="11">min</text><text x="2" y="'+(y+32)+'" fill="#fff" font-size="11">km</text>';
+    if(R.tf!==null){R.t2=R.dur-t1;R.d2=(cd[n-1]-cd[j2])/1000;R.v2=R.t2>0?R.d2/(R.t2/3600):null}
+  }
+  return R;
+}
+
+function distAt(R,dt,m){var j=0;while(j<R.n-1&&dt[j].t<m*60)j++;return R.cd[j]/1000}
+function axisSvg(R,dt,y,X0,W){
+  var o='<line x1="'+X0+'" x2="'+(X0+W)+'" y1="'+y+'" y2="'+y+'" stroke="#ffffff"/><text x="2" y="'+(y+16)+'" fill="#ffffff" font-size="11">min</text><text x="2" y="'+(y+32)+'" fill="#ffffff" font-size="11">km</text>';
   var tm=R.dur/60,t=[];for(var m=0;m<=tm;m+=10)t.push(m);
   if(t.length>1&&tm-t[t.length-1]<5)t.pop();
   t.push(tm);
-  t.forEach(function(m){var x=(X0+m/tm*W).toFixed(1);
-    o+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#fff"/><text x="'+x+'" y="'+(y+16)+'" fill="#fff" font-size="11" text-anchor="middle">'+Math.round(m)+"'</text><text x=\""+x+'" y="'+(y+32)+'" fill="#fff" font-size="11" text-anchor="middle">'+nf(distAt(R,data,m),1)+'</text>'});
-  return o}
-function lineSvg(R,data,arr,y0,y1,col,X0,W){
+  t.forEach(function(m){
+    var x=(X0+m/tm*W).toFixed(1);
+    o+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#ffffff"/><text x="'+x+'" y="'+(y+16)+'" fill="#ffffff" font-size="11" text-anchor="middle">'+Math.round(m)+"'</text><text x=""+x+'" y="'+(y+32)+'" fill="#ffffff" font-size="11" text-anchor="middle">'+nf(distAt(R,dt,m),1)+'</text>';
+  });
+  return o;
+}
+function lineSvg(R,dt,arr,y0,y1,col,X0,W){
   var v=arr.filter(function(q){return q!==null});if(v.length<2)return "";
   var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);if(hi-lo<1e-6){lo-=.5;hi+=.5}
   var st=Math.max(1,Math.floor(R.n/300)),p=[];
-  for(var i=0;i<R.n;i+=st)if(arr[i]!==null)p.push((X0+data[i].t/R.dur*W).toFixed(1)+","+(y0+(hi-arr[i])/(hi-lo)*(y1-y0)).toFixed(1));
-  return '<polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" points="'+p.join(" ")+'"/>'}
-function charts(R,data){
+  for(var i=0;i<R.n;i+=st)if(arr[i]!==null)p.push((X0+dt[i].t/R.dur*W).toFixed(1)+","+(y0+(hi-arr[i])/(hi-lo)*(y1-y0)).toFixed(1));
+  return '<polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" points="'+p.join(" ")+'"/>';
+}
+
+function charts(R,dt){
   var X0=34,W=300,hrS=rollMean(R.hrA,5),spS=rollMean(R.spA,5).map(function(q){return q===null?null:q*3.6}),efS=rollMean(R.e,30);
-  var g1='';for(var k=0;k<4;k++)g1+='<line x1="'+X0+'" x2="334" y1="'+(10+k*30)+'" y2="'+(10+k*30)+'" stroke="#444"/>';
+  var g1='';for(var k=0;k<4;k++)g1+='<line x1="'+X0+'" x2="334" y1="'+(10+k*30)+'" y2="'+(10+k*30)+'" stroke="#ffffff" opacity="0.35"/>';
   var hv=hrS.filter(function(q){return q!==null});
-  if(hv.length>1)g1+='<text x="2" y="14" fill="#fff" font-size="11">'+Math.round(Math.max.apply(null,hv))+'</text><text x="2" y="104" fill="#fff" font-size="11">'+Math.round(Math.min.apply(null,hv))+'</text>';
-  g1+=lineSvg(R,data,hrS,10,100,"#fff",X0,W)+axisSvg(R,data,120,X0,W);
+  if(hv.length>1)g1+='<text x="2" y="14" fill="#ffffff" font-size="11">'+Math.round(Math.max.apply(null,hv))+'</text><text x="2" y="104" fill="#ffffff" font-size="11">'+Math.round(Math.min.apply(null,hv))+'</text>';
+  g1+=lineSvg(R,dt,hrS,10,100,"#ffffff",X0,W)+axisSvg(R,dt,120,X0,W);
+
   var incS=rollMean(R.incA,5);var g3="";
-  if(R.ph==="ok"&&R.tf!==null){var xt=X0+R.tf/R.dur*W;
-    g3+='<rect x="'+xt.toFixed(1)+'" y="4" width="'+(334-xt).toFixed(1)+'" height="164" fill="#ff5252" opacity="0.12"/>'}
-  g3+=lineSvg(R,data,hrS,6,50,"#ff5252",X0,W)+lineSvg(R,data,spS,54,84,"#38b6ff",X0,W)+lineSvg(R,data,incS,88,114,"#ff9f43",X0,W)+lineSvg(R,data,efS,120,160,"#3dff85",X0,W)+
-   '<text x="2" y="14" fill="#ff5252" font-size="11">FC</text><text x="2" y="70" fill="#38b6ff" font-size="11">km/h</text><text x="2" y="104" fill="#ff9f43" font-size="11">incl.</text><text x="2" y="142" fill="#3dff85" font-size="11">eff.</text>';
-  if(R.ph==="ok"&&R.tf!==null){var xl=(X0+R.tf/R.dur*W).toFixed(1);
-    g3+='<line x1="'+xl+'" x2="'+xl+'" y1="4" y2="168" stroke="#ffd60a" stroke-width="2" stroke-dasharray="5 3"/><text x="'+(xl-4)+'" y="16" fill="#ffd60a" font-size="11" text-anchor="end">calo '+Math.round(R.tf/60)+"'</text>"}
-  g3+=axisSvg(R,data,168,X0,W);
-  return [g1,g3]}
-function barH(pos,segs,cap){return '<div style="position:relative"><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:6px 0 3px">'+segs.map(function(q){return '<span style="display:block;width:'+q[0]+'%;background:'+q[1]+'"></span>'}).join("")+'</div><div style="position:absolute;top:-3px;left:'+pos.toFixed(0)+'%;width:3px;height:14px;background:#fff;border-radius:2px"></div></div><div class="lab" style="font-size:12px">'+cap+'</div>'}
+  if(R.ph==="ok"&&R.tf!==null){
+    var xt=X0+R.tf/R.dur*W;
+    g3+='<rect x="'+xt.toFixed(1)+'" y="4" width="'+(334-xt).toFixed(1)+'" height="164" fill="#ff5252" opacity="0.14"/>';
+  }
+  g3+=lineSvg(R,dt,hrS,6,50,"#ff5252",X0,W)+lineSvg(R,dt,spS,54,84,"#38b6ff",X0,W)+lineSvg(R,dt,incS,88,114,"#ff9f43",X0,W)+lineSvg(R,dt,efS,120,160,"#3dff85",X0,W)+
+   '<text x="2" y="14" fill="#ffffff" font-size="11">FC</text><text x="2" y="70" fill="#ffffff" font-size="11">km/h</text><text x="2" y="104" fill="#ffffff" font-size="11">incl.</text><text x="2" y="142" fill="#ffffff" font-size="11">eff.</text>';
+  if(R.ph==="ok"&&R.tf!==null){
+    var xl=(X0+R.tf/R.dur*W).toFixed(1);
+    g3+='<line x1="'+xl+'" x2="'+xl+'" y1="4" y2="168" stroke="#ffd60a" stroke-width="2" stroke-dasharray="5 3"/><text x="'+(xl-4)+'" y="16" fill="#ffffff" font-size="11" text-anchor="end">calo '+Math.round(R.tf/60)+"'</text>";
+  }
+  g3+=axisSvg(R,dt,168,X0,W);
+  return [g1,g3];
+}
+
+function barH(pos,segs,cap){
+  return '<div style="position:relative"><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:6px 0 3px">'+segs.map(function(q){return '<span style="display:block;width:'+q[0]+'%;background:'+q[1]+'"></span>'}).join("")+'</div><div style="position:absolute;top:-3px;left:'+pos.toFixed(0)+'%;width:3px;height:14px;background:#ffffff;border-radius:2px"></div></div><div class="lab" style="font-size:13px">'+cap+'</div>';
+}
 function driftBar(v){if(v===null)return "";return barH(Math.max(0,Math.min(100,v/15*100)),[[33,"#3dff85"],[33,"#ffd60a"],[34,"#ff5252"]],v<5?"Buona: sotto il 5%":(v<=10?"Moderata: 5-10%":"Alta: oltre il 10%"))}
 function effBar(v){if(v===null)return "";return barH(Math.max(0,Math.min(100,(v+16)/30*100)),[[20,"#ff5252"],[20,"#ffd60a"],[60,"#3dff85"]],(v>0?"+":"")+nf(v,0)+"% (ultimi 10' vs inizio)")}
-function cellH(l,v,u,x,fs){return '<div class="cell" style="margin-bottom:8px"><div class="lab">'+l+'</div><div class="mid" style="font-size:'+(fs||30)+'px">'+v+(u?' <span class="unit" style="font-size:'+Math.round((fs||30)*0.55)+'px">'+u+'</span>':'')+'</div>'+(x||'')+'</div>'}
+function cellH(l,v,u,x,fs){
+  return '<div class="cell" style="margin-bottom:8px"><div class="lab">'+l+'</div><div class="mid" style="font-size:'+(fs||30)+'px">'+v+(u?' <span class="unit" style="font-size:'+Math.round((fs||30)*0.55)+'px">'+u+'</span>':'')+'</div>'+(x||'')+'</div>';
+}
+
 function metricsHtml(R){
   var na="--",pc=function(v){return v?fmtT(3600/v):na},sg=function(v){return v===null?"n.d.":(v>0?"+":"")+nf(v,1)},inc=function(v){return v===null?na:nf(v,1)};
   var c1=cellH("Durata",fmtT(R.dur),"")+cellH("Velocità media",R.vm?nf(R.vm,1):na,"km/h")+cellH("Passo medio",pc(R.vm),"/km")+
     cellH("FC media",R.fcMed?Math.round(R.fcMed):na,"bpm")+cellH("Deriva media",sg(R.dd),R.dd===null?"":"%",driftBar(R.dd))+
-    cellH("Efficienza media",R.em?nf(R.em,2):na,"",effBar(R.effVar))+cellH("VO2max (stima)",R.vo2?Math.round(R.vo2):na,"ml/kg/min");
+    cellH("Efficienza media",R.em?nf(R.em,2):na,"",effBar(R.effVar));
   var c2=cellH("Distanza",nf(R.dist,2),"km")+cellH("Velocità massima",R.vx?nf(R.vx,1):na,"km/h")+cellH("Passo massimo",pc(R.vx),"/km")+
     cellH("FC massima",R.fcMax?Math.round(R.fcMax):na,"bpm")+cellH("Deriva massima",sg(R.ddMax),R.ddMax===null?"":"%",driftBar(R.ddMax))+
     cellH("Efficienza massima",R.ex?nf(R.ex,2):na,"")+cellH("Inclinazione massima",inc(R.incX),R.incX===null?"":"%")+cellH("Carico (TRIMP)",Math.round(R.trimp),"");
@@ -527,89 +845,384 @@ function metricsHtml(R){
   var r3='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'+
     cellH("Inclinazione media",inc(R.incM),R.incM===null?"":"%","",24)+cellH("Ascesa totale",R.salita===null?na:Math.round(R.salita),R.salita===null?"":"m","",24)+
     cellH("Salita totale",R.salKm===null?na:nf(R.salKm,2),R.salKm===null?"":"km",pct,24)+'</div>';
-  return [c1,c2,r3]}
+  return [c1,c2,r3];
+}
+
 function phasesHtml(R){
   if(R.ph!=="ok")return '<div class="lab">Dati insufficienti per riconoscere il calo: servono una corsa regolare di almeno 35 minuti oppure almeno 5 ripetute o allunghi.</div>';
   var n2=R.tf===null;
-  var h='<div class="lab" style="font-weight:700">Fase di tenuta</div><div class="lab" style="color:var(--z5)">Fase di calo</div>';
+  var h='<div class="lab" style="font-weight:700">Fase di tenuta</div><div class="lab" style="font-weight:700">Fase di calo</div>';
   h+=cellH("Distanza",nf(R.d1,2),"km")+(n2?cellH("Distanza","--",""):cellH("Distanza",nf(R.d2,2),"km"));
   h+=cellH("Tempo",fmtT(R.t1),"")+(n2?cellH("Tempo","--",""):cellH("Tempo",fmtT(R.t2),""));
   h+=cellH("Velocità",nf(R.v1,1),"km/h")+(n2?cellH("Velocità","--",""):cellH("Velocità",R.v2?nf(R.v2,1):"--","km/h"));
-  return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px">'+h+'</div>'+(n2?'<div class="lab">Nessun calo riconosciuto: tutta la corsa è di tenuta.</div>':'')}
+  return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px">'+h+'</div>'+(n2?'<div class="lab">Nessun calo riconosciuto: tutta la corsa è di tenuta.</div>':'');
+}
 
-function summary(){
-  var hs=data.filter(function(d){return d.hr>0}).map(function(d){return d.hr});
-  var ps=data.filter(function(d){return d.sp>.5}).map(function(d){return d.sp});
-  var dur=data.length?data[data.length-1].t:0,dd=drift();
-  var zt=[0,0,0,0,0];hs.forEach(function(h){zt[zone(h)-1]++});
+function renderSummaryFromRecord(rec, shouldSave){
+  var dt=rec.data||[];
+  var rHR=rec.restHR||60, mHR=rec.maxHR||170;
+  var hs=dt.filter(function(d){return d.hr>0}).map(function(d){return d.hr});
+  var ps=dt.filter(function(d){return d.sp>.5}).map(function(d){return d.sp});
+  var dur=dt.length?dt[dt.length-1].t:0;
+
+  var dd=null;
+  var aD=dt.filter(function(d){return d.t>=300&&d.hr>0}).map(function(d){return d.hr});
+  if(aD.length>=300){var h=Math.floor(aD.length/2),x=avg(aD.slice(0,h)),y=avg(aD.slice(h));dd=(y-x)/x*100}
+
+  var zt=[0,0,0,0,0];
+  hs.forEach(function(h){zt[zoneKarvonen(h,rHR,mHR)-1]++});
   var mx=Math.max.apply(null,zt.concat([1]));
-  $("zb").innerHTML=zt.map(function(n,i){return '<div class="bar"><span style="width:60px">Zona '+(i+1)+'</span><i style="width:'+Math.round(n/mx*55)+'%;background:var('+ZC[i]+')"></i><span>'+fmtT(n)+'</span></div>'}).reverse().join("");
-  var rest=parseInt($("rs").value)||60;
-  var R=data.length>1?analyze(data,maxHR,rest):null;
-  if(R){var m=metricsHtml(R);$("col1").innerHTML=m[0];$("col2").innerHTML=m[1];$("row3").innerHTML=m[2];var c=charts(R,data);$("g1").innerHTML=c[0];$("g3").innerHTML=c[1];$("ph").innerHTML=phasesHtml(R)}
-  else{$("col1").innerHTML="";$("col2").innerHTML="";$("row3").innerHTML="";$("g1").innerHTML="";$("g3").innerHTML="";$("ph").innerHTML='<div class="lab">Nessun dato registrato.</div>'}
-  $("rtitle").textContent=R?R.title:"Corsa";
-  try{$("rdate").textContent=new Date(runStart).toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){}
+  $("zb").innerHTML=zt.map(function(n,i){
+    return '<div class="bar"><span style="width:62px">Zona '+(i+1)+'</span><i style="width:'+Math.round(n/mx*55)+'%;background:'+ZHEX[i]+'"></i><span>'+fmtT(n)+'</span></div>';
+  }).reverse().join("");
+
+  var R=dt.length>1?analyze(dt,mHR,rHR):null;
+  if(R){
+    var m=metricsHtml(R);$("col1").innerHTML=m[0];$("col2").innerHTML=m[1];$("row3").innerHTML=m[2];
+    var c=charts(R,dt);$("g1").innerHTML=c[0];$("g3").innerHTML=c[1];$("ph").innerHTML=phasesHtml(R);
+  }else{
+    $("col1").innerHTML="";$("col2").innerHTML="";$("row3").innerHTML="";$("g1").innerHTML="";$("g3").innerHTML="";
+    $("ph").innerHTML='<div class="lab">Nessun dato registrato.</div>';
+  }
+
+  var autoTitle=R?R.title:"Corsa";
+  $("rtitle").textContent=rec.title||autoTitle;
+  $("tnote").textContent=rec.customTitle?"Titolo modificato da te":"Titolo riconosciuto dal profilo di velocità · modificabile";
+  try{
+    $("rdate").textContent=new Date(rec.startAt||Date.now()).toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  }catch(e){$("rdate").textContent=""}
+
   $("tvw").classList.remove("hide");$("tew").classList.add("hide");
-  $("lapsbox").innerHTML=lapsTable();comment(hs,ps,dur,dd,zt);
+  $("lapsbox").innerHTML=lapsTable();
+
+  var z=zt.indexOf(Math.max.apply(null,zt))+1;
+  $("cm").textContent="Corsa di "+Math.round(dur/60)+" minuti"+(hs.length?", FC media "+Math.round(avg(hs))+" bpm (Karvonen), per lo più in zona "+z:"")+(dd===null?".":". Deriva cardiaca "+(dd>0?"+":"")+nf(dd,1)+"%.");
+
+  currentSummaryData=rec;
+  currentSummaryMeta={R:R,dur:dur,hs:hs,ps:ps,dd:dd,zt:zt};
+  if(shouldSave&&dt.length>1){saveRunRecord(rec)}
 }
 
-function blocks(){
-  var g=[];
-  data.forEach(function(d){var k=Math.floor(d.t/300);(g[k]=g[k]||[]).push(d)});
-  return g.map(function(b){
-    var h=b.filter(function(x){return x.hr>0}).map(function(x){return x.hr});
-    var s=b.filter(function(x){return x.sp>.5}).map(function(x){return x.sp});
-    return {fcMedia:h.length?Math.round(avg(h)):null,velocitaKmh:s.length?fmtV(avg(s)):null}});
+function summary(shouldSave){
+  var rec={
+    id:String(Date.now())+"_"+Math.random().toString(36).slice(2,6),
+    startAt:runStart||Date.now(),
+    restHR:restHR,
+    maxHR:maxHR,
+    title:null,
+    customTitle:false,
+    data:data.slice()
+  };
+  renderSummaryFromRecord(rec,!!shouldSave);
 }
-async function comment(hs,ps,dur,dd,zt){
-  var box=$("cm"),z=zt.indexOf(Math.max.apply(null,zt))+1;
-  var loc="Corsa di "+Math.round(dur/60)+" minuti"+(hs.length?", FC media "+Math.round(avg(hs))+" bpm, per lo più in zona "+z:"")+(dd===null?".":". Deriva cardiaca "+(dd>0?"+":"")+dd.toFixed(1)+"%.");
-  if(dur<60||!hs.length){box.textContent=loc;return}
-  box.textContent="Sto scrivendo il commento…";
+
+function loadHistory(){
   try{
-    if(typeof claude==="undefined")throw 0;
-    var sm=await claude.use("sample");
-    if(!sm)throw 0;
-    var st={durataMin:Math.round(dur/60),fcMedia:Math.round(avg(hs)),fcMax:Math.max.apply(null,hs),fcMaxImpostata:maxHR,
-      derivaCardiacaPercento:dd===null?null:+dd.toFixed(1),minutiPerZona:zt.map(function(n){return Math.round(n/6)/10}),
-      velocitaMediaKmh:ps.length?fmtV(avg(ps)):null,distanzaKm:ps.length?+(avg(ps)*ps.length/1000).toFixed(2):null,
-      blocchiDa5Min:blocks()};
-    var r=await sm("Sei un allenatore di corsa. Scrivi in italiano un commento di 3-4 frasi su questa corsa su tapis roulant, in stile riassunto di Strava: tono positivo, concreto, rivolto a chi ha corso (usa il tu). Commenta intensità, zone cardiache, deriva cardiaca e andamento nei blocchi da 5 minuti. Usa solo i dati forniti, senza inventare e senza consigli medici. Rispondi solo con il testo del commento, senza elenchi. Dati: "+JSON.stringify(st),{modelTier:"quick"});
-    box.textContent=r.text;
-  }catch(e){box.textContent=loc}
+    var raw=localStorage.getItem(HIST_KEY);
+    if(!raw)return[];
+    var arr=JSON.parse(raw);
+    return Array.isArray(arr)?arr:[];
+  }catch(e){return[]}
 }
-function draw(cv,vals,col,inv,cs){
-  var c=cv.getContext("2d"),W=cv.width,H=cv.height,P=34;
-  c.clearRect(0,0,W,H);
-  var v=vals.filter(function(x){return x!==null});
-  if(v.length<2){c.fillStyle=cs.getPropertyValue("--mut");c.font="24px sans-serif";c.fillText("Nessun dato",20,H/2);return}
-  var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);if(hi-lo<1){hi=lo+1}
-  if(inv&&hi>600)hi=600;
-  var n=vals.length;
-  c.strokeStyle=cs.getPropertyValue("--line");c.fillStyle=cs.getPropertyValue("--mut");c.font="22px sans-serif";c.lineWidth=1;
-  for(var g=0;g<=3;g++){var y=P/2+(H-P)*g/3;c.beginPath();c.moveTo(60,y);c.lineTo(W-10,y);c.stroke();
-    var val=hi-(hi-lo)*g/3;if(inv)val=lo+(hi-lo)*g/3;c.fillText(inv?fmtT(val):(hi<40?val.toFixed(1):Math.round(val)),4,y+7)}
-  c.strokeStyle=col;c.lineWidth=3;c.beginPath();var on=false;
-  vals.forEach(function(x,i){
-    if(x===null){on=false;return}
-    if(inv&&x>hi)x=hi;
-    var px=60+(W-70)*i/(n-1),f=(x-lo)/(hi-lo);if(inv)f=1-f;
-    var py=P/2+(H-P)*(1-f);
-    if(inv)py=P/2+(H-P)*(1-(1-(x-lo)/(hi-lo)));
-    if(!on){c.moveTo(px,py);on=true}else c.lineTo(px,py)});
-  c.stroke();
+function saveRunRecord(rec){
+  var list=loadHistory();
+  list.unshift(rec);
+  try{localStorage.setItem(HIST_KEY,JSON.stringify(list))}catch(e){}
+  renderHistory();
+}
+function deleteRunRecord(id){
+  var list=loadHistory().filter(function(r){return r.id!==id});
+  try{localStorage.setItem(HIST_KEY,JSON.stringify(list))}catch(e){}
+  renderHistory();
+}
+function formatHistLabel(rec){
+  var dt=rec.data||[];
+  var dur=dt.length?dt[dt.length-1].t:0;
+  var distKm=0;
+  if(dt.length>1){
+    var an=analyze(dt,rec.maxHR||170,rec.restHR||60);
+    if(an&&an.dist)distKm=an.dist;
+  }
+  var dObj=new Date(rec.startAt||Date.now());
+  var gg=String(dObj.getDate()).padStart(2,"0");
+  var mm=String(dObj.getMonth()+1).padStart(2,"0");
+  var aa=dObj.getFullYear();
+  return "Tapis "+gg+"/"+mm+"/"+aa+" · "+nf(distKm,2)+" km · "+fmtT(dur);
+}
+function renderHistory(){
+  var box=$("histBox");
+  var list=loadHistory();
+  if(!list.length){
+    box.innerHTML='<div class="hist-row"><span class="lab" style="font-size:16px">Nessuna corsa salvata sul dispositivo.</span></div>';
+    return;
+  }
+  box.innerHTML="";
+  list.forEach(function(rec){
+    var row=document.createElement("div");
+    row.className="hist-row";
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="hist-link";
+    btn.textContent=formatHistLabel(rec);
+    btn.onclick=function(){
+      $("top").classList.add("hide");$("setup").classList.add("hide");$("ttl").classList.add("hide");
+      $("res").classList.remove("hide");
+      renderSummaryFromRecord(rec,false);
+    };
+    var del=document.createElement("button");
+    del.type="button";
+    del.className="hist-del";
+    del.textContent="Elimina";
+    del.onclick=function(ev){
+      ev.stopPropagation();
+      deleteRunRecord(rec.id);
+    };
+    row.appendChild(btn);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+function makeSharePng(){
+  var rec=currentSummaryData, meta=currentSummaryMeta;
+  var cv=document.createElement("canvas");
+  cv.width=1080;cv.height=1080;
+  var c=cv.getContext("2d");
+  c.fillStyle="#000000";c.fillRect(0,0,1080,1080);
+  c.strokeStyle="#ffffff";c.lineWidth=6;c.strokeRect(36,36,1008,1008);
+
+  var title=(rec&&rec.title)||(meta&&meta.R&&meta.R.title)||"Corsa Tapis";
+  var durStr=fmtT((meta&&meta.dur)||0);
+  var distStr=nf((meta&&meta.R&&meta.R.dist)||0,2)+" km";
+  var avgSpd=(meta&&meta.R&&meta.R.vm)?nf(meta.R.vm,1)+" km/h":"--";
+  var avgHr=(meta&&meta.hs&&meta.hs.length)?Math.round(avg(meta.hs))+" bpm":"--";
+  var dStr="";
+  try{dStr=new Date((rec&&rec.startAt)||Date.now()).toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"})}catch(e){}
+
+  c.fillStyle="#ffffff";
+  c.font="bold 40px sans-serif";c.fillText("TAPIS LIVE · "+dStr,76,125);
+  c.font="bold 64px sans-serif";c.fillText(title,76,215);
+
+  c.strokeStyle="#ffffff";c.lineWidth=3;
+  c.beginPath();c.moveTo(76,255);c.lineTo(1004,255);c.stroke();
+
+  c.font="bold 42px sans-serif";c.fillText("DURATA",76,350);
+  c.font="bold 96px sans-serif";c.fillText(durStr,76,465);
+
+  c.font="bold 42px sans-serif";c.fillText("DISTANZA",560,350);
+  c.font="bold 96px sans-serif";c.fillText(distStr,560,465);
+
+  c.font="bold 42px sans-serif";c.fillText("VELOCITÀ MEDIA",76,630);
+  c.font="bold 78px sans-serif";c.fillText(avgSpd,76,730);
+
+  c.font="bold 42px sans-serif";c.fillText("FC MEDIA",560,630);
+  c.font="bold 78px sans-serif";c.fillText(avgHr,560,730);
+
+  c.font="bold 34px sans-serif";c.fillText("Metodo Karvonen · Sfondo nero ad alto contrasto",76,965);
+  return cv;
+}
+
+async function shareRun(){
+  var rec=currentSummaryData, meta=currentSummaryMeta;
+  if(!rec||!meta)return;
+  var title=rec.title||(meta.R&&meta.R.title)||"Corsa Tapis";
+  var txt=title+" | Durata: "+fmtT(meta.dur)+" | Distanza: "+nf((meta.R&&meta.R.dist)||0,2)+" km";
+  var cv=makeSharePng();
+  var blob=await new Promise(function(res){cv.toBlob(res,"image/png")});
+  if(blob&&navigator.share){
+    var file=new File([blob],"tapis-riepilogo.png",{type:"image/png"});
+    try{
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({title:title,text:txt,files:[file]});
+        return;
+      }
+      await navigator.share({title:title,text:txt});
+      return;
+    }catch(e){}
+  }
+  if(blob){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download="tapis-riepilogo.png";a.click();
+    setTimeout(function(){URL.revokeObjectURL(url)},2000);
+    msg("Immagine PNG pronta: condividila da File o Foto.");
+  }
+}
+
+function buildCsv(rec){
+  var rows=["secondi,distanza_m,velocita_kmh,pendenza_pct,fc_bpm"];
+  var dt=rec.data||[],c=0;
+  for(var i=0;i<dt.length;i++){
+    var d=dt[i];
+    if(d.dm!==null&&d.dm!==undefined)c=d.dm;else c+=(d.sp>.5?d.sp:0);
+    var vKmh=d.sp>.5?(d.sp*3.6).toFixed(2):"0.00";
+    var incV=(d.inc!==null&&d.inc!==undefined)?d.inc.toFixed(1):"";
+    var hrV=d.hr>0?d.hr:"";
+    rows.push([Math.round(d.t),c.toFixed(1),vKmh,incV,hrV].join(","));
+  }
+  return rows.join("
+");
+}
+
+function buildTcx(rec){
+  var dt=rec.data||[],startIso=new Date(rec.startAt||Date.now()).toISOString(),c=0;
+  var tp=[];
+  for(var i=0;i<dt.length;i++){
+    var d=dt[i];
+    if(d.dm!==null&&d.dm!==undefined)c=d.dm;else c+=(d.sp>.5?d.sp:0);
+    var tmIso=new Date((rec.startAt||Date.now())+Math.round(d.t*1000)).toISOString();
+    tp.push('<Trackpoint><Time>'+tmIso+'</Time><DistanceMeters>'+c.toFixed(1)+'</DistanceMeters>'+(d.hr>0?'<HeartRateBpm><Value>'+Math.round(d.hr)+'</Value></HeartRateBpm>':'')+'<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>'+(d.sp>0?d.sp.toFixed(2):"0.00")+'</Speed></TPX></Extensions></Trackpoint>');
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>'+startIso+'</Id><Lap StartTime="'+startIso+'"><Track>'+tp.join("")+'</Track></Lap></Activity></Activities></TrainingCenterDatabase>';
+}
+
+function crc16Fit(bytes){
+  var crcTable=[0x0000,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];
+  var crc=0;
+  for(var i=0;i<bytes.length;i++){
+    var b=bytes[i];
+    var tmp=crcTable[crc&0xF];
+    crc=(crc>>4)&0x0FFF;
+    crc=crc^tmp^crcTable[b&0xF];
+    tmp=crcTable[crc&0xF];
+    crc=(crc>>4)&0x0FFF;
+    crc=crc^tmp^crcTable[(b>>4)&0xF];
+  }
+  return crc&0xFFFF;
+}
+function buildFitBytes(rec){
+  var dt=rec.data||[];
+  var baseTs=Math.floor((rec.startAt||Date.now())/1000);
+  var body=[];
+  body.push(0x40,0x00,0x00,20,0x00,4,253,4,134,5,4,134,6,2,132,3,1,2);
+  var c=0;
+  for(var i=0;i<dt.length;i++){
+    var d=dt[i];
+    if(d.dm!==null&&d.dm!==undefined)c=d.dm;else c+=(d.sp>.5?d.sp:0);
+    var ts=baseTs+Math.round(d.t);
+    var distScaled=Math.round(c*100);
+    var spdScaled=Math.round(Math.max(0,d.sp)*1000);
+    var hrByte=d.hr>0?Math.min(255,Math.round(d.hr)):0xFF;
+    body.push(0x00);
+    body.push(ts&0xFF,(ts>>8)&0xFF,(ts>>16)&0xFF,(ts>>24)&0xFF);
+    body.push(distScaled&0xFF,(distScaled>>8)&0xFF,(distScaled>>16)&0xFF,(distScaled>>24)&0xFF);
+    body.push(spdScaled&0xFF,(spdScaled>>8)&0xFF);
+    body.push(hrByte);
+  }
+  var dataSize=body.length;
+  var hdr=[14,0x10,0,0,dataSize&0xFF,(dataSize>>8)&0xFF,(dataSize>>16)&0xFF,(dataSize>>24)&0xFF,0x2E,0x46,0x49,0x54,0,0];
+  var hCrc=crc16Fit(hdr.slice(0,12));
+  hdr[12]=hCrc&0xFF;hdr[13]=(hCrc>>8)&0xFF;
+  var full=hdr.concat(body);
+  var fCrc=crc16Fit(full);
+  full.push(fCrc&0xFF,(fCrc>>8)&0xFF);
+  return new Uint8Array(full);
+}
+
+async function exportFormat(fmt){
+  $("dlMenu").classList.add("hide");
+  var rec=currentSummaryData;
+  if(!rec){msg("Nessuna corsa da esportare.");return}
+  if(fmt==="pdf"){
+    msg("Apro stampa / salva PDF…");
+    window.print();
+    return;
+  }
+  var stamp=new Date(rec.startAt||Date.now()).toISOString().slice(0,10);
+  var blob,fname,mime;
+  if(fmt==="csv"){
+    fname="tapis-"+stamp+".csv";mime="text/csv";
+    blob=new Blob([buildCsv(rec)],{type:mime});
+  }else if(fmt==="tcx"){
+    fname="tapis-"+stamp+".tcx";mime="application/vnd.garmin.tcx+xml";
+    blob=new Blob([buildTcx(rec)],{type:mime});
+  }else{
+    fname="tapis-"+stamp+".fit";mime="application/octet-stream";
+    blob=new Blob([buildFitBytes(rec)],{type:mime});
+  }
+  var fObj=new File([blob],fname,{type:mime});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[fObj]})){
+    try{
+      await navigator.share({title:fname,files:[fObj]});
+      return;
+    }catch(e){}
+  }
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=fname;a.click();
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  msg("File "+fname+" scaricato: aprilo con Condividi per salvarlo su File, Google Drive o nella cartella Corse.");
+}
+
+function icsUtc(ms){
+  return new Date(ms).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+}
+async function saveToDiary(){
+  var rec=currentSummaryData, meta=currentSummaryMeta;
+  if(!rec||!meta)return;
+  var startMs=rec.startAt||Date.now();
+  var endMs=startMs+Math.max(60000,Math.round((meta.dur||60)*1000));
+  var title=(rec.title||(meta.R&&meta.R.title)||"Corsa Tapis")+" ("+nf((meta.R&&meta.R.dist)||0,2)+" km)";
+  var desc="Durata: "+fmtT(meta.dur)+"\nDistanza: "+nf((meta.R&&meta.R.dist)||0,2)+" km\nVelocita media: "+(meta.R&&meta.R.vm?nf(meta.R.vm,1)+" km/h":"--")+"\nFC media: "+(meta.hs&&meta.hs.length?Math.round(avg(meta.hs))+" bpm":"--")+"\nMetodo: Karvonen";
+  var ics=[
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Tapis Live//IT",
+    "BEGIN:VEVENT",
+    "DTSTART:"+icsUtc(startMs),
+    "DTEND:"+icsUtc(endMs),
+    "SUMMARY:"+title.replace(/,/g," "),
+    "DESCRIPTION:"+desc,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("
+");
+
+  var blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+  var fObj=new File([blob],"tapis-corsa.ics",{type:"text/calendar"});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[fObj]})){
+    try{
+      await navigator.share({title:title,text:desc.replace(/\n/g,"
+"),files:[fObj]});
+      return;
+    }catch(e){}
+  }
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download="tapis-corsa.ics";a.click();
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  msg("Evento .ics generato per Calendario Apple / Google Calendar o Diario.");
 }
 
 try{if(window.top!==window.self&&/^https?:/.test(location.href)){$("fr").classList.remove("hide");$("fru").value=location.href;$("frl").href=location.href}}catch(e){}
-function zoneNote(){var m=parseInt($("mx").value)||190;function b(q){return Math.round(m*q)}
-  $("zNote").textContent="Zone cardiache calcolate in percentuale della FC max, non della riserva cardiaca: Z1 sotto "+b(.6)+" · Z2 "+b(.6)+"-"+b(.7)+" · Z3 "+b(.7)+"-"+b(.8)+" · Z4 "+b(.8)+"-"+b(.9)+" · Z5 da "+b(.9)+" bpm"}
-function fill(id,from,to,step,def,unit,key){
-  var el=$(id),h="";for(var v=from;v<=to;v+=step)h+='<option value="'+v+'">'+v+' '+unit+'</option>';
-  el.innerHTML=h;var sv=null;try{sv=localStorage.getItem(key)}catch(e){}
-  el.value=sv?sv:def;if(String(el.value)!==String(sv?sv:def))el.value=def;
-  el.onchange=function(){try{localStorage.setItem(key,el.value)}catch(e){}if(id==="mx")zoneNote()}}
-fill("rs",40,90,1,"60","bpm","restHR");fill("mx",150,220,1,"190","bpm","maxhr");fill("cp",100,450,10,"250","W","cpw");fill("kg",40,150,5,"60","kg","pesokg");zoneNote();
+
+function zoneNote(){
+  var rest=getRestHR(),max=getMaxHR();
+  var th=karvonenThresholds(rest,max);
+  var res=Math.max(10,max-rest);
+  $("zNote").textContent="Metodo Karvonen (riserva "+res+" bpm): Z1 <"+th[1]+" · Z2 "+th[1]+"-"+th[2]+" · Z3 "+th[2]+"-"+th[3]+" · Z4 "+th[3]+"-"+th[4]+" · Z5 da "+th[4]+" bpm";
+}
+
+function fill(id,from,to,step,def,unit,key,persist){
+  var el=$(id),h="";
+  for(var v=from;v<=to;v+=step)h+='<option value="'+v+'">'+v+' '+unit+'</option>';
+  el.innerHTML=h;
+  var sv=null;
+  if(persist){try{sv=localStorage.getItem(key)}catch(e){}}
+  el.value=sv?sv:def;
+  if(String(el.value)!==String(sv?sv:def))el.value=def;
+  el.onchange=function(){
+    if(persist){try{localStorage.setItem(key,el.value)}catch(e){}}
+    restHR=getRestHR();maxHR=getMaxHR();
+    if(id==="rs"||id==="mx")zoneNote();
+  };
+}
+
+fill("rs",40,90,1,"60","bpm","restHR",false);
+fill("mx",150,220,1,"170","bpm","maxhr",false);
+fill("cp",100,450,10,"250","W","cpw",true);
+fill("kg",40,150,5,"60","kg","pesokg",true);
+restHR=getRestHR();maxHR=getMaxHR();
+zoneNote();
+renderHistory();
+
 $("go").onclick=function(){connect(false)};
 $("go2").onclick=function(){connect(true)};
 $("stop").onclick=stop;
@@ -619,13 +1232,41 @@ $("lapx").onclick=doLap;
 $("tp").onclick=function(){connectTM(false)};
 $("tp2").onclick=function(){connectTM(true)};
 $("cont").onclick=goLive;
-$("ted").onclick=function(){$("tin").value=$("rtitle").textContent;$("tvw").classList.add("hide");$("tew").classList.remove("hide");$("tin").focus()};
-$("tsv").onclick=function(){var v=$("tin").value.trim();if(v){$("rtitle").textContent=v;$("tnote").textContent="Titolo modificato da te"}$("tew").classList.add("hide");$("tvw").classList.remove("hide")};
+$("cdDone").onclick=finishCooldown;
+
+$("ted").onclick=function(){
+  $("tin").value=$("rtitle").textContent;
+  $("tvw").classList.add("hide");$("tew").classList.remove("hide");$("tin").focus();
+};
+$("tsv").onclick=function(){
+  var v=$("tin").value.trim();
+  if(v){
+    $("rtitle").textContent=v;
+    $("tnote").textContent="Titolo modificato da te";
+    if(currentSummaryData){
+      currentSummaryData.title=v;
+      currentSummaryData.customTitle=true;
+      var list=loadHistory();
+      var idx=list.findIndex(function(x){return x.id===currentSummaryData.id});
+      if(idx>=0){list[idx]=currentSummaryData;try{localStorage.setItem(HIST_KEY,JSON.stringify(list))}catch(e){}}
+    }
+  }
+  $("tew").classList.add("hide");$("tvw").classList.remove("hide");
+};
+
 $("pause").onclick=function(){
   if(!paused){paused=true;pausedAt=Date.now();$("pause").textContent="Riprendi";msg("In pausa: tempo e dati sono fermi.")}
   else{pausedTotal+=Date.now()-pausedAt;paused=false;$("pause").textContent="Pausa";msg("")}
 };
+
+$("shareBtn").onclick=shareRun;
+$("dlBtn").onclick=function(){$("dlMenu").classList.toggle("hide")};
+Array.prototype.forEach.call(document.querySelectorAll("#dlMenu button[data-fmt]"),function(b){
+  b.onclick=function(){exportFormat(b.getAttribute("data-fmt"))}
+});
+$("diaryBtn").onclick=saveToDiary;
 $("again").onclick=function(){location.reload()};
+
 if(!navigator.bluetooth)msg("Su iPhone apri questa pagina con il browser Bluefy: Safari non supporta il Bluetooth.");
 </script>
 </body>

@@ -83,7 +83,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v18b</h1>
+<h1 id="ttl">Tapis live · v18c</h1>
 <div id="top">
   <div class="grid" style="gap:8px;margin:6px 0">
     <div class="cell"><label class="lab" for="sx">Sesso</label><select id="sx" class="sel"></select></div>
@@ -118,7 +118,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <button id="stop" class="sec hide">Termina</button>
 </div>
 <div id="msg"></div>
-<div id="pdfn" class="hide" style="position:fixed;left:12px;right:12px;top:25%;z-index:20;background:#000;color:#fff;border:3px solid #fff;border-radius:14px;padding:18px;font-size:22px;font-weight:700;text-align:center">Per scegliere dove salvare il PDF: nella schermata di stampa tocca Condividi, poi «Salva su File» e scegli la cartella.</div>
+<div id="pdfn" class="hide" style="position:fixed;left:12px;right:12px;top:12%;z-index:20;background:#000;color:#fff;border:3px solid #fff;border-radius:14px;padding:18px;font-size:20px;font-weight:600;max-height:76vh;overflow:auto"><div style="font-size:22px;font-weight:700;text-align:center">Salvare il PDF</div><div style="margin-top:10px">1. Tocca «Ho capito»: si apre l'anteprima della stampa.<br>2. In basso tocca Condividi (il quadrato con la freccia in su).<br>3. Scegli «Salva su File» e la cartella.<br><br>Il file si chiama <b id="pdfnm">corsa.pdf</b>. Lo ritrovi nell'app File, nella cartella che hai scelto (di solito «Sul mio iPhone»).</div><button id="pdfok" style="width:100%;margin-top:14px;font-size:22px;padding:14px">Ho capito</button><button id="pdfno" class="sec" style="width:100%;margin-top:8px;font-size:20px;padding:12px">Annulla</button></div>
 <div id="fr" class="hide cell" style="margin:8px 0"><div class="lab">Per il Bluetooth serve aprire questa pagina da sola. Tocca il link qui sotto, oppure copia l’indirizzo e incollalo nella barra di Bluefy.</div><p><a id="frl" target="_blank" rel="noopener" style="color:var(--z2);font-size:24px;font-weight:700">Apri a tutto schermo</a></p><input id="fru" readonly onclick="this.select()" style="width:100%;font-size:16px"></div>
 
 <div id="live" class="hide">
@@ -794,7 +794,9 @@ $("bsh").onclick=shareRun;$("bdl").onclick=function(){tgl("mdl")};$("bdi").oncli
 $("dcsv").onclick=function(){closeMn();saveFile(fname()+".csv","text/csv",csvRun())};
 $("dtcx").onclick=function(){closeMn();saveFile(fname()+".tcx","application/vnd.garmin.tcx+xml",tcxRun())};
 $("dfit").onclick=function(){closeMn();saveFile(fname()+".fit","application/octet-stream",fitRun())};
-$("dpdf").onclick=function(){closeMn();$("pdfn").classList.remove("hide");setTimeout(function(){$("pdfn").classList.add("hide");window.print()},3500)};
+$("dpdf").onclick=function(){closeMn();$("pdfnm").textContent=fname()+".pdf";$("pdfn").classList.remove("hide")};
+$("pdfno").onclick=function(){$("pdfn").classList.add("hide")};
+$("pdfok").onclick=function(){$("pdfn").classList.add("hide");var ot=document.title;document.title=fname();var back=function(){document.title=ot;window.removeEventListener("afterprint",back)};window.addEventListener("afterprint",back);setTimeout(function(){back()},60000);setTimeout(function(){window.print()},200)};
 $("dap").onclick=function(){closeMn();try{localStorage.setItem("calpref","apple")}catch(e){}saveFile(fname()+".ics","text/calendar",icsRun())};
 $("dgo").onclick=function(){closeMn();try{localStorage.setItem("calpref","google")}catch(e){}gcalRun()};
 renderRuns();

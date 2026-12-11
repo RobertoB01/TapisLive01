@@ -83,7 +83,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v18g</h1>
+<h1 id="ttl">Tapis live · v18h</h1>
 <div id="top">
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
   <div class="grid" style="gap:8px;margin:6px 0">
@@ -583,7 +583,7 @@ function metricsHtml(R){
    cellH("Passo medio",pc(R.vm),"/km")+cellH("Passo max",pc(R.vx),"/km")+
    cellH("FC media",R.fcMed?Math.round(R.fcMed):na,"bpm")+cellH("FC max",R.fcMax?Math.round(R.fcMax):na,"bpm")+
    cellH("Deriva media",sg(R.dd),R.dd===null?"":"%",driftBar(R.dd))+cellH("Deriva max",sg(R.ddMax),R.ddMax===null?"":"%",driftBar(R.ddMax))+
-   cellH("Efficienza media",R.em?nf(R.em,2):na,"",effBar(R.effVar))+cellH("Efficienza max",R.ex?nf(R.ex,2):na,"")+
+   cellH("Efficienza media",R.em?nf(R.em,2):na,R.em?"m/battito":"",effBar(R.effVar))+cellH("Efficienza max",R.ex?nf(R.ex,2):na,R.ex?"m/battito":"")+
    cellH("Watt medi",R.wm?Math.round(R.wm):na,"W")+cellH("Watt max",R.wx?Math.round(R.wx):na,"W")+
    cellH("Inclinazione media",inc(R.incM),R.incM===null?"":"%")+cellH("Inclinazione max",inc(R.incX),R.incX===null?"":"%")+
    cellH("VO2max (stima)",R.vo2?Math.round(R.vo2):na,"ml/kg/min")+cellH("TRIMP",Math.round(R.trimp),"")+
@@ -764,12 +764,12 @@ function openRun(id){
   if(!o){msg("Attività non trovata.");return}
   data=dec(o.d);repairDm(data);laps=o.l.map(function(l){return {a:l[0],b:l[1]}});lapActive=false;runStart=o.rs||+id;curRun=id;runNick=o.nick||"";rcHr0=o.rc?o.rc[0]:0;recDrop1=o.rc?o.rc[1]:null;recDrop2=o.rc?o.rc[2]:null;rrArr=(o.rr||[]).map(function(x){return x/1000});maxHR=parseInt($("mx").value)||190;
   inLive=false;$("setup").classList.add("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");$("live").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
-  summary();$("rtitle").textContent=o.title||$("rtitle").textContent;$("tnote").textContent="Attività salvata nel diario";updNick()}
+  summary();try{if(lastR){var ix2=runsIdx();ix2.forEach(function(r){if(r.id===String(id)){r.dist=lastR.dist;r.dur=lastR.dur}});localStorage.setItem("runs",JSON.stringify(ix2))}}catch(e){}$("rtitle").textContent=o.title||$("rtitle").textContent;$("tnote").textContent="Attività salvata nel diario";updNick()}
 function txtSummary(){var R=lastR;if(!R)return "";var t=[(runNick||nickV()?(runNick||nickV())+" · ":"")+$("rtitle").textContent,$("rdate").textContent,"Durata "+fmtT(R.dur)+" · Distanza "+nf(R.dist,2)+" km"];
   if(R.vm)t.push("Velocità media "+nf(R.vm,1)+" km/h");
   if(R.fcMed)t.push("FC media "+Math.round(R.fcMed)+" · max "+Math.round(R.fcMax)+" bpm");
   if(R.dd!==null)t.push("Deriva "+nf(R.dd,1)+"%");
-  if(R.em)t.push("Efficienza media "+nf(R.em,2));
+  if(R.em)t.push("Efficienza media "+nf(R.em,2)+" m/battito");
   if(R.salita!==null)t.push("Ascesa "+Math.round(R.salita)+" m · Salita "+nf(R.salKm,2)+" km");
   return t.join("\n")}
 function shareRun(){var t=txtSummary(),ti=$("rtitle").textContent;

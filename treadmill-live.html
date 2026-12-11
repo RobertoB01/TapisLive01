@@ -59,7 +59,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 @media print{
  :root,html,body{background:#fff!important;color:#000!important;--bg:#fff;--fg:#000;--card:#fff;--mut:#222;--line:#999;--z1:#555;--z2:#1565c0;--z3:#0a8f3c;--z4:#b8860b;--z5:#c62828}
  body{padding:0}
- #pdfn,#setup,#live,#ctl,#lapov,#top,#ttl,#alr,#msg,#fr,#again,#ted,#tsv,#tin,#tew,#bsh,#bdl,#bdi,#mdl,#mdi,.brow{display:none!important}
+ #setup,#live,#ctl,#lapov,#top,#ttl,#alr,#msg,#fr,#again,#ted,#tsv,#tin,#tew,#bsh,#bdl,#bdi,#mdl,#mdi,.brow{display:none!important}
  #res .cell{border-color:#999!important;background:#fff!important;color:#000!important;break-inside:avoid}
  #res .lab,#res .unit,#res .mid,#res .bar span{color:#000!important}
  #res svg{break-inside:avoid}
@@ -83,12 +83,12 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v18e</h1>
+<h1 id="ttl">Tapis live · v18f</h1>
 <div id="top">
-  <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
+  <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
   <div class="grid" style="gap:8px;margin:6px 0">
     <div class="cell"><label class="lab" for="sx">Sesso</label><select id="sx" class="sel"></select></div>
-    <div class="cell"><label class="lab" for="rcm">Recupero cardiaco</label><select id="rcm" class="sel"></select></div>
+    <div class="cell"><label class="lab" for="rcm">Recupero FC</label><select id="rcm" class="sel"></select></div>
   </div>
   <div class="grid" style="gap:8px;margin:6px 0">
     <div class="cell"><label class="lab" for="rs">FC a riposo</label><select id="rs" class="sel"></select></div>
@@ -119,7 +119,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <button id="stop" class="sec hide">Termina</button>
 </div>
 <div id="msg"></div>
-<div id="pdfn" class="hide" style="position:fixed;left:12px;right:12px;top:12%;z-index:20;background:#000;color:#fff;border:3px solid #fff;border-radius:14px;padding:18px;font-size:20px;font-weight:600;max-height:76vh;overflow:auto"><div style="font-size:22px;font-weight:700;text-align:center">Salvare il PDF</div><div style="margin-top:10px">1. Tocca «Ho capito»: si apre l'anteprima della stampa.<br>2. In basso tocca Condividi (il quadrato con la freccia in su).<br>3. Scegli «Salva su File» e la cartella.<br><br>Il file si chiama <b id="pdfnm">corsa.pdf</b>. Lo ritrovi nell'app File, nella cartella che hai scelto (di solito «Sul mio iPhone»).</div><button id="pdfok" style="width:100%;margin-top:14px;font-size:22px;padding:14px">Ho capito</button><button id="pdfno" class="sec" style="width:100%;margin-top:8px;font-size:20px;padding:12px">Annulla</button></div>
+
 <div id="fr" class="hide cell" style="margin:8px 0"><div class="lab">Per il Bluetooth serve aprire questa pagina da sola. Tocca il link qui sotto, oppure copia l’indirizzo e incollalo nella barra di Bluefy.</div><p><a id="frl" target="_blank" rel="noopener" style="color:var(--z2);font-size:24px;font-weight:700">Apri a tutto schermo</a></p><input id="fru" readonly onclick="this.select()" style="width:100%;font-size:16px"></div>
 
 <div id="live" class="hide">
@@ -131,12 +131,12 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <div class="grid">
     <div class="cell"><div class="lab">Durata</div><div class="mid" id="tm">0:00</div></div>
     <div class="cell"><div class="lab">Distanza</div><div><span class="mid" id="ds">--</span><span class="unit"> km</span></div></div>
+    <div class="cell"><div class="lab">Ascesa totale</div><div><span class="mid" id="asl">--</span><span class="unit"> m</span></div></div>
+    <div class="cell"><div class="lab">Salita totale</div><div><span class="mid" id="sal">--</span><span class="unit"> km</span></div></div>
     <div class="cell"><div class="lab">Velocità attuale</div><div><span class="mid" id="pc">--</span><span class="unit"> km/h</span></div></div>
     <div class="cell"><div class="lab">Velocità media</div><div><span class="mid" id="pa">--</span><span class="unit"> km/h</span></div></div>
     <div class="cell"><div class="lab">Pendenza attuale</div><div><span class="mid" id="inc">--</span><span class="unit"> %</span></div></div>
     <div class="cell"><div class="lab">Pendenza media</div><div><span class="mid" id="inca">--</span><span class="unit"> %</span></div></div>
-    <div class="cell"><div class="lab">Ascesa totale</div><div><span class="mid" id="asl">--</span><span class="unit"> m</span></div></div>
-    <div class="cell"><div class="lab">Salita totale</div><div><span class="mid" id="sal">--</span><span class="unit"> km</span></div></div>
     <div class="cell"><div class="lab">Watt attuali (algoritmo)</div><div><span class="mid" id="wta">--</span><span class="unit"> W</span></div></div>
     <div class="cell"><div class="lab">Watt medi (algoritmo)</div><div><span class="mid" id="wtm">--</span><span class="unit"> W</span></div></div>
     <div class="cell"><div class="lab">Deriva cardiaca</div><div><span class="mid" id="dr">--</span><span class="unit"> %</span></div><div class="lab" id="drn" style="font-size:13px">serve almeno 10 min</div></div>
@@ -172,6 +172,8 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <div class="grid lapg" style="margin-top:8px">
    <div class="cell"><div class="lab">Durata</div><div class="mid" id="lt">0:00</div></div>
    <div class="cell"><div class="lab">Distanza</div><div><span class="mid" id="ld">--</span><span class="unit"> km</span></div></div>
+   <div class="cell"><div class="lab">Ascesa</div><div><span class="mid" id="la">--</span><span class="unit"> m</span></div></div>
+   <div class="cell"><div class="lab">Salita</div><div><span class="mid" id="ls">--</span><span class="unit"> km</span></div></div>
    <div class="cell"><div class="lab">Vel. media</div><div><span class="mid" id="lv">--</span><span class="unit"> km/h</span></div></div>
    <div class="cell"><div class="lab">Passo medio</div><div><span class="mid" id="lp">--</span><span class="unit"> /km</span></div></div>
    <div class="cell"><div class="lab">Watt medi</div><div><span class="mid" id="lw">--</span><span class="unit"> W</span></div></div>
@@ -180,8 +182,6 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
    <div class="cell"><div class="lab">FC max</div><div><span class="mid" id="lfx">--</span><span class="unit"> bpm</span></div></div>
    <div class="cell"><div class="lab">Incl. media</div><div><span class="mid" id="li">--</span><span class="unit"> %</span></div></div>
    <div class="cell"><div class="lab">Incl. max</div><div><span class="mid" id="lix">--</span><span class="unit"> %</span></div></div>
-   <div class="cell"><div class="lab">Ascesa</div><div><span class="mid" id="la">--</span><span class="unit"> m</span></div></div>
-   <div class="cell"><div class="lab">Salita</div><div><span class="mid" id="ls">--</span><span class="unit"> km</span></div></div>
   </div>
   <button id="lapx" style="width:100%;margin-top:12px">Lap (tocca per chiudere)</button>
  </div>
@@ -274,12 +274,13 @@ function goLive(){
   data=[];sp=0;paused=false;pausedTotal=0;$("pause").textContent="Pausa";$("tm").textContent="0:00";$("startb").classList.remove("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");
   $("setup").classList.add("hide");$("ctl").classList.remove("hide");$("stop").classList.remove("hide");
   $("live").classList.remove("hide");$("res").classList.add("hide");
-  stopping=false;inLive=true;lastHrAt=Date.now();lastTmAt=Date.now();hrStale=false;tmStale=false;gapIdx=-1;lastDm=null;clearInterval(watchT);watchT=setInterval(watch,1000);
+  stopping=false;inLive=true;lastHrAt=Date.now();lastTmAt=Date.now();hrStale=false;tmStale=false;gapIdx=-1;lastDm=null;dmOff=0;lastRawDm=null;rebase=false;clearInterval(watchT);watchT=setInterval(watch,1000);
   try{navigator.wakeLock.request("screen").then(function(l){wl=l})}catch(e){}
   showHR();
 }
 
 var tmDev=null,tmOn=false,hrOk=false,tmDist=null,tmBase=null,tmInc=null,runStart=0,okSince=0;
+var dmOff=0,lastRawDm=null,rebase=false;
 var lastHrAt=0,lastTmAt=0,hrStale=false,tmStale=false,hrBusy=false,tmBusy=false,stopping=false,inLive=false,watchT=null,gapIdx=-1,gapD0=0,lastDm=null;
 var FM0="00001826-0000-1000-8000-00805f9b34fb",TD0="00002acd-0000-1000-8000-00805f9b34fb";
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -404,7 +405,7 @@ function lapsTable(){
   rows.forEach(function(r){var q=r[1];if(!q)return;h+='<tr><td class="k'+r[2]+'">'+r[0]+'</td><td>'+fmtT(q.dur)+'</td><td>'+nf(q.dist,2)+'</td><td>'+nf(q.v,1)+'</td><td>'+(q.fc?Math.round(q.fc):"--")+'</td></tr>'});
   return h+'</tbody></table></div>'}
 function startRun(){
-  runStart=Date.now();data=[];laps=[];lapActive=false;$("lapov").classList.add("hide");t0=Date.now();pausedTotal=0;paused=false;tmBase=tmDist;
+  runStart=Date.now();data=[];laps=[];lapActive=false;$("lapov").classList.add("hide");t0=Date.now();pausedTotal=0;paused=false;tmBase=tmDist;dmOff=0;lastRawDm=null;rebase=false;
   $("lap").classList.remove("hide");
   $("startb").classList.add("hide");$("pause").classList.remove("hide");msg("");
   clearInterval(timer);timer=setInterval(tick,1000);
@@ -413,6 +414,10 @@ function tick(){
   if(paused)return;
   var t=(Date.now()-t0-pausedTotal)/1000;
   var dmNow=(tmDist!==null&&tmBase!==null)?tmDist-tmBase:null;
+  if(dmNow!==null){
+    if(rebase){if(lastDm!==null){tmBase=tmDist-lastDm;dmOff=0;dmNow=lastDm}rebase=false;lastRawDm=dmNow}
+    else{if(lastRawDm!==null&&dmNow<lastRawDm-5)dmOff+=lastRawDm-dmNow;lastRawDm=dmNow;dmNow+=dmOff}
+  }
   if(tmStale&&gapIdx<0){gapIdx=data.length;gapD0=lastDm===null?0:lastDm}
   if(!tmStale&&dmNow!==null)lastDm=dmNow;
   data.push({t:t,hr:hrStale?0:hr,sp:tmStale?0:sp,dm:tmStale?null:dmNow,inc:tmStale?null:tmInc});
@@ -431,7 +436,7 @@ function tick(){
   var all=data.map(function(x){return x.sp}).filter(function(x){return x>.5});
   $("pa").textContent=fmtV(avg(all));
   if(tmBase===null&&tmDist!==null)tmBase=tmDist;
-  $("ds").textContent=(tmDist!==null&&tmBase!==null)?((tmDist-tmBase)/1000).toFixed(2):"--";
+  $("ds").textContent=dmNow!==null?(dmNow/1000).toFixed(2):"--";
   $("inc").textContent=(tmInc!==null&&!tmStale)?nf(tmInc,1):"--";
   var iv=data.filter(function(x){return x.inc!==null&&x.inc!==undefined}).map(function(x){return x.inc});
   $("inca").textContent=iv.length?nf(avg(iv),1):"--";
@@ -571,7 +576,9 @@ function effBar(v){if(v===null)return "";return barH(Math.max(0,Math.min(100,(v+
 function cellH(l,v,u,x,fs){return '<div class="cell" style="margin-bottom:8px"><div class="lab">'+l+'</div><div class="mid" style="font-size:'+(fs||30)+'px">'+v+(u?' <span class="unit" style="font-size:'+Math.round((fs||30)*0.55)+'px">'+u+'</span>':'')+'</div>'+(x||'')+'</div>'}
 function metricsHtml(R){
   var na="--",pc=function(v){return v?fmtT(3600/v):na},sg=function(v){return v===null?"n.d.":(v>0?"+":"")+nf(v,1)},inc=function(v){return v===null?na:nf(v,1)};
-  var c=cellH("Durata",fmtT(R.dur),"")+cellH("Distanza",nf(R.dist,2),"km")+
+  var pct=(R.salKm!==null&&R.dist>0)?'<div class="lab" style="font-size:12px">'+Math.round(R.salKm/R.dist*100)+'% della distanza</div>':'';
+  var ASC=cellH("Ascesa totale",R.salita===null?na:Math.round(R.salita),R.salita===null?"":"m")+cellH("Salita totale",R.salKm===null?na:nf(R.salKm,2),R.salKm===null?"":"km",pct)+(R.disc!==null?cellH("Discesa totale",Math.round(R.disc),"m")+"<div></div>":"");
+  var c=cellH("Durata",fmtT(R.dur),"")+cellH("Distanza",nf(R.dist,2),"km")+ASC+
    cellH("Velocità media",R.vm?nf(R.vm,1):na,"km/h")+cellH("Velocità max",R.vx?nf(R.vx,1):na,"km/h")+
    cellH("Passo medio",pc(R.vm),"/km")+cellH("Passo max",pc(R.vx),"/km")+
    cellH("FC media",R.fcMed?Math.round(R.fcMed):na,"bpm")+cellH("FC max",R.fcMax?Math.round(R.fcMax):na,"bpm")+
@@ -582,11 +589,7 @@ function metricsHtml(R){
    cellH("VO2max (stima)",R.vo2?Math.round(R.vo2):na,"ml/kg/min")+cellH("TRIMP",Math.round(R.trimp),"")+
    cellH("Battiti totali",Math.round(R.beats).toLocaleString("it-IT"),"")+cellH("HRV (RMSSD)",R.rmssd?nf(R.rmssd,1):na,R.rmssd?"ms":"");
   if(recDrop1!==null||recDrop2!==null)c+=cellH("Recupero a 1 min",recDrop1===null?na:"-"+recDrop1,"bpm")+cellH("Recupero a 2 min",recDrop2===null?na:"-"+recDrop2,"bpm");
-  var pct=(R.salKm!==null&&R.dist>0)?'<div class="lab" style="font-size:12px">'+Math.round(R.salKm/R.dist*100)+'% della distanza</div>':'';
-  var r3='<div style="display:grid;grid-template-columns:'+(R.disc!==null?'1fr 1fr 1fr':'1fr 1fr')+';gap:8px">'+
-    cellH("Ascesa totale",R.salita===null?na:Math.round(R.salita),R.salita===null?"":"m","",24)+cellH("Salita totale",R.salKm===null?na:nf(R.salKm,2),R.salKm===null?"":"km",pct,24)+
-    (R.disc!==null?cellH("Discesa totale",Math.round(R.disc),"m","",24):"")+'</div>';
-  return [c,"",r3]}
+  return [c,"",""]}
 function phasesHtml(R){
   if(R.ph!=="ok")return '<div class="lab">Dati insufficienti per riconoscere il calo: servono una corsa regolare di almeno 35 minuti oppure almeno 5 ripetute o allunghi.</div>';
   var n2=R.tf===null;
@@ -755,10 +758,11 @@ function renderRuns(){
   if(!ix.length){$("runs").innerHTML='<div style="padding:10px;font-weight:600">Nessuna attività salvata</div>';return}
   ix.forEach(function(r,k){h+='<button class="rw" onclick="openRun(\''+r.id+'\')">'+(k===0?'Ultima: ':'')+(r.nick?r.nick+' · ':'')+r.title+' · '+dateIt(+r.id)+' · '+nf(r.dist||0,1)+' km</button>'});
   $("runs").innerHTML=h}
+function repairDm(a){var off=0,pv=null;a.forEach(function(d){if(d.dm!==null&&d.dm!==undefined){if(pv!==null&&d.dm<pv-5)off+=pv-d.dm;pv=d.dm;d.dm+=off}})}
 function openRun(id){
   var o=null;try{o=JSON.parse(localStorage.getItem("run_"+id))}catch(e){}
   if(!o){msg("Attività non trovata.");return}
-  data=dec(o.d);laps=o.l.map(function(l){return {a:l[0],b:l[1]}});lapActive=false;runStart=o.rs||+id;curRun=id;runNick=o.nick||"";rcHr0=o.rc?o.rc[0]:0;recDrop1=o.rc?o.rc[1]:null;recDrop2=o.rc?o.rc[2]:null;maxHR=parseInt($("mx").value)||190;
+  data=dec(o.d);repairDm(data);laps=o.l.map(function(l){return {a:l[0],b:l[1]}});lapActive=false;runStart=o.rs||+id;curRun=id;runNick=o.nick||"";rcHr0=o.rc?o.rc[0]:0;recDrop1=o.rc?o.rc[1]:null;recDrop2=o.rc?o.rc[2]:null;maxHR=parseInt($("mx").value)||190;
   inLive=false;$("setup").classList.add("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");$("live").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
   summary();$("rtitle").textContent=o.title||$("rtitle").textContent;$("tnote").textContent="Attività salvata nel diario";updNick()}
 function txtSummary(){var R=lastR;if(!R)return "";var t=[(runNick||nickV()?(runNick||nickV())+" · ":"")+$("rtitle").textContent,$("rdate").textContent,"Durata "+fmtT(R.dur)+" · Distanza "+nf(R.dist,2)+" km"];
@@ -774,13 +778,134 @@ function shareRun(){var t=txtSummary(),ti=$("rtitle").textContent;
   else msg("Condivisione non disponibile in questo browser.")}
 function saveFile(name,mime,text){
   var blob=new Blob([text],{type:mime});
-  try{var f=new File([blob],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){});return}}catch(e){}
+  try{var f=new File([blob],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
   var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();
   setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},1500)}
 function nickV(){var v="";try{v=localStorage.getItem("nick")||""}catch(e){}return v}
 function dkey(ms){var d=new Date(ms);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function runN(){var ms=runStart||Date.now(),k=dkey(ms),n=1;try{n=runsIdx().filter(function(r){return dkey(+r.id)===k&&+r.id<=ms}).length||1}catch(e){}return n}
 function updNick(){var nk=runNick||nickV();$("rnkn").textContent=(nk?nk+" · ":"")+"corsa n. "+runN();$("rnkn").title=nk}
+function pdfRecap(){
+  var W=595.28,H=841.89,M=36,CW=W-2*M;
+  var HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  var BW=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+  var SUB={"’":"'","‘":"'","–":"-","—":"-","…":"...","≥":">="," ":" ","−":"-"};
+  function clean(s){var o="";s=String(s);for(var i=0;i<s.length;i++){var c=s[i],k=s.charCodeAt(i);if(SUB[c]!==undefined)o+=SUB[c];else if(k<32)o+=" ";else if(k<256)o+=c;else o+="?"}return o}
+  function esc(s){return clean(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")}
+  function sw(s,sz,b){s=clean(s);var t=0,T=b?BW:HW;for(var i=0;i<s.length;i++){var k=s.charCodeAt(i);t+=(k>=32&&k<=126)?T[k-32]:556}return t*sz/1000}
+  var pages=[],cur=null,y=0;
+  function np(){cur=[];pages.push(cur);y=M}
+  function f(n){return (Math.round(n*100)/100).toString()}
+  var PAL={"#ff5252":"#d62828","#38b6ff":"#1478c8","#3dff85":"#0f9d58","#ffd60a":"#b8860b","#ff9f43":"#d9730d","#fff":"#000","#ffffff":"#000","#444":"#cccccc","#c9ced8":"#555555"};
+  var ZC=["#555555","#1565c0","#0a8f3c","#b8860b","#c62828"];
+  function rgb(c,op){
+    if(!c||c==="none")return null;c=c.trim().toLowerCase();
+    var m=c.match(/var\(--z(\d)\)/);if(m)c=ZC[+m[1]-1];
+    if(PAL[c])c=PAL[c];
+    if(c[0]!=="#")return null;
+    if(c.length===4)c="#"+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];
+    var r=parseInt(c.substr(1,2),16),g=parseInt(c.substr(3,2),16),b=parseInt(c.substr(5,2),16);
+    if(op!==undefined&&op<1){r=r*op+255*(1-op);g=g*op+255*(1-op);b=b*op+255*(1-op)}
+    return f(r/255)+" "+f(g/255)+" "+f(b/255)}
+  function Y(t){return H-t}
+  function need(h){if(y+h>H-M-14)np()}
+  function text(x,t,s,sz,b,col,anc){
+    var c=rgb(col||"#000")||"0 0 0";if(anc==="middle")x-=sw(s,sz,b)/2;else if(anc==="end")x-=sw(s,sz,b);
+    cur.push("BT /"+(b?"F2":"F1")+" "+f(sz)+" Tf "+c+" rg "+f(x)+" "+f(Y(t))+" Td ("+esc(s)+") Tj ET")}
+  function line(x1,t1,x2,t2,w,col,dash){
+    var c=rgb(col||"#000");if(!c)return;
+    cur.push("q "+c+" RG "+f(w)+" w "+(dash?"["+dash+"] 0 d ":"")+f(x1)+" "+f(Y(t1))+" m "+f(x2)+" "+f(Y(t2))+" l S Q")}
+  function rect(x,t,w,h,fill,stroke,sw_){
+    var a=rgb(fill),b=rgb(stroke);if(!a&&!b)return;
+    cur.push("q "+(a?a+" rg ":"")+(b?b+" RG "+f(sw_||0.6)+" w ":"")+f(x)+" "+f(Y(t+h))+" "+f(w)+" "+f(h)+" re "+(a&&b?"B":a?"f":"S")+" Q")}
+  function wrap(s,w,sz,b){var words=clean(s).split(/\s+/),L=[],c="";words.forEach(function(q){var t=c?c+" "+q:q;if(sw(t,sz,b)>w&&c){L.push(c);c=q}else c=t});if(c)L.push(c);return L}
+  function para(s,sz,b,col,gap){var L=wrap(s,CW,sz,b);L.forEach(function(l){need(sz*1.35);y+=sz*1.2;text(M,y,l,sz,b,col);y+=sz*0.15});y+=gap||4}
+  function svgH(svg,w){var vb=(svg.getAttribute("viewBox")||"0 0 340 160").split(/\s+/).map(Number);return vb[3]*w/vb[2]}
+  function svgDraw(svg,x0,w){
+    var vb=(svg.getAttribute("viewBox")||"0 0 340 160").split(/\s+/).map(Number),s=w/vb[2],h=vb[3]*s;
+    var top=y;
+    function px(v){return x0+v*s}function py(v){return top+v*s}
+    for(var i=0;i<svg.children.length;i++){var e=svg.children[i],tg=e.tagName.toLowerCase(),g=function(k){return e.getAttribute(k)};
+      if(tg==="line")line(px(+g("x1")),py(+g("y1")),px(+g("x2")),py(+g("y2")),(+g("stroke-width")||1)*s*0.55,g("stroke"),g("stroke-dasharray")?"3 2":"");
+      else if(tg==="polyline"){var p=g("points").trim().split(/\s+/).map(function(q){var z=q.split(",");return [px(+z[0]),Y(py(+z[1]))]});if(p.length>1){var c=rgb(g("stroke"));cur.push("q "+c+" RG "+f((+g("stroke-width")||1)*s*0.55)+" w 1 j 1 J "+p.map(function(q,k){return f(q[0])+" "+f(q[1])+(k?" l":" m")}).join(" ")+" S Q")}}
+      else if(tg==="rect"){rect(px(+g("x")),py(+g("y")),+g("width")*s,+g("height")*s,(function(){var o=g("opacity");var c=g("fill");return c}()),null)}
+      else if(tg==="text"){var fs=(+g("font-size")||11)*s,col=g("fill")||"#000";text(px(+g("x")),py(+g("y")),e.textContent,fs*0.72,false,col,g("text-anchor")||"start")}
+      else if(tg==="circle"){var r=+g("r")*s*0.7,cx=px(+g("cx")),cy=Y(py(+g("cy"))),k=r*0.5523,c2=rgb(g("fill"));cur.push("q "+c2+" rg "+f(cx+r)+" "+f(cy)+" m "+f(cx+r)+" "+f(cy+k)+" "+f(cx+k)+" "+f(cy+r)+" "+f(cx)+" "+f(cy+r)+" c "+f(cx-k)+" "+f(cy+r)+" "+f(cx-r)+" "+f(cy+k)+" "+f(cx-r)+" "+f(cy)+" c "+f(cx-r)+" "+f(cy-k)+" "+f(cx-k)+" "+f(cy-r)+" "+f(cx)+" "+f(cy-r)+" c "+f(cx+k)+" "+f(cy-r)+" "+f(cx+r)+" "+f(cy-k)+" "+f(cx+r)+" "+f(cy)+" c f Q")}}
+    y=top+h+6}
+  function gcell(el,x,w,top){
+    var lab="",notes=[],leaves=el.querySelectorAll("div");
+    for(var i=0;i<leaves.length;i++){var d=leaves[i];if(d.children.length===0&&d.textContent.trim()&&!d.classList.contains("mid")){if(!lab)lab=d.textContent.trim();else notes.push(d.textContent.trim())}}
+    var mid=el.querySelector(".mid"),val=mid?mid.textContent.replace(/\s+/g," ").trim():"";
+    var h=32+notes.length*9.5;rect(x,top,w,h,null,"#999999",0.6);
+    text(x+6,top+11,lab,8,false,"#444444");text(x+6,top+25,val,14,true,"#000000");
+    notes.forEach(function(n,i){text(x+6,top+36+i*9.5,n,7.5,false,"#333333")});
+    return h}
+  function grid(el,sel){
+    var cells=el.querySelectorAll(sel||".cell"),i,cw=(CW-8)/2;
+    for(i=0;i<cells.length;i+=2){
+      var nA=cells[i].querySelectorAll("div").length,hA=30+9.5*3;need(hA+6);var top=y;
+      var h1=gcell(cells[i],M,cw,top),h2=cells[i+1]?gcell(cells[i+1],M+cw+8,cw,top):0;y=top+Math.max(h1,h2)+6}}
+  function table(tb){
+    var rows=tb.querySelectorAll("tr"),i,j;if(!rows.length)return;
+    var n=rows[0].children.length,cw=CW/n;
+    for(i=0;i<rows.length;i++){
+      var cs=rows[i].children,hh=0,lines=[];
+      for(j=0;j<cs.length;j++){var t=cs[j].innerHTML.replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"");var L=t.split("\n").filter(Boolean);lines.push(L);hh=Math.max(hh,L.length)}
+      var rh=hh*9+7;need(rh);var top=y;
+      for(j=0;j<cs.length;j++){lines[j].forEach(function(l,k){text(M+j*cw+4,top+9+k*9,l,i===0?7.5:9,i===0,"#000000")})}
+      line(M,top+rh,M+CW,top+rh,i===0?0.9:0.3,"#777777");y=top+rh}
+    y+=6}
+  function blocks(el){
+    var tbs=el.querySelectorAll("table");
+    if(tbs.length){for(var i=0;i<tbs.length;i++)table(tbs[i]);return}
+    var g=el.querySelectorAll(".cell");
+    if(g.length){grid(el);return}
+    var t=el.textContent.trim();if(t)para(t,9.5,false,"#000000",4)}
+  var $=function(i){return document.getElementById(i)};
+  np();
+  // intestazione
+  var nk=$("rnkn").textContent.trim();
+  y+=11;text(M,y,"Tapis live - riepilogo corsa",9,false,"#555555");text(W-M,y,$("rdate").textContent.trim(),9,false,"#555555","end");y+=6;
+  line(M,y,W-M,y,1,"#000000");
+  y+=22;text(M,y,$("rtitle").textContent.trim(),22,true,"#000000");y+=8;
+  if(nk){y+=14;text(M,y,nk,11,true,"#000000")}
+  y+=12;
+  grid($("col1"));
+  blocks($("row3"));
+  var cm=$("cm").textContent.trim();if(cm){need(40);y+=2;text(M,y+10,"Commento",8,false,"#444444");y+=12;para(cm,10.5,false,"#000000",8)}
+  var w1=CW*0.64;need(svgH($("g1"),w1)+30);text(M,y+10,"Frequenza cardiaca",9,true,"#000000");y+=14;svgDraw($("g1"),M,w1);
+  // zone
+  need(100);text(M,y+10,"Zone cardiache",9,true,"#000000");y+=16;
+  var bars=$("zb").querySelectorAll(".bar");
+  for(var b=0;b<bars.length;b++){var sp=bars[b].querySelectorAll("span"),ie=bars[b].querySelector("i"),pc=parseFloat(ie.style.width)||0,bg=ie.style.background||"";
+    var m=(ie.getAttribute("style")||"").match(/var\(--z\d\)/);need(16);
+    text(M,y+10,sp[0].textContent,9,false,"#000000");rect(M+52,y+2,Math.max(0.5,pc/55*(CW-130)),10,m?m[0]:"#555555",null);text(W-M,y+10,sp[1].textContent,9,true,"#000000","end");y+=16}
+  y+=6;var w3=CW*0.88;need(svgH($("g3"),w3)+50);text(M,y+10,"Deriva cardiaca, velocita ed efficienza",9,true,"#000000");y+=14;svgDraw($("g3"),M,w3);
+  var lg=[["FC / deriva","#ff5252"],["Velocita","#38b6ff"],["Inclinazione","#ff9f43"],["Efficienza","#3dff85"],["Disaccoppiamento","#ffd60a"]],lx=M;
+  need(14);lg.forEach(function(q){rect(lx,y+3,8,8,q[1],null);text(lx+11,y+10,q[0],8,false,"#000000");lx+=sw(q[0],8,false)+26});y+=20;
+  blocks($("ph"));
+  if($("lapsbox").innerHTML)blocks($("lapsbox"));
+  // piè di pagina + assemblaggio
+  var np_=pages.length;
+  var out=["%PDF-1.4\n"],offs=[],pos=out[0].length;
+  function obj(n,body){offs[n]=pos;var s=n+" 0 obj\n"+body+"\nendobj\n";out.push(s);pos+=s.length}
+  var kids=[],base=5;
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  for(var p=0;p<np_;p++)kids.push((base+p*2)+" 0 R");
+  obj(2,"<< /Type /Pages /Count "+np_+" /Kids ["+kids.join(" ")+"] >>");
+  obj(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  obj(4,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  for(var q=0;q<np_;q++){
+    cur=pages[q];text(W-M,H-18,"Tapis live - pagina "+(q+1)+" di "+np_,7.5,false,"#666666","end");
+    var st=cur.join("\n");
+    obj(base+q*2,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+f(W)+" "+f(H)+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(base+q*2+1)+" 0 R >>");
+    obj(base+q*2+1,"<< /Length "+st.length+" >>\nstream\n"+st+"\nendstream")}
+  var nobj=base+np_*2,xr="xref\n0 "+nobj+"\n0000000000 65535 f \n";
+  for(var k=1;k<nobj;k++)xr+=("0000000000"+offs[k]).slice(-10)+" 00000 n \n";
+  out.push(xr+"trailer\n<< /Size "+nobj+" /Root 1 0 R >>\nstartxref\n"+pos+"\n%%EOF\n");
+  var all=out.join(""),u=new Uint8Array(all.length);for(var z=0;z<all.length;z++)u[z]=all.charCodeAt(z)&255;
+  return u}
+
 function fname(){var ms=runStart||Date.now(),k=dkey(ms),n=runN();
   var tp=($("rtitle").textContent||"corsa").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"corsa";
   var nk=(runNick||nickV()||"corsa").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"corsa";
@@ -803,9 +928,7 @@ $("bsh").onclick=shareRun;$("bdl").onclick=function(){tgl("mdl")};$("bdi").oncli
 $("dcsv").onclick=function(){closeMn();saveFile(fname()+".csv","text/csv",csvRun())};
 $("dtcx").onclick=function(){closeMn();saveFile(fname()+".tcx","application/vnd.garmin.tcx+xml",tcxRun())};
 $("dfit").onclick=function(){closeMn();saveFile(fname()+".fit","application/octet-stream",fitRun())};
-$("dpdf").onclick=function(){closeMn();$("pdfnm").textContent=fname()+".pdf";$("pdfn").classList.remove("hide")};
-$("pdfno").onclick=function(){$("pdfn").classList.add("hide")};
-$("pdfok").onclick=function(){$("pdfn").classList.add("hide");var ot=document.title;document.title=fname();var back=function(){document.title=ot;window.removeEventListener("afterprint",back)};window.addEventListener("afterprint",back);setTimeout(function(){back()},60000);setTimeout(function(){window.print()},200)};
+$("dpdf").onclick=function(){closeMn();try{saveFile(fname()+".pdf","application/pdf",pdfRecap())}catch(e){msg("Non sono riuscito a creare il PDF: "+e.message)}};
 $("dap").onclick=function(){closeMn();try{localStorage.setItem("calpref","apple")}catch(e){}saveFile(fname()+".ics","text/calendar",icsRun())};
 $("dgo").onclick=function(){closeMn();try{localStorage.setItem("calpref","google")}catch(e){}gcalRun()};
 renderRuns();
@@ -823,7 +946,7 @@ $("ted").onclick=function(){$("nin").value=runNick||nickV();$("tin").value=$("rt
 $("tsv").onclick=function(){var v=$("tin").value.trim(),nv=$("nin").value.trim();if(v)$("rtitle").textContent=v;runNick=nv;if(v||nv){$("tnote").textContent="Titolo o nickname modificati da te";saveTitle()}updNick();$("tew").classList.add("hide");$("tvw").classList.remove("hide")};
 $("pause").onclick=function(){
   if(!paused){paused=true;pausedAt=Date.now();$("pause").textContent="Riprendi";msg("In pausa: tempo e dati sono fermi.")}
-  else{pausedTotal+=Date.now()-pausedAt;paused=false;$("pause").textContent="Pausa";msg("")}
+  else{pausedTotal+=Date.now()-pausedAt;paused=false;rebase=true;$("pause").textContent="Pausa";msg("")}
 };
 $("again").onclick=function(){location.reload()};
 if(!navigator.bluetooth)msg("Su iPhone apri questa pagina con il browser Bluefy: Safari non supporta il Bluetooth.");

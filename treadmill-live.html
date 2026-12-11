@@ -83,7 +83,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v18f</h1>
+<h1 id="ttl">Tapis live · v18g</h1>
 <div id="top">
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
   <div class="grid" style="gap:8px;margin:6px 0">
@@ -405,7 +405,7 @@ function lapsTable(){
   rows.forEach(function(r){var q=r[1];if(!q)return;h+='<tr><td class="k'+r[2]+'">'+r[0]+'</td><td>'+fmtT(q.dur)+'</td><td>'+nf(q.dist,2)+'</td><td>'+nf(q.v,1)+'</td><td>'+(q.fc?Math.round(q.fc):"--")+'</td></tr>'});
   return h+'</tbody></table></div>'}
 function startRun(){
-  runStart=Date.now();data=[];laps=[];lapActive=false;$("lapov").classList.add("hide");t0=Date.now();pausedTotal=0;paused=false;tmBase=tmDist;dmOff=0;lastRawDm=null;rebase=false;
+  runStart=Date.now();rrArr=[];data=[];laps=[];lapActive=false;$("lapov").classList.add("hide");t0=Date.now();pausedTotal=0;paused=false;tmBase=tmDist;dmOff=0;lastRawDm=null;rebase=false;
   $("lap").classList.remove("hide");
   $("startb").classList.add("hide");$("pause").classList.remove("hide");msg("");
   clearInterval(timer);timer=setInterval(tick,1000);
@@ -588,7 +588,7 @@ function metricsHtml(R){
    cellH("Inclinazione media",inc(R.incM),R.incM===null?"":"%")+cellH("Inclinazione max",inc(R.incX),R.incX===null?"":"%")+
    cellH("VO2max (stima)",R.vo2?Math.round(R.vo2):na,"ml/kg/min")+cellH("TRIMP",Math.round(R.trimp),"")+
    cellH("Battiti totali",Math.round(R.beats).toLocaleString("it-IT"),"")+cellH("HRV (RMSSD)",R.rmssd?nf(R.rmssd,1):na,R.rmssd?"ms":"");
-  if(recDrop1!==null||recDrop2!==null)c+=cellH("Recupero a 1 min",recDrop1===null?na:"-"+recDrop1,"bpm")+cellH("Recupero a 2 min",recDrop2===null?na:"-"+recDrop2,"bpm");
+  c+=cellH("Recupero a 1 min",recDrop1===null?na:"-"+recDrop1,"bpm")+cellH("Recupero a 2 min",recDrop2===null?na:"-"+recDrop2,"bpm");
   return [c,"",""]}
 function phasesHtml(R){
   if(R.ph!=="ok")return '<div class="lab">Dati insufficienti per riconoscere il calo: servono una corsa regolare di almeno 35 minuti oppure almeno 5 ripetute o allunghi.</div>';
@@ -747,7 +747,7 @@ function saveRun(){
   var id=String(runStart||Date.now()),title=$("rtitle").textContent,meta={id:id,title:title,nick:runNick,dist:lastR?lastR.dist:0,dur:lastR?lastR.dur:0};
   try{
     var ix=runsIdx().filter(function(r){return r.id!==id});ix.push(meta);
-    localStorage.setItem("run_"+id,JSON.stringify({d:enc(),l:laps.map(function(l){return [l.a,l.b===null?data.length:l.b]}),title:title,nick:runNick,rs:runStart,rc:[rcHr0,recDrop1,recDrop2]}));
+    localStorage.setItem("run_"+id,JSON.stringify({d:enc(),l:laps.map(function(l){return [l.a,l.b===null?data.length:l.b]}),title:title,nick:runNick,rs:runStart,rc:[rcHr0,recDrop1,recDrop2],rr:rrArr.map(function(x){return Math.round(x*1000)})}));
     localStorage.setItem("runs",JSON.stringify(ix));curRun=id;
   }catch(e){msg("Non sono riuscito a salvare l'attività nel diario: memoria piena.")}
 }
@@ -762,7 +762,7 @@ function repairDm(a){var off=0,pv=null;a.forEach(function(d){if(d.dm!==null&&d.d
 function openRun(id){
   var o=null;try{o=JSON.parse(localStorage.getItem("run_"+id))}catch(e){}
   if(!o){msg("Attività non trovata.");return}
-  data=dec(o.d);repairDm(data);laps=o.l.map(function(l){return {a:l[0],b:l[1]}});lapActive=false;runStart=o.rs||+id;curRun=id;runNick=o.nick||"";rcHr0=o.rc?o.rc[0]:0;recDrop1=o.rc?o.rc[1]:null;recDrop2=o.rc?o.rc[2]:null;maxHR=parseInt($("mx").value)||190;
+  data=dec(o.d);repairDm(data);laps=o.l.map(function(l){return {a:l[0],b:l[1]}});lapActive=false;runStart=o.rs||+id;curRun=id;runNick=o.nick||"";rcHr0=o.rc?o.rc[0]:0;recDrop1=o.rc?o.rc[1]:null;recDrop2=o.rc?o.rc[2]:null;rrArr=(o.rr||[]).map(function(x){return x/1000});maxHR=parseInt($("mx").value)||190;
   inLive=false;$("setup").classList.add("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");$("live").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
   summary();$("rtitle").textContent=o.title||$("rtitle").textContent;$("tnote").textContent="Attività salvata nel diario";updNick()}
 function txtSummary(){var R=lastR;if(!R)return "";var t=[(runNick||nickV()?(runNick||nickV())+" · ":"")+$("rtitle").textContent,$("rdate").textContent,"Durata "+fmtT(R.dur)+" · Distanza "+nf(R.dist,2)+" km"];

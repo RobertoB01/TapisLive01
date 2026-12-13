@@ -83,7 +83,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v18h</h1>
+<h1 id="ttl">Tapis live · v18h2</h1>
 <div id="top">
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
   <div class="grid" style="gap:8px;margin:6px 0">
@@ -161,7 +161,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <div id="ph"></div>
   <div id="lapsbox"></div>
   <div class="row brow" style="flex-wrap:nowrap;margin:10px 0"><button id="bsh">Condividi</button><button id="bdl" class="sec">Scarica &#9662;</button><button id="bdi" class="sec">Calendario &#9662;</button></div>
-  <div id="mdl" class="hide mn"><button id="dcsv">CSV</button><button id="dtcx">TCX</button><button id="dfit">FIT</button><button id="dpdf">PDF</button></div>
+  <div id="mdl" class="hide mn"><button id="djson">JSON</button><button id="dfit">FIT</button><button id="dcsv">CSV</button><button id="dtcx">TCX</button><button id="dpdf">PDF</button></div>
   <div id="mdi" class="hide mn"><button id="dap">Calendario Apple</button><button id="dgo">Calendario Google</button></div>
   <p><button id="again">Nuova corsa</button></p>
 </div>
@@ -925,6 +925,19 @@ function gcalRun(){var R=lastR,st=runStart||Date.now(),en=st+Math.round(R.dur*10
 function tgl(id){["mdl","mdi"].forEach(function(k){if(k!==id)$(k).classList.add("hide")});var e=$(id);if(e.classList.contains("hide"))e.classList.remove("hide");else e.classList.add("hide")}
 function closeMn(){$("mdl").classList.add("hide");$("mdi").classList.add("hide")}
 $("bsh").onclick=shareRun;$("bdl").onclick=function(){tgl("mdl")};$("bdi").onclick=function(){tgl("mdi")};
+function jsonRun(){
+  var R=lastR||{},r2=function(x,n){return x===null||x===undefined?null:Math.round(x*n)/n};
+  var o={app:"Tapis live",versione:"v18h2",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
+    impostazioni:{sesso:SX,fc_riposo_bpm:parseInt($("rs").value)||null,fc_max_bpm:parseInt($("mx").value)||null,critical_power_w:parseInt($("cp").value)||null,peso_kg:$("kg").value||null},
+    riepilogo:{durata_s:r2(R.dur,1),distanza_km:r2(R.dist,1000),velocita_media_kmh:r2(R.vm,100),velocita_max_kmh:r2(R.vx,100),fc_media_bpm:r2(R.fcMed,10),fc_max_bpm:r2(R.fcMax,1),ascesa_totale_m:r2(R.salita,10),salita_totale_km:r2(R.salKm,1000),trimp:r2(R.trimp,10),hrv_rmssd_ms:r2(R.rmssd,10)},
+    recupero:{fc_inizio_bpm:rcHr0||null,calo_1min_bpm:recDrop1,calo_2min_bpm:recDrop2},
+    intervalli_rr_ms:rrArr.map(function(x){return Math.round(x*1000)}),
+    giri:laps.map(function(l){return {da_indice:l.a,a_indice:l.b===null?data.length:l.b}}),
+    dati:{descrizione:"un valore per secondo: t secondi dall'inizio, fc battiti al minuto, velocita km/h, distanza metri, pendenza percento",
+      t:data.map(function(x){return Math.round(x.t)}),fc:data.map(function(x){return x.hr>0?x.hr:null}),velocita:data.map(function(x){return r2(x.sp*3.6,100)}),
+      distanza:data.map(function(x){return x.dm===null||x.dm===undefined?null:Math.round(x.dm)}),pendenza:data.map(function(x){return r2(x.inc,10)})}};
+  return JSON.stringify(o)}
+$("djson").onclick=function(){closeMn();try{saveFile(fname()+".json","application/json",jsonRun())}catch(e){msg("Non sono riuscito a creare il file JSON: "+e.message)}};
 $("dcsv").onclick=function(){closeMn();saveFile(fname()+".csv","text/csv",csvRun())};
 $("dtcx").onclick=function(){closeMn();saveFile(fname()+".tcx","application/vnd.garmin.tcx+xml",tcxRun())};
 $("dfit").onclick=function(){closeMn();saveFile(fname()+".fit","application/octet-stream",fitRun())};

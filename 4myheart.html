@@ -24,6 +24,18 @@ select{appearance:none;-webkit-appearance:none;background:#000;color:#fff;border
 .n{font-size:36px;font-weight:700;line-height:1.1}
 .riga{display:flex;justify-content:space-between;gap:6px}
 canvas{width:100%;display:block}
+.fr{position:relative;height:13px;margin-top:3px}
+.fr i{position:absolute;top:0;margin-left:-8px;border:8px solid transparent;border-top:11px solid #fff;border-bottom:0}
+.co{display:flex;gap:2px;height:13px}.co span{flex:1}
+.li{position:relative;height:18px;font-size:14px}.li span{position:absolute;transform:translateX(-50%)}
+.fin{position:fixed;inset:0;background:#000;overflow:auto;padding:14px 12px 60px;z-index:5;font-size:18px}
+.fin>div{max-width:520px;margin:0 auto;border:2px solid #fff;border-radius:16px;padding:14px}
+.fin label{display:block;margin-top:12px}.fin button{margin-top:10px;min-height:50px}
+.fin .g{gap:0 8px;margin-top:0}
+.fin input,.fin select{background:#000;color:#fff;border:2px solid #fff;border-radius:10px;height:48px;width:100%;font:700 19px -apple-system,system-ui,sans-serif;padding:0 10px;margin-top:3px;color-scheme:dark;appearance:none;-webkit-appearance:none;text-align:left}
+.ti{font-size:21px;font-weight:700;margin-bottom:8px}
+button[aria-pressed=true]{background:#fff;color:#000}
+[hidden]{display:none!important}
 .ok{color:#6BFF8E}.no{color:#FF8080}.gi{color:#FFD54A}.az{color:#5CD6FF}
 </style>
 </head>
@@ -45,8 +57,8 @@ canvas{width:100%;display:block}
 <div id="zoneTesto" style="font-size:14px;margin:8px 0"></div>
 
 <div class="fz">
-  <div class="b" style="height:179px;text-align:center;padding:10px 4px"><div>Frequenza cardiaca</div><div id="fc" style="font-size:52px;font-weight:700;line-height:1.1">--</div><div style="font-size:19px">bpm</div><div id="zona"></div></div>
-  <div class="b" style="height:179px;padding:5px"><canvas id="cZone" style="height:165px" role="img" aria-label="Grafico della frequenza cardiaca nelle cinque zone"></canvas></div>
+  <div class="b" style="height:199px;text-align:center;padding:14px 4px"><div>Frequenza cardiaca</div><div id="fc" style="font-size:52px;font-weight:700;line-height:1.1">--</div><div style="font-size:19px">bpm</div><div id="zona"></div></div>
+  <div class="b" style="height:199px;padding:5px"><canvas id="cZone" style="height:185px" role="img" aria-label="Grafico della frequenza cardiaca nelle cinque zone"></canvas></div>
 </div>
 
 <section class="b">
@@ -54,23 +66,26 @@ canvas{width:100%;display:block}
   <canvas id="cEcg" style="height:145px" role="img" aria-label="Tracciato ECG"></canvas>
 </section>
 <button id="pdf" style="margin-top:8px">Stampa ECG su PDF</button>
-<div id="pdfMsg" role="status"></div>
 
 <section class="b">
   <div>HRV, misura di 3 minuti</div>
-  <div style="display:flex;align-items:center;gap:14px;margin-top:6px">
-    <svg viewBox="0 0 160 160" style="width:132px;flex:none" role="img" aria-label="Avanzamento della misura HRV"><circle cx="80" cy="80" r="70" fill="none" stroke="#444" stroke-width="13"/><circle id="cerchio" cx="80" cy="80" r="70" fill="none" stroke="#5CD6FF" stroke-width="13" transform="rotate(-90 80 80)" stroke-dasharray="0 440"/><text id="rmCentro" x="80" y="86" text-anchor="middle" style="fill:#fff;font-size:52px;font-weight:700">--</text><text x="80" y="111" text-anchor="middle" style="fill:#fff;font-size:18px;font-weight:600">RMSSD ms</text></svg>
-    <div style="flex:1;min-width:0"><div>Mancano</div><div class="n" id="mancano">3:00</div><button id="ricomincia" style="margin-top:8px">Ricomincia</button></div>
+  <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+    <svg id="anello" viewBox="0 0 200 186" style="width:176px;flex:none" role="img" aria-label="Cerchio HRV a cinque colori con freccia"><text id="rmCentro" x="100" y="108" text-anchor="middle" style="fill:#fff;font-size:50px;font-weight:700">--</text><text x="100" y="130" text-anchor="middle" style="fill:#fff;font-size:16px;font-weight:600">RMSSD ms</text></svg>
+    <div style="flex:1;min-width:0"><div>Livello</div><div id="livello" style="font-size:21px;font-weight:700;min-height:27px">--</div><div style="margin-top:6px">Mancano</div><div class="n" id="mancano">3:00</div></div>
   </div>
+  <div id="legenda" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;font-size:14px;text-align:center;margin-top:4px"></div>
+  <button id="ricomincia" style="margin-top:10px">Ricomincia</button>
 </section>
 
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:8px">
+  <div class="b" style="margin-top:0"><div>Battiti raccolti per l'HRV</div><div><span class="n" id="battiti">0</span> <span id="attesi"></span></div><div style="height:12px;background:#444;margin-top:4px"><div id="battitiBarra" style="height:12px;background:#fff;width:0"></div></div></div>
+  <div class="b" style="margin-top:0"><div>Tempo</div><div class="n" id="tempo">0:00</div></div>
+</div>
 <div class="g">
-  <div class="b"><div>RR (ms)</div><div class="n gi" id="rr">--</div></div>
-  <div class="b"><div>Tempo</div><div class="n" id="tempo">0:00</div></div>
-  <div class="b"><div>RMSSD (ms)</div><div class="n az" id="rmssd">--</div></div>
-  <div class="b"><div>SDNN (ms)</div><div class="n az" id="sdnn">--</div></div>
-  <div class="b"><div>Battiti</div><div class="n" id="battiti">0</div></div>
-  <div class="b"><div>RR scartati</div><div class="n" id="scartati">--</div></div>
+  <div class="b"><div>RR (ms)</div><div class="n gi" id="rr">--</div><div id="bRR"></div></div>
+  <div class="b"><div>RR scartati</div><div class="n" id="scartati">--</div><div id="bSC"></div></div>
+  <div class="b"><div>RMSSD (ms)</div><div class="n az" id="rmssd">--</div><div id="bRM"></div></div>
+  <div class="b"><div>SDNN (ms)</div><div class="n az" id="sdnn">--</div><div id="bSD"></div></div>
 </div>
 
 <section class="b">
@@ -80,14 +95,44 @@ canvas{width:100%;display:block}
 
 <div class="g"><button id="salva" disabled>Salva in archivio</button><button id="condividi" disabled>Condividi</button></div>
 <div id="msg" role="status" style="margin-top:6px;min-height:22px;text-align:center">Collega la fascia per iniziare</div>
-<div style="font-size:13px;margin-top:14px">4myHeart non è uno strumento medico e non lo sostituisce. Versione 1</div>
+<div style="font-size:13px;margin-top:14px">4myHeart non è uno strumento medico e non lo sostituisce. Versione 2</div>
 </main>
+
+<div class="fin" id="finestra" role="dialog" aria-modal="true" aria-label="ECG su PDF" hidden><div>
+  <div id="p1" hidden><div class="ti">1. Dati per l'ECG</div>
+    <label>Nome e cognome<input id="uNome" autocomplete="off"></label>
+    <label>Data di nascita<input id="uNascita" type="date"></label>
+    <label>Sesso<select id="uSesso"><option value="">Scegli</option><option>M</option><option>F</option></select></label>
+    <div style="margin-top:12px">Si scrivono una volta sola e restano sul telefono.</div><div id="uErr" class="no" role="status" style="min-height:24px;margin-top:6px"></div>
+    <button id="uOk">Continua</button><button class="chiudi">Chiudi</button></div>
+  <div id="p2" hidden><div class="ti">2. Registra ECG</div>
+    <div id="uRiga" class="az"></div><button id="uMod">Modifica dati</button>
+    <div style="margin-top:16px">Quanto deve durare il tracciato?</div><div class="g" id="sDur"></div>
+    <div style="margin-top:16px">Vuoi ripetere la registrazione?</div><div class="g" id="sRip"></div>
+    <div id="sFrase" class="gi" style="margin-top:12px"></div><div id="sErr" class="no" role="status"></div>
+    <button id="avvia">Avvia registrazione</button><button class="chiudi">Chiudi</button></div>
+  <div id="p3" hidden><div class="ti">3. Registrazione in corso</div>
+    <div id="domanda" role="alertdialog" aria-label="Foglio pieno" style="border:2px solid #FFD54A;border-radius:14px;padding:12px;margin-bottom:12px" hidden><div id="dTesto" class="gi"></div><div style="font-size:20px;font-weight:700;margin-top:4px">Continuare sulla pagina successiva?</div><div class="g"><button id="dSi">Sì, continua</button><button id="dNo">No, termina</button></div><div style="font-size:15px;margin-top:8px">Se non rispondi, la registrazione continua.</div></div>
+    <div id="rStato" role="status"></div><div id="rTempo" style="font-size:44px;font-weight:700"></div>
+    <canvas id="cEcg2" style="height:130px" role="img" aria-label="Tracciato ECG"></canvas>
+    <div>Registrazioni fatte: <span id="rFatte">0</span></div>
+    <div style="font-size:16px;margin-top:8px">Tieni questa pagina aperta e lo schermo acceso.</div>
+    <button id="termina">Termina</button></div>
+  <div id="p4" hidden><div class="ti">4. ECG pronto</div>
+    <div id="fRiga"></div><div style="margin-top:10px">Nome del file</div><div id="fNome" class="az" style="overflow-wrap:anywhere"></div>
+    <div class="g"><button id="fSalva">Salva</button><button id="fStampa">Stampa</button><button id="fCond">Condividi</button><button id="fApri">Apri PDF</button></div>
+    <div id="fMsg" role="status" style="min-height:26px;margin-top:8px"></div>
+    <button id="fNuovo">Nuovo ECG</button><button class="chiudi">Chiudi</button></div>
+</div></div>
 
 <script>
 'use strict';
 const E = id => document.getElementById(id);
 const DURATA = 180000, SOGLIA_SCARTI = 4, ECG_HZ = 130;
-const COLORI = ['#8d9399','#19304f','#143d25','#543d15','#4e1719'];
+const COLORI = ['#8d9399','#2f63a6','#23804a','#a8761f','#a82f34'];
+const DEMO = false;
+let ora = () => Date.now();
+const K5=['#4DA6FF','#35D6C8','#3DDC67','#FFD54A','#FFA033'], L5=['Basso','Medio-basso','Medio','Medio-alto','Alto'], P5=[0,19,27,57,75,120];
 
 /* ---------- FC a riposo e max: valori condivisi tra le app dello stesso sito ---------- */
 const CHIAVE_FC = '4my_fc';
@@ -131,21 +176,20 @@ function tela(id){
   const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h); return [x,w,h];
 }
 function scritta(x,s,X,Y,z){ x.font='700 '+z+'px sans-serif'; x.lineJoin='round'; x.strokeStyle='#000'; x.lineWidth=4; x.strokeText(s,X,Y); x.fillStyle='#fff'; x.fillText(s,X,Y); }
-function altezza(v){
-  const L=[lo(),lim(60),lim(70),lim(80),lim(90),hi()]; v=Math.max(L[0],Math.min(L[5],v));
-  let i=0; while(i<4&&v>=L[i+1]) i++;
-  return Math.max(7,Math.min(158,165-(i+(v-L[i])/(L[i+1]-L[i]))*33));
-}
+let alte=[89,24,24,24,24], polso=0;
+const ZH=185;
 function graficoZone(){
-  const [x,w]=tela('cZone');
-  for(let i=0;i<5;i++){ x.fillStyle=COLORI[i]; x.fillRect(0,132-i*33,w,33); }
-  const X=i=>26+i*(w-56)/59;
-  for(const [l,c] of [[8,'#000'],[4,'#fff']]){ x.lineWidth=l; x.strokeStyle=c; x.lineJoin='round'; x.beginPath(); storiaFC.forEach((v,i)=>i?x.lineTo(X(i),altezza(v)):x.moveTo(X(i),altezza(v))); x.stroke(); }
-  for(let i=0;i<5;i++) scritta(x,'Z'+(i+1),4,146-i*33,13);
-  if(!storiaFC.length) return;
-  const v=storiaFC[storiaFC.length-1], a=X(storiaFC.length-1), b=altezza(v);
-  x.beginPath(); x.arc(a,b,6,0,7); x.fillStyle='#fff'; x.fill(); x.strokeStyle='#000'; x.lineWidth=2; x.stroke();
-  scritta(x,String(v),a-12,b<26?b+24:b-11,16);
+  const [x,w]=tela('cZone'), v=storiaFC.length?storiaFC[storiaFC.length-1]:null, q=v?zona(v)-1:0;
+  for(let i=0;i<5;i++) alte[i]+=((i===q?89:24)-alte[i])*0.12;
+  const L=[lo()-25,lim(60),lim(70),lim(80),lim(90),hi()], somma=alte.reduce((a,b)=>a+b,0), base=[]; let y=ZH;
+  for(let i=0;i<5;i++){ const k=alte[i]/somma*ZH; base.push([y,k]); x.globalAlpha=i===q?1:0.5; x.fillStyle=COLORI[i]; x.fillRect(0,y-k,w,k-1); y-=k; } x.globalAlpha=1;
+  const Y=f=>{ const i=zona(f)-1, u=Math.max(0,Math.min(1,(f-L[i])/(L[i+1]-L[i]))); return Math.max(9,Math.min(ZH-9,base[i][0]-u*base[i][1])); }, X=i=>28+i*(w-84)/59;
+  for(const [l,c] of [[8,'#000'],[4,'#fff']]){ x.lineWidth=l; x.strokeStyle=c; x.lineJoin='round'; x.beginPath(); storiaFC.forEach((f,i)=>i?x.lineTo(X(i),Y(f)):x.moveTo(X(i),Y(f))); x.stroke(); }
+  for(let i=0;i<5;i++){ const yy=base[i][0]-base[i][1]+16; scritta(x,'Z'+(i+1),4,yy,13); if(i){ x.textAlign='right'; scritta(x,'da '+L[i],w-4,yy,13); x.textAlign='left'; } }
+  if(!v) return;
+  const a=X(storiaFC.length-1), b=Y(v); x.strokeStyle='#fff'; x.lineWidth=3; x.globalAlpha=polso; x.beginPath(); x.arc(a,b,8+(1-polso)*16,0,7); x.stroke(); x.globalAlpha=1;
+  x.fillStyle='#FF5A5A'; x.lineWidth=2; x.beginPath(); x.arc(a,b,6+polso*4,0,7); x.fill(); x.stroke();
+  x.textAlign='center'; scritta(x,String(v),a,b<40?b+30:b-16,17); x.textAlign='left';
 }
 function graficoRR(){
   const [x,w]=tela('cRR'); if(!rrRecenti.length) return;
@@ -157,26 +201,27 @@ function graficoRR(){
   x.strokeStyle='#FFD54A'; x.lineWidth=2.5; x.lineJoin='round'; x.beginPath();
   rrRecenti.forEach((v,i)=>{ const X=46+i*(w-52)/39; i?x.lineTo(X,y(v)):x.moveTo(X,y(v)); }); x.stroke();
 }
-function graficoEcg(){
-  const [x,w,h]=tela('cEcg'), N=ECG_HZ*4;
+function graficoEcg(id){
+  const [x,w,h]=tela(id||'cEcg'), N=ECG_HZ*4;
   const fine=Math.floor(ecgTesta)-(ecgLetti-ecg.length), dati=ecg.slice(Math.max(0,fine-N),Math.max(0,fine));
   if(dati.length<2) return;
-  let a=Infinity,b=-Infinity; for(const v of dati){ if(v<a)a=v; if(v>b)b=v; }
+  let a=Infinity,b=-Infinity; for(const v of dati){ if(v===null) continue; if(v<a)a=v; if(v>b)b=v; } if(a===Infinity) return;
   const m=(a+b)/2; if(b-a<600){ a=m-300; b=m+300; }
-  const alto=26, basso=h-8; x.strokeStyle='#6BFF8E'; x.lineWidth=2; x.lineJoin='round'; x.beginPath();
-  dati.forEach((v,i)=>{ const X=i*w/(N-1), Y=basso-(v-a)/(b-a)*(basso-alto); i?x.lineTo(X,Y):x.moveTo(X,Y); }); x.stroke();
+  const alto=26, basso=h-8; x.strokeStyle='#6BFF8E'; x.lineWidth=2; x.lineJoin='round'; x.beginPath(); let su=false;
+  dati.forEach((v,i)=>{ if(v===null){ su=false; return; } const X=i*w/(N-1), Y=basso-(v-a)/(b-a)*(basso-alto); su?x.lineTo(X,Y):x.moveTo(X,Y); su=true; }); x.stroke();
 }
 let ultimo=0;
 function ciclo(t){
   requestAnimationFrame(ciclo); const dt=t-ultimo; if(dt<33) return; ultimo=t;
+  polso=Math.max(0,polso-dt/450); graficoZone(); girafreccia();
   if(!haECG) return;
   ecgTesta=Math.min(ecgLetti, ecgTesta+Math.min(dt,500)*ECG_HZ/1000);
   if(ecgLetti-ecgTesta>ECG_HZ*1.5) ecgTesta=ecgLetti-70;
-  graficoEcg();
+  graficoEcg(); if(!E('p3').hidden&&!E('finestra').hidden) graficoEcg('cEcg2');
 }
 
 /* ---------- Battito ---------- */
-function mostraFC(){ E('fc').textContent=fc||'--'; E('zona').textContent=fc?'Zona '+zona(fc):''; graficoZone(); }
+function mostraFC(){ E('fc').textContent=fc||'--'; E('zona').textContent=fc?'Zona '+zona(fc):''; }
 function suBattito(ev){
   const d=ev.target.value; if(!d||d.byteLength<2) return;
   const fl=d.getUint8(0); let i=1, v;
@@ -184,8 +229,11 @@ function suBattito(ev){
   const senzaContatto=(fl&4)&&!(fl&2);
   if(fl&8) i+=2;
   const rr=[]; if(fl&16) for(;i+1<d.byteLength;i+=2) rr.push(Math.round(d.getUint16(i,true)*1000/1024));
+  battito(v,rr,senzaContatto);
+}
+function battito(v,rr,senzaContatto){
   fc=v>0?v:null;
-  if(fc){ storiaFC.push(fc); storiaFC=storiaFC.slice(-60); if(mis&&!mis.finita) mis.fc.push(fc); }
+  if(fc){ polso=1; storiaFC.push(fc); if(reg&&reg.fase==='reg') reg.corrente.fc.push(fc); storiaFC=storiaFC.slice(-60); if(mis&&!mis.finita) mis.fc.push(fc); }
   if(senzaContatto) stato('Contatto assente: bagna gli elettrodi','no');
   else if(collegata) stato('✓ '+nome()+' collegata','ok');
   mostraFC();
@@ -200,10 +248,11 @@ function sospetto(v){
 }
 function nuovoRR(v){
   const s=sospetto(v); rrVisti.push(v); rrVisti=rrVisti.slice(-10);
-  if(!s) E('rr').textContent=v;
+  if(!s){ E('rr').textContent=v; if(mis&&mis.finita) barra('bRR',v,[400,785,1160,1600],K3,N3); }
   rrRecenti.push(v); rrRecenti=rrRecenti.slice(-40);
+  if(reg&&reg.fase==='reg') reg.corrente.rr.push({rr:v,sospetto:s});
   if(!mis) iniziaMisura();
-  if(!mis.finita) mis.rr.push({t:Date.now()-mis.inizio, rr:v, sospetto:s});
+  if(!mis.finita) mis.rr.push({t:ora()-mis.inizio, rr:v, sospetto:s});
 }
 function conti(lista){
   const ok=lista.filter(r=>!r.sospetto).map(r=>r.rr); let q=0,n=0;
@@ -212,31 +261,57 @@ function conti(lista){
   return { battiti:lista.length, scartatiPerc:lista.length?Math.round((lista.length-ok.length)/lista.length*1000)/10:0,
     rmssd:n>3?Math.round(Math.sqrt(q/n)*10)/10:null, sdnn:ok.length>4?Math.round(Math.sqrt(ok.reduce((a,b)=>a+(b-m)**2,0)/(ok.length-1))*10)/10:null };
 }
+function barra(id,v,limiti,colori,nomi,unita,compreso){
+  const b=E(id); b.textContent=''; if(v===null) return; const m=colori.length; let i=0;
+  while(i<m-1&&(i===0&&!compreso?v>=limiti[1]:v>limiti[i+1])) i++;
+  const p=(i+Math.max(0,Math.min(1,(v-limiti[i])/(limiti[i+1]-limiti[i]))))/m*100, d=(c,t)=>{ const e=document.createElement('div'); if(c) e.className=c; if(t) e.textContent=t; b.append(e); return e; };
+  d('',nomi[i]).style.color=colori[i]; const f=d('fr'), t=document.createElement('i'); t.style.left=Math.max(5,Math.min(95,p))+'%'; f.append(t);
+  const c=d('co'); colori.forEach(k=>{ const e=document.createElement('span'); e.style.background=k; c.append(e); });
+  const l=d('li'); limiti.slice(1,-1).forEach((z,j)=>{ const e=document.createElement('span'); e.textContent=z+(unita||''); e.style.left=(j+1)/m*100+'%'; l.append(e); });
+}
+const K3=['#4DA6FF','#3DDC67','#FFA033'], N3=['Basso','Normale','Alto'];
+const liv=v=>v<19?0:v<27?1:v<57?2:v<=75?3:4;
+let angolo=-140, meta=-140, freccia, arcoTempo;
+(function(){
+  const NS='http://www.w3.org/2000/svg', sv=E('anello');
+  const tratto=(d,c,w)=>{ const p=document.createElementNS(NS,'path'); p.setAttribute('d',d); p.setAttribute('fill','none'); p.setAttribute('stroke',c); p.setAttribute('stroke-width',w); sv.append(p); return p; };
+  K5.forEach((c,i)=>tratto(arco(-140+i*56+(i?1:0),-84+i*56-(i<4?1:0),72),c,18)); tratto(arco(-140,140,57),'#444',5); arcoTempo=tratto('M0 0','#fff',5);
+  freccia=document.createElementNS(NS,'polygon'); freccia.setAttribute('points','100,22 90,2 110,2'); freccia.setAttribute('fill','#fff'); sv.append(freccia);
+  ['<19','19-27','27-57','57-75','>75'].forEach((t,i)=>{ const d=document.createElement('div'), b=document.createElement('div'), x=document.createElement('span'); b.style.cssText='height:8px;background:'+K5[i]; x.textContent=t; d.append(b,x); E('legenda').append(d); });
+})();
+function arco(a,b,r){ const p=g=>{ g*=Math.PI/180; return (100+r*Math.sin(g)).toFixed(2)+' '+(100-r*Math.cos(g)).toFixed(2); }; return 'M'+p(a)+'A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+p(b); }
+function girafreccia(){ angolo+=(meta-angolo)*0.12; freccia.setAttribute('transform','rotate('+angolo.toFixed(1)+' 100 100)'); }
+function livello(v){ if(v===null){ meta=-140; E('livello').textContent='--'; E('livello').style.color='#fff'; return; } const i=liv(v); meta=-140+56*(i+Math.max(0,Math.min(1,(v-P5[i])/(P5[i+1]-P5[i])))); E('livello').textContent=L5[i]; E('livello').style.color=K5[i]; }
 function calcola(){
   const c=conti(mis.rr); mis.conti=c;
   const r=c.rmssd===null?'--':Math.round(c.rmssd);
   E('rmssd').textContent=r; E('rmCentro').textContent=r; E('sdnn').textContent=c.sdnn===null?'--':Math.round(c.sdnn);
   E('battiti').textContent=c.battiti; E('scartati').textContent=c.scartatiPerc.toLocaleString('it-IT')+'%';
-  E('scartati').className='n'+(c.scartatiPerc>SOGLIA_SCARTI?' no':'');
+  const t=Math.min(DURATA,ora()-mis.inizio), ok=mis.rr.filter(q=>!q.sospetto), m=ok.reduce((a,b)=>a+b.rr,0)/(ok.length||1), tot=mis.finita||!ok.length?c.battiti:Math.round(c.battiti+(DURATA-t)/m);
+  E('attesi').textContent=mis.finita?'misura completa':'su circa '+tot; E('battitiBarra').style.width=(tot?c.battiti/tot*100:0)+'%';
+  const vivo=mis.finita?c:conti(mis.rr.slice(-30)); livello(vivo.rmssd);
+  const u=ok.length?ok[ok.length-1].rr:null; if(!mis.finita) barra('bRR',u,[400,785,1160,1600],K3,N3);
+  barra('bSC',c.scartatiPerc,[0,SOGLIA_SCARTI,10],['#3DDC67','#FF6060'],['Affidabile','Poco affidabile'],'%',true);
+  if(mis.finita){ barra('bRM',c.rmssd,[0,19,75,130],K3,N3); barra('bSD',c.sdnn,[0,32,93,150],K3,N3); } else for(const i of ['bRM','bSD']) E(i).textContent='Barra a fine misura';
 }
-function iniziaMisura(){ mis={inizio:Date.now(), rr:[], fc:[], ecg:[], finita:false, conti:null}; ultimaMisura=null; salvata=false; tempo(); }
+function iniziaMisura(){ mis={inizio:ora(), rr:[], fc:[], ecg:[], finita:false, conti:null}; ultimaMisura=null; salvata=false; tempo(); }
 function azzera(){
   mis=null; ultimaMisura=null; salvata=false;
   for(const i of ['rmssd','rmCentro','sdnn','scartati']) E(i).textContent='--';
-  E('scartati').className='n'; E('battiti').textContent='0'; E('tempo').textContent='0:00'; E('mancano').textContent='3:00';
-  E('cerchio').setAttribute('stroke-dasharray','0 440'); E('salva').disabled=E('condividi').disabled=true;
+  for(const i of ['bRR','bSC','bRM','bSD','attesi']) E(i).textContent=''; E('battitiBarra').style.width='0'; livello(null); E('battiti').textContent='0'; E('tempo').textContent='0:00'; E('mancano').textContent='3:00';
+  arcoTempo.setAttribute('d','M0 0'); E('salva').disabled=E('condividi').disabled=true;
 }
 function tempo(){
   if(!mis||mis.finita) return;
-  const t=Math.min(DURATA,Date.now()-mis.inizio);
-  E('tempo').textContent=mm(t); E('mancano').textContent=mm(DURATA-t); E('cerchio').setAttribute('stroke-dasharray',(440*t/DURATA)+' 440');
+  const t=Math.min(DURATA,ora()-mis.inizio);
+  E('tempo').textContent=mm(t); E('mancano').textContent=mm(DURATA-t); arcoTempo.setAttribute('d',t>0?arco(-140,-140+280*t/DURATA,57):'M0 0');
   if(t<DURATA){ messaggio('Tasti attivi tra '+mm(DURATA-t)); return; }
   mis.finita=true; calcola();
   if(mis.conti.rmssd===null||mis.conti.battiti<60){ messaggio('Pochi battiti ricevuti: tocca Ricomincia'); return; }
   ultimaMisura=scheda(); E('salva').disabled=E('condividi').disabled=false;
   messaggio(mis.conti.scartatiPerc>SOGLIA_SCARTI?'Misura completa. HRV poco affidabile: troppi RR scartati':'Misura completa: tasti attivi');
 }
-setInterval(tempo,250);
+setInterval(()=>{ tempo(); tempoReg(); },250);
 function scheda(){
   const f=mis.fc, c=mis.conti;
   return { formato:'4my-misura-cuore', versione:1, app:'4myHeart', id:'cuore-'+mis.inizio, inizio:new Date(mis.inizio).toISOString(), durataSec:DURATA/1000,
@@ -283,7 +358,157 @@ E('condividi').onclick=async()=>{
   const u=URL.createObjectURL(new Blob([testo],{type:'application/json'})), a=document.createElement('a');
   a.href=u; a.download=nomeFile; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000);
 };
-E('pdf').onclick=()=>{ E('pdfMsg').textContent='Stampa ECG: arriva in una prossima versione'; };
+/* ---------- ECG: dati personali, registrazione ---------- */
+const CHIAVE_UTENTE='4my_utente'; const RIGHE_FOGLIO=6; let utente=null, reg=null, pronto=null, dur=60, rip=0;
+try{ utente=JSON.parse(localStorage.getItem(CHIAVE_UTENTE)); }catch(e){}
+const DUR=[['30 secondi',30],['60 secondi',60],['3 minuti',180],['5 minuti',300]], RIP=[['No, una sola',0],['Ogni 5 minuti',300],['Ogni 15 minuti',900],['Ogni 30 minuti',1800]];
+const due=n=>String(n).padStart(2,'0'), gma=s=>s.split('-').reverse().join('-');
+const giorno=t=>{ const d=new Date(t); return d.getFullYear()+'-'+due(d.getMonth()+1)+'-'+due(d.getDate()); }, oraMin=t=>{ const d=new Date(t); return due(d.getHours())+':'+due(d.getMinutes()); };
+function passo(n){ for(let i=1;i<5;i++) E('p'+i).hidden=i!==n; E('finestra').hidden=n===0; document.body.style.overflow=n?'hidden':''; E('finestra').scrollTop=0;
+  if(n===1){ E('uNome').value=utente?utente.nome:''; E('uNascita').value=utente?utente.nascita:''; E('uSesso').value=utente?utente.sesso:''; E('uErr').textContent=''; }
+  if(n===2){ E('uRiga').textContent=utente.nome+' · '+gma(utente.nascita)+' · '+utente.sesso; E('sErr').textContent=''; scelte(); } }
+const righe=d=>Math.ceil(d/30);
+function scelte(){
+  if(rip&&rip<=dur) rip=900;
+  for(const [id,a,v] of [['sDur',DUR,dur],['sRip',RIP,rip]]){ const g=E(id);
+    if(!g.children.length) a.forEach(([t,k])=>{ const b=document.createElement('button'); b.textContent=t; b.dataset.v=k; b.onclick=()=>{ if(id==='sDur') dur=k; else rip=k; scelte(); }; g.append(b); });
+    for(const b of g.children) b.setAttribute('aria-pressed',+b.dataset.v===v); }
+  const n=(a,v)=>a.find(q=>q[1]===v)[0];
+  E('sFrase').textContent=rip?'Registra '+n(DUR,dur)+' '+n(RIP,rip).toLowerCase()+', finché tocchi Termina. '+(righe(dur)<=RIGHE_FOGLIO?'In un foglio '+(RIGHE_FOGLIO/righe(dur)<2?'ne entra 1.':'ne entrano '+Math.floor(RIGHE_FOGLIO/righe(dur))+'.'):'Ogni tracciato occupa più di un foglio.'):'Registra '+n(DUR,dur)+' e si ferma da sola.';
+}
+E('pdf').onclick=()=>passo(pronto?4:utente?2:1);
+document.querySelectorAll('.chiudi').forEach(b=>b.onclick=()=>passo(0));
+E('uMod').onclick=()=>passo(1); E('fNuovo').onclick=()=>{ pronto=null; passo(2); };
+E('uOk').onclick=()=>{
+  const u={nome:E('uNome').value.trim().replace(/\s+/g,' '), nascita:E('uNascita').value, sesso:E('uSesso').value};
+  const er=!u.nome?'Scrivi il nome':!/^\d{4}-\d\d-\d\d$/.test(u.nascita)||u.nascita>giorno(Date.now())?'Controlla la data di nascita':!u.sesso?'Scegli il sesso':'';
+  E('uErr').textContent=er; if(er) return; utente=u; try{ localStorage.setItem(CHIAVE_UTENTE,JSON.stringify(u)); }catch(e){} passo(2);
+};
+const nuova=()=>({inizio:ora(), mv:[], rr:[], fc:[]});
+E('avvia').onclick=()=>{
+  if(!collegata||!haECG){ E('sErr').textContent=collegata?'La fascia non invia l\'ECG':'Collega prima la fascia: chiudi e tocca «Collega fascia»'; return; }
+  reg={fase:'reg', dur, rip, fatte:[], corrente:nuova(), fascia:nome(), batteria:E('batteria').textContent}; E('rFatte').textContent='0'; E('domanda').hidden=true; passo(3); tempoReg();
+};
+function suReg(nuovi){
+  if(!reg||reg.fase!=='reg') return; const q=reg.corrente; for(const v of nuovi) q.mv.push(v===null?null:v/1000);
+  if(q.mv.length<reg.dur*ECG_HZ) return; q.mv.length=reg.dur*ECG_HZ; reg.fatte.push(q); E('rFatte').textContent=reg.fatte.length;
+  if(reg.rip){ reg.fase='pausa'; reg.prossima=q.inizio+reg.rip*1000; const k=righe(reg.dur), n=reg.fatte.length; if(Math.floor(n*k/RIGHE_FOGLIO)>Math.floor((n-1)*k/RIGHE_FOGLIO)){ E('dTesto').textContent='Foglio pieno: '+n+(n===1?' tracciato registrato.':' tracciati registrati.'); E('domanda').hidden=false; E('domanda').scrollIntoView({block:'center'}); } } else finisciReg();
+}
+function tempoReg(){
+  if(!reg) return;
+  if(reg.fase==='pausa'){ const m=reg.prossima-ora(); if(m<=0){ reg.fase='reg'; reg.corrente=nuova(); } else { E('rStato').textContent='In pausa: prossima registrazione tra'; E('rTempo').textContent=mm(m+999); return; } }
+  E('rStato').textContent='Registro'; E('rTempo').textContent=mm((reg.dur-reg.corrente.mv.length/ECG_HZ)*1000+999);
+}
+function finisciReg(avviso){
+  const r=reg; reg=null; if(!r) return; if(r.fase==='reg'&&!r.fatte.includes(r.corrente)&&r.corrente.mv.length>=10*ECG_HZ) r.fatte.push(r.corrente);
+  if(!r.fatte.length){ passo(2); E('sErr').textContent='Meno di 10 secondi registrati: nessun tracciato'; return; }
+  r.misura=ultimaMisura; r.utente=utente; r.lo=lo(); r.hi=hi(); pronto=r; r.file=nomePdf(r); E('fNome').textContent=r.file;
+  E('fRiga').textContent=(avviso?avviso+' ':'')+(r.fatte.length===1?'1 tracciato registrato':r.fatte.length+' tracciati registrati'); E('fMsg').textContent=''; passo(4);
+}
+E('termina').onclick=()=>finisciReg();
+E('dSi').onclick=()=>{ E('domanda').hidden=true; };
+E('dNo').onclick=()=>{ if(reg&&reg.fase==='reg') reg.fase='fine'; finisciReg(); };
+function regInterrotta(){ if(reg) finisciReg('Fascia scollegata.'); }
+const nomePdf=r=>{ const t=r.fatte[0].inizio; return 'ECG-'+r.utente.nome.replace(/[^\p{L}\d]+/gu,'_')+'-'+r.utente.nascita+'-'+r.utente.sesso+'-'+giorno(t)+'-'+oraMin(t).replace(':','')+'.pdf'; };
+
+/* ---------- Stime PR, QRS, QT sul battito medio ---------- */
+function mediana(a){ const b=[...a].sort((x,y)=>x-y); return b.length?b[b.length>>1]:0; }
+function stimeEcg(mv){
+  const no={pr:null,qrs:null,qt:null,qtc:null}, N=mv.length; if(N<8*ECG_HZ) return no;
+  const x=new Float64Array(N); let u=0; for(let i=0;i<N;i++){ if(mv[i]!==null) u=mv[i]; x[i]=u; }
+  const en=new Float64Array(N); let s=0; const W=10, e=i=>i>0&&i<N?(x[i]-x[i-1])**2:0;
+  for(let i=0;i<N+5;i++){ s+=e(i)-e(i-W); if(i>=5) en[i-5]=s; }
+  const pic=[]; for(let i=0;i+ECG_HZ<N;i+=ECG_HZ){ let m=0; for(let j=i;j<i+ECG_HZ;j++) m=Math.max(m,en[j]); pic.push(m); }
+  const so=mediana(pic)*0.25, zone=[]; for(let i=0;i<N;i++) if(en[i]>so){ let j=i; while(j<N&&en[j]>so) j++; zone.push([i,j]); i=j; }
+  if(zone.length<6) return no; const med=mediana(x); let pos=0,neg=0; for(const [a,b] of zone) for(let i=a,p=0,n=0;i<b;i++){ p=Math.max(p,x[i]-med); n=Math.max(n,med-x[i]); if(i===b-1){ pos+=p; neg+=n; } }
+  const sg=pos>=neg?1:-1, R=[]; for(const [a,b] of zone){ let k=a; for(let i=a;i<b;i++) if(sg*x[i]>sg*x[k]) k=i; if(R.length&&k-R[R.length-1]<0.28*ECG_HZ){ if(sg*x[k]>sg*x[R[R.length-1]]) R[R.length-1]=k; } else R.push(k); }
+  const di=R.slice(1).map((v,i)=>(v-R[i])/ECG_HZ), RR=mediana(di); if(!(RR>0.3&&RR<2.2)) return no;
+  const A=-Math.round(Math.min(330,RR*420)), B=Math.round(Math.min(580,RR*640)), M=B-A+1, seg=[];
+  const val=t=>{ const i=Math.floor(t), f=t-i, a=x[i-1],b=x[i],c=x[i+1],d=x[i+2]; return b+0.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a))); };
+  for(const k of R){ if(k<2||k>N-4) continue; const a=x[k-1],b=x[k],c=x[k+1],q=a-2*b+c, c0=k+(q?0.5*(a-c)/q:0), i0=c0+A*ECG_HZ/1000, i1=c0+B*ECG_HZ/1000; if(i0<2||i1>N-4) continue; if(mv.slice(Math.floor(i0),Math.ceil(i1)).includes(null)) continue;
+    const g=new Float64Array(M); for(let m=0;m<M;m++) g[m]=val(c0+(A+m)*ECG_HZ/1000); const z=mediana(g); for(let m=0;m<M;m++) g[m]-=z; seg.push(g); }
+  if(seg.length<6) return no;
+  const mo=new Float64Array(M); for(let m=0;m<M;m++) mo[m]=mediana(seg.map(g=>g[m]));
+  const cor=(a,b)=>{ let p=0,q=0,r=0; for(let i=0;i<M;i++){ p+=a[i]*b[i]; q+=a[i]*a[i]; r+=b[i]*b[i]; } return p/Math.sqrt(q*r||1); }, buoni=seg.filter(g=>cor(g,mo)>0.85); if(buoni.length<6) return no;
+  const v=new Float64Array(M); for(const g of buoni) for(let m=0;m<M;m++) v[m]+=sg*g[m]/buoni.length;
+  const at=t=>v[Math.max(0,Math.min(M-1,t-A))], d=t=>(at(t+3)-at(t-3))/6; let mx=0; for(let t=-60;t<=60;t++) mx=Math.max(mx,Math.abs(d(t)));
+  const th=mx*0.035, fermo=(t,v)=>{ for(let i=0;i<8;i++) if(Math.abs(d(t+v*i))>th) return false; return true; };
+  let a=0; for(let t=-60;t<0;t++) if(Math.abs(d(t))>mx*0.2){ a=t; break; } while(a>-110&&!fermo(a,-1)) a--; let b=0; for(let t=90;t>0;t--) if(Math.abs(d(t))>mx*0.2){ b=t; break; } while(b<130&&!fermo(b,1)) b++;
+  const tra=(v,l,h)=>v>=l&&v<=h?v:null, o={...no}; o.qrs=tra(b-a,50,200); if(o.qrs===null) return no;
+  let iso=0; for(let t=a-12;t<a-2;t++) iso+=at(t)/10;
+  let tp=null,ta=0; for(let t=b+70;t<B-40;t++){ const h=Math.abs(at(t)-iso); if(h>ta){ ta=h; tp=t; } }
+  if(tp!==null&&ta>0.04){ const g=Math.sign(at(tp)-iso); let k=tp,m=0; for(let t=tp;t<Math.min(B-6,tp+160);t++) if(-g*d(t)>m){ m=-g*d(t); k=t; } const fine=m>0?k+Math.abs(at(k)-iso)/m:null; if(fine&&fine<B+30) o.qt=tra(fine-a,250,620); }
+  const inP=Math.max(A+8,a-260); let pp=null,pa=0, li=0; for(let t=inP;t<inP+15;t++) li+=at(t)/15; for(let t=inP+20;t<a-25;t++){ const h=at(t)-li; if(h>pa){ pa=h; pp=t; } }
+  if(pp!==null&&pa>0.025&&pp<a-35){ let k=pp,m=0; for(let t=pp;t>Math.max(inP,pp-70);t--) if(d(t)>m){ m=d(t); k=t; } if(m>0) o.pr=tra(a-(k-(at(k)-li)/m),80,400); }
+  if(o.qt) o.qtc=o.qt/Math.sqrt(RR); for(const k in o) if(o[k]!==null) o[k]=Math.round(o[k]/10)*10; return o;
+}
+
+/* ---------- PDF in scala reale, scritto direttamente dall'app ---------- */
+function creaPdf(r){
+  const MM=72/25.4, pagine=[], misuratore=document.createElement('canvas').getContext('2d'); let c,H;
+  const n=v=>(Math.round(v*1000)/1000).toString(), rgb=h=>[1,3,5].map(i=>n(parseInt(h.substr(i,2),16)/255)).join(' ');
+  const pag=(w,h)=>{ H=h; c=[]; pagine.push({w,h,c}); }, P=(x,y)=>n(x*MM)+' '+n((H-y)*MM);
+  const larg=(t,z,b)=>{ misuratore.font=(b?'bold ':'')+'100px Helvetica, Arial, sans-serif'; return misuratore.measureText(t).width*z/100/MM; };
+  const T=(x,y,t,z=11,b=false,al='l',col='#000000',max=0)=>{ t=String(t).normalize('NFC').replace(/[^\x20-\x7e\xa0-\xff]/g,'?'); let w=larg(t,z,b); if(max&&w>max){ z*=max/w; w=max; } if(al==='r') x-=w; if(al==='c') x-=w/2;
+    c.push('BT /'+(b?'B':'R')+' '+n(z)+' Tf '+rgb(col)+' rg '+P(x,y)+' Td ('+t.replace(/[\\()]/g,'\\$&')+') Tj ET'); };
+  const linea=(pt,w,col='#000000')=>{ if(pt.length>1) c.push(rgb(col)+' RG '+n(w*MM)+' w 1 j '+pt.map((p,i)=>P(p[0],p[1])+(i?' l':' m')).join(' ')+' S'); };
+  const rett=(x,y,w,h,col)=>c.push(rgb(col)+' rg '+P(x,y+h)+' '+n(w*MM)+' '+n(h*MM)+' re f');
+  const box=(x,y,w,h,t)=>{ linea([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y],[x+w,y]],0.35); T(x+4,y+7,t,13,true); };
+  const griglia=(x,y,w,h)=>{ for(const [st,l,k] of [[1,0.08,'#F3B9B9'],[5,0.2,'#E07B7B']]){ const q=[]; for(let i=0;i<=w+1e-6;i+=st) q.push(P(x+i,y)+' m '+P(x+i,y+h)+' l'); for(let i=0;i<=h+1e-6;i+=st) q.push(P(x,y+i)+' m '+P(x+w,y+i)+' l'); c.push(rgb(k)+' RG '+n(l*MM)+' w '+q.join(' ')+' S'); } };
+  const traccia=(d,x,y,vel,amp)=>{ const m=mediana(d.filter(v=>v!==null)); let q=[]; d.forEach((v,i)=>{ if(v===null){ linea(q,0.25); q=[]; } else q.push([x+i/ECG_HZ*vel,y-(v-m)*amp]); }); linea(q,0.25); };
+  const righello=(x,y)=>{ linea([[x,y],[x+50,y]],0.3); for(let i=0;i<=5;i++) linea([[x+i*10,y-(i%5?1:2)],[x+i*10,y+1]],0.3); T(x-3,y+1,'Controllo: 50 mm',10,false,'r'); };
+  const u=r.utente, t0=r.fatte[0].inizio, chi=u.nome+'  ·  '+(u.sesso==='F'?'nata':'nato')+' il '+gma(u.nascita)+'  ·  '+u.sesso+'  ·  ECG del '+gma(giorno(t0))+', ore '+oraMin(t0);
+  const NOMED='Non eseguito con un dispositivo medico. Non sostituisce l\'ECG del medico.', SIM='SIMULAZIONE, DATI INVENTATI';
+  const num=q=>{ const ok=q.rr.filter(v=>!v.sospetto).map(v=>v.rr), m=ok.reduce((a,b)=>a+b,0)/ok.length, f=ok.map(v=>60000/v), k=conti(q.rr); return ok.length?{fc:Math.round(60000/m),min:Math.round(Math.min(...f)),max:Math.round(Math.max(...f)),rr:Math.round(m),battiti:q.rr.length,rmssd:k.rmssd}:null; };
+  const ms=v=>v===null||v===undefined?'non calcolabile':v+' ms';
+  if(!r.rip){
+    const q=r.fatte[0], s=stimeEcg(q.mv), a=num(q), tot=1+Math.ceil(q.mv.length/ECG_HZ/60-1e-6);
+    const testa=p=>{ T(10,14,chi,15,true,'l','#000000',250); T(287,14,'Pagina '+p+' di '+tot,10,false,'r'); if(DEMO) T(10,20.5,SIM,11,true,'l','#B00020'); T(287,20.5,NOMED,11,true,'r'); linea([[10,23],[287,23]],0.35); };
+    pag(297,210); testa(1); box(10,27,135,80,'Numeri dell\'ECG');
+    [['Frequenza media',a?a.fc+' bpm':'--','misurato'],['FC minima - massima',a?a.min+' - '+a.max+' bpm':'--','misurato'],['RR medio',a?a.rr+' ms':'--','misurato'],['PR',ms(s.pr),'stima'],['QRS',ms(s.qrs),'stima'],['QT',ms(s.qt),'stima'],['QTc (Bazett)',ms(s.qtc),'stima'],['Asse P, QRS, T','non misurabile','1 derivazione']].forEach((v,i)=>{ const y=42+i*8; T(14,y,v[0],12); T(100,y,v[1],13,true,'r'); T(141,y,v[2],10.5,false,'r'); if(i<7) linea([[14,y+2.6],[141,y+2.6]],0.1,'#999999'); });
+    box(152,27,135,80,'HRV, misura di 3 minuti'); const m=r.misura;
+    const br=(y,t,v,un,k,L)=>{ T(156,y,t,12); T(283,y,v.toLocaleString('it-IT')+' '+un,13,true,'r'); const w=127/k.length; k.forEach((z,i)=>rett(156+i*w,y+5,w-0.6,4,z)); let i=0; while(i<k.length-1&&v>=L[i+1]) i++; const x=156+w*(i+Math.min(1,(v-L[i])/(L[i+1]-L[i]))); c.push('0 0 0 rg '+P(x,y+5)+' m '+P(x-2,y+2)+' l '+P(x+2,y+2)+' l f'); L.slice(1,-1).forEach((z,j)=>T(156+(j+1)*w,y+13,z,10,false,'c')); };
+    if(m){ br(43,'RMSSD',Math.round(m.rmssd),'ms',K5,P5); br(64,'SDNN',Math.round(m.sdnn),'ms',K3,[0,32,93,150]); br(85,'RR scartati',m.rrScartatiPerc,'%',['#3DDC67','#FF6060'],[0,SOGLIA_SCARTI,10]); } else T(156,45,'Misura di 3 minuti non completata.',12);
+    box(10,112,135,60,'Frequenza cardiaca e zone'); T(14,126,'FC a riposo '+r.lo+' bpm   ·   FC max '+r.hi+' bpm   ·   Riserva '+(r.hi-r.lo)+' bpm',11.5);
+    const l=p=>Math.round(r.lo+(r.hi-r.lo)*p/100), F=['sotto '+l(60),l(60)+'-'+l(70),l(70)+'-'+l(80),l(80)+'-'+l(90),'da '+l(90)]; F.forEach((t,i)=>{ const x=14+i*25.4; rett(x,131,24.6,10,COLORI[i]); T(x+12.3,137.8,'Z'+(i+1),13,true,'c','#FFFFFF'); T(x+12.3,147,t,11,false,'c'); });
+    const zn=a?'Z'+(a.fc<l(60)?1:a.fc<l(70)?2:a.fc<l(80)?3:a.fc<l(90)?4:5):'--'; T(14,157,'Battiti nel tracciato: '+(a?a.battiti:'--')+'   ·   Zona durante l\'ECG: '+zn,11.5);
+    T(14,166,'Fascia: '+r.fascia+'   ·   Batteria '+r.batteria+'   ·   '+ECG_HZ+' campioni al secondo',11.5,false,'l','#000000',127);
+    box(152,112,135,60,'RR, battito per battito (ms)'); const z=q.rr.map(v=>v.rr); if(z.length>1){ let mi=Math.floor(Math.min(...z)/10)*10, ma=Math.ceil(Math.max(...z)/10)*10; if(ma-mi<100){ const k=(ma+mi)/2; mi=k-50; ma=k+50; } const Y=v=>164-(v-mi)/(ma-mi)*36; for(const v of [mi,(mi+ma)/2,ma]){ T(156,Y(v)+1.3,Math.round(v),10); linea([[168,Y(v)],[283,Y(v)]],0.1,'#999999'); } linea(z.map((v,i)=>[169+i*113/(z.length-1),Y(v)]),0.45,'#B36B00'); }
+    T(10,181,'Misurato: valore ricavato dai battiti inviati dalla fascia. Stima: valore calcolato dall\'app sul tracciato, da controllare con il righello da pagina 2.',10.5);
+    T(10,187,'I colori dell\'HRV sono un riferimento generale per adulti a riposo, non una diagnosi.',10.5);
+    for(let p=2;p<=tot;p++){ pag(297,210); testa(p); griglia(22,27,255,168); const da=(p-2)*60, righe=Math.ceil(Math.min(60,q.mv.length/ECG_HZ-da)/10-1e-6);
+      for(let k=0;k<righe;k++){ const y=27+k*28+18, s0=da+k*10; linea([[22,y],[22,y-10],[26,y-10],[26,y]],0.3); traccia(q.mv.slice(s0*ECG_HZ,(s0+10)*ECG_HZ+1),27,y,25,10); T(20,y-5,s0+'-'+(s0+10),11,true,'r'); T(20,y-0.5,'sec',10,false,'r'); }
+      T(10,201,'25 mm/s  ·  10 mm/mV  ·  1 derivazione (fascia toracica)  ·  '+Math.round(q.mv.length/ECG_HZ)+' secondi in tutto',11,true); T(10,206,'Stampare al 100% (dimensioni reali), senza «Adatta alla pagina».',10.5); righello(227,203); }
+  } else {
+    const PF=RIGHE_FOGLIO, st=[]; r.fatte.forEach((q,i)=>{ const a=num(q), s=stimeEcg(q.mv); for(let k=0;k*30*ECG_HZ<q.mv.length;k++) st.push({n:i+1,k,q,a,s,d:q.mv.slice(k*30*ECG_HZ,(k+1)*30*ECG_HZ+1)}); });
+    const tot=Math.ceil(st.length/PF), XT=99.5;
+    for(let p=0;p<tot;p++){ const g=st.slice(p*PF,(p+1)*PF); pag(297,210);
+      T(10,12,chi,15,true,'l','#000000',250); T(287,12,'Pagina '+(p+1)+' di '+tot,10,false,'r'); if(DEMO) T(10,18,SIM,11,true,'l','#B00020'); T(287,18,NOMED,11,true,'r'); linea([[10,20],[287,20]],0.35);
+      T(10,25.5,r.dur+' secondi ogni '+r.rip/60+' minuti  ·  Tracciati '+g[0].n+'-'+g[g.length-1].n+' di '+r.fatte.length+'  ·  '+PF+' righe per foglio, 30 secondi per riga  ·  Fascia: '+r.fascia+'  ·  Batteria '+r.batteria+'  ·  FC a riposo '+r.lo+', max '+r.hi+' bpm',10.5,false,'l','#000000',277);
+      T(10,31.5,'ATTENZIONE, tempo ridotto: 6,25 mm/s invece di 25. Quadretto da 5 mm = 0,8 secondi. Altezza normale: 10 mm/mV.',11.5,true,'l','#000000',277);
+      g.forEach((v,i)=>{ const y=34.5+i*26.5, a=v.a, s=v.s, k=w=>w===null?'--':w;
+        T(10,y+5,v.n+'.  ore '+oraMin(v.q.inizio)+(v.q.mv.length>30*ECG_HZ+1?'  ('+(v.k*30)+'-'+(v.k*30+30)+' s)':''),13,true);
+        T(10,y+11,a?'FC '+a.fc+' bpm  ('+a.min+' - '+a.max+')':'FC --',12,true); T(10,y+16.5,a?'RR '+a.rr+'   RMSSD '+(a.rmssd===null?'--':Math.round(a.rmssd))+' ms':'RR --',11);
+        T(10,y+22,'PR '+k(s.pr)+'  QRS '+k(s.qrs)+'  QT '+k(s.qt)+'  QTc '+k(s.qtc)+' ms',11,false,'l','#000000',84);
+        griglia(XT,y,187.5,25); traccia(v.d,XT,y+17,6.25,10); });
+      T(10,198.5,'PR, QRS, QT e QTc sono stime dell\'app: su questa scala il righello misura bene il ritmo, non questi intervalli.',10.5);
+      T(10,204,'Stampare al 100% (dimensioni reali), senza «Adatta alla pagina».  1 derivazione (fascia toracica), '+ECG_HZ+' campioni al secondo.',10.5,false,'l','#000000',180); righello(236,203); }
+  }
+  let f='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const pos=[], ob=t=>{ pos.push(f.length); f+=pos.length+' 0 obj\n'+t+'\nendobj\n'; };
+  ob('<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>'); ob('<</Type/Pages/Count '+pagine.length+'/Kids['+pagine.map((_,i)=>(5+i*2)+' 0 R').join(' ')+']>>');
+  ob('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>'); ob('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>');
+  pagine.forEach((p,i)=>{ ob('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+n(p.w*MM)+' '+n(p.h*MM)+']/Resources<</Font<</R 3 0 R/B 4 0 R>>>>/Contents '+(6+i*2)+' 0 R>>'); const t=p.c.join('\n'); ob('<</Length '+t.length+'>>\nstream\n'+t+'\nendstream'); });
+  const x=f.length; f+='xref\n0 '+(pos.length+1)+'\n0000000000 65535 f \n'+pos.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<</Size '+(pos.length+1)+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF';
+  const b=new Uint8Array(f.length); for(let i=0;i<f.length;i++) b[i]=f.charCodeAt(i); return b;
+}
+function filePdf(){ if(!pronto.pdf) pronto.pdf=new File([creaPdf(pronto)],pronto.file,{type:'application/pdf'}); return pronto.pdf; }
+async function usaPdf(testo){
+  if(!pronto) return; let f; try{ f=filePdf(); }catch(e){ E('fMsg').textContent='PDF non creato: '+e.message; return; }
+  if(navigator.canShare&&navigator.canShare({files:[f]})){ E('fMsg').textContent=testo; try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  const u=URL.createObjectURL(f), a=document.createElement('a'); a.href=u; a.download=f.name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); E('fMsg').textContent='PDF scaricato';
+}
+E('fSalva').onclick=()=>usaPdf('Nel menu scegli «Salva su File»'); E('fStampa').onclick=()=>usaPdf('Nel menu scegli «Stampa», scala 100%'); E('fCond').onclick=()=>usaPdf('Scegli a chi inviarlo');
+E('fApri').onclick=()=>{ if(!pronto) return; try{ const u=URL.createObjectURL(filePdf()); if(!window.open(u,'_blank')) E('fMsg').textContent='Apertura bloccata: usa Condividi'; }catch(e){ E('fMsg').textContent='PDF non creato: '+e.message; } };
 
 /* ---------- Bluetooth ---------- */
 const PMD='fb005c80-02e7-f387-1cad-8acd2d8df0c8', PMD_C='fb005c81-02e7-f387-1cad-8acd2d8df0c8', PMD_D='fb005c82-02e7-f387-1cad-8acd2d8df0c8';
@@ -292,8 +517,15 @@ const scrivi=(c,b)=>c.writeValueWithResponse?c.writeValueWithResponse(b):c.write
 function suEcg(ev){
   const d=ev.target.value; if(!d||d.byteLength<13||d.getUint8(0)!==0||d.getUint8(9)!==0) return;
   const nuovi=[]; for(let i=10;i+2<d.byteLength;i+=3){ let v=d.getUint8(i)|d.getUint8(i+1)<<8|d.getUint8(i+2)<<16; if(v&0x800000) v-=0x1000000; nuovi.push(v); }
+  let ts=0; try{ ts=Number(d.getBigUint64(1,true))/1e9; }catch(e){}
+  const persi=ts&&ecgTs?Math.round((ts-ecgTs)*ECG_HZ)-nuovi.length:0; ecgTs=ts;
+  if(persi>=10) campioni(new Array(Math.min(persi,ECG_HZ*60)).fill(null)); /* dati persi: spazio vuoto, il tempo resta giusto */
+  campioni(nuovi);
+}
+let ecgTs=0;
+function campioni(nuovi){
   if(!haECG){ haECG=true; clearTimeout(ecgTimer); statoEcg('● Attivo','ok'); trasmette(); }
-  ecg.push(...nuovi); ecgLetti+=nuovi.length; if(ecg.length>ECG_HZ*10) ecg=ecg.slice(-ECG_HZ*8);
+  ecg.push(...nuovi); ecgLetti+=nuovi.length; suReg(nuovi); if(ecg.length>ECG_HZ*10) ecg=ecg.slice(-ECG_HZ*8);
   if(mis&&!mis.finita) mis.ecg.push(...nuovi);
 }
 async function avviaEcg(server,g){
@@ -313,12 +545,12 @@ async function avviaEcg(server,g){
 }
 function pulisci(){
   giro++; collegata=false; haRR=haECG=false; fc=null; ctrlPMD=null; clearTimeout(ecgTimer);
-  storiaFC=[]; rrVisti=[]; rrRecenti=[]; ecg=[]; ecgLetti=ecgTesta=0;
+  storiaFC=[]; rrVisti=[]; rrRecenti=[]; ecg=[]; ecgLetti=ecgTesta=0; ecgTs=0;
   E('collega').textContent='Collega fascia'; E('batteria').textContent='--'; E('rr').textContent='--'; statoEcg('○ Fermo'); trasmette(); mostraFC(); graficoRR(); tela('cEcg');
   if(blocco){ blocco.release().catch(()=>{}); blocco=null; }
 }
 function persa(dev){
-  if(dev!==fascia) return; const tieni=mis&&mis.finita&&ultimaMisura; pulisci(); fascia=null; stato('Non collegata');
+  if(dev!==fascia) return; regInterrotta(); const tieni=mis&&mis.finita&&ultimaMisura; pulisci(); fascia=null; stato('Non collegata');
   if(!tieni){ const aMeta=!!mis; azzera(); messaggio(aMeta?'Fascia scollegata: misura interrotta':'Collega la fascia per iniziare'); }
 }
 async function schermoAcceso(){ try{ if(collegata&&navigator.wakeLock&&!blocco){ blocco=await navigator.wakeLock.request('screen'); blocco.addEventListener('release',()=>{ blocco=null; }); } }catch(e){} }
@@ -357,7 +589,7 @@ async function collega(tutte){
 E('collega').onclick=()=>collegata?scollega():collega(false);
 E('altre').onclick=()=>collega(true);
 
-addEventListener('resize',()=>{ graficoZone(); graficoRR(); graficoEcg(); });
+addEventListener('resize',()=>{ graficoRR(); graficoEcg(); });
 caricaFC(); requestAnimationFrame(ciclo);
 </script>
 </body>

@@ -1,1 +1,189 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>4mySports</title></head><body style="background:#000;color:#fff;font:28px sans-serif;padding:24px">4mySports funziona!</body></html>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>4mySports</title>
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#000;color:#fff;font:600 17px/1.3 -apple-system,system-ui,sans-serif;padding:10px 12px 50px}
+main{max-width:520px;margin:0 auto}h1{font-size:24px;text-align:center;margin:0 0 10px;color:#5CD6FF}
+button{background:#000;color:#fff;border:2px solid #fff;border-radius:10px;min-height:48px;font:600 18px -apple-system,system-ui,sans-serif;width:100%;padding:4px 8px}
+button:active{background:#333}button[aria-pressed=true]{background:#fff;color:#000}
+[hidden]{display:none!important}
+.menu{border:2px solid #fff;border-radius:12px;margin-top:8px;overflow:hidden}
+.menu button{border:0;border-bottom:1px solid #777;border-radius:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 14px}
+.menu button:last-child{border-bottom:0}.menu span{font-size:15px;text-align:right}
+.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.att{display:block;text-align:left;border-radius:14px;padding:10px 14px;margin-top:10px}
+.att b{display:block;font-size:19px}.da{color:#FFD54A;font-size:15px}
+.n{font-size:26px;font-weight:700;line-height:1.15}.e{font-size:15px}
+.b{border:2px solid #fff;border-radius:14px;padding:8px 12px;margin-top:8px}.due .b{margin-top:0}
+#msg{min-height:24px;margin-top:8px;color:#6BFF8E}#msg.no{color:#FF8080}
+canvas{width:100%;height:170px;display:block}
+</style>
+</head>
+<body><main>
+<h1>4mySports</h1>
+<div id="elenco">
+  <button id="carica" aria-expanded="false" aria-controls="menu">Carica file ▾</button>
+  <div class="menu" id="menu" hidden></div>
+  <input type="file" id="file" multiple hidden>
+  <div id="msg" role="status"></div>
+  <div id="doppio" class="b" style="border-color:#FFD54A" hidden><div id="dT"></div><div class="due" style="margin-top:8px"><button id="dSi">Aggiungi</button><button id="dNo">Salta</button></div></div>
+  <div class="tre" id="filtri"><button data-f="">Tutte</button><button data-f="corsa">Corse</button><button data-f="cuore">Cuore</button></div>
+  <div id="lista" aria-live="polite"></div>
+</div>
+<div id="scheda" hidden>
+  <button id="torna">‹ Torna all'elenco</button>
+  <div id="sTit" style="font-size:21px;font-weight:700;margin-top:12px"></div><div id="sData"></div><div id="sDa" class="da"></div>
+  <div class="due" id="sNum" style="margin-top:10px"></div>
+  <div id="sGraf"></div>
+  <div class="due" style="margin-top:12px"><button id="sCond">Condividi JSON</button><button id="sEli">Elimina</button></div>
+  <div id="sCon" class="b" style="border-color:#FF8080" hidden><div id="sConT"></div><div class="due" style="margin-top:8px"><button id="sConSi">Elimina</button><button id="sConNo">Annulla</button></div></div>
+  <div id="sMsg" role="status" style="min-height:24px;margin-top:8px"></div>
+</div>
+<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1</div>
+</main>
+<script>
+'use strict';
+const E=i=>document.getElementById(i);
+const el=(p,c,t,g)=>{ const e=document.createElement(g||'div'); if(c) e.className=c; if(t!==undefined) e.textContent=t; p.append(e); return e; };
+const TIPI=[['JSON','Tapis live, 4myHeart',1],['FIT','Orologio',1],['TCX','Attività con FC',1],['GPX','Percorso all\'aperto',1],['CSV','Tapis live',1],['ZIP','Più file insieme',1],['PDF','Prossima versione',0]];
+let tutte=[], filtro='', aperta=null;
+/* ---------- archivio comune ---------- */
+function archivio(){ return new Promise((ok,no)=>{ const r=indexedDB.open('4my_archivio',1);
+  r.onupgradeneeded=()=>{ for(const s of ['corse','misure']) if(!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s,{keyPath:'id'}); };
+  r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); r.onblocked=()=>no(new Error('archivio occupato')); }); }
+async function usa(s,modo,f){ const db=await archivio(); try{ return await new Promise((ok,no)=>{ const tx=db.transaction(s,modo), q=f(tx.objectStore(s)); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error); }); } finally{ db.close(); } }
+/* ---------- elenco ---------- */
+const num=v=>typeof v==='number'&&isFinite(v)?v:null;
+function vista(o,s){
+  if(s==='misure') return {o,s,tipo:'cuore',inizio:Date.parse(o.inizio)||0,nome:'Misura HRV',da:'4myHeart',dur:num(o.durataSec)};
+  const r=o.riepilogo||{}; return {o,s,tipo:'corsa',inizio:num(o.inizio_ms)||Date.parse(o.inizio)||0,nome:(o.nickname?o.nickname+' · ':'')+(o.titolo||'Corsa'),da:o.origine||o.app||'file',dur:num(r.durata_s),km:num(r.distanza_km),vm:num(r.velocita_media_kmh),fc:num(r.fc_media_bpm)};
+}
+const nf=(v,d)=>v===null||v===undefined?'--':v.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const tempo=s=>{ if(s===null) return '--'; s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), q=String(s%60).padStart(2,'0'); return h?h+':'+String(m).padStart(2,'0')+':'+q:m+':'+q; };
+const quando=t=>t?new Date(t).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Data non presente';
+function msg(t,no){ E('msg').textContent=t; E('msg').className=no?'no':''; }
+async function carica(){
+  try{ const a=await usa('corse','readonly',s=>s.getAll()), b=await usa('misure','readonly',s=>s.getAll()); tutte=[...a.map(o=>vista(o,'corse')),...b.map(o=>vista(o,'misure'))].sort((x,y)=>y.inizio-x.inizio); }
+  catch(e){ msg('Archivio non disponibile in questo browser',true); }
+  mostra();
+}
+function dato(p,e,v,u,c){ const d=el(p); el(d,'e',e); const n=el(d,'n',v); if(c) n.style.color=c; if(u&&v!=='--') el(n,'e',' '+u,'span'); return d; }
+function mostra(){
+  E('filtri').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filtro));
+  const l=E('lista'), v=tutte.filter(a=>!filtro||a.tipo===filtro); l.textContent='';
+  if(!v.length){ el(l,'b',tutte.length?'Nessuna attività di questo tipo.':'Salva una corsa da Tapis live, una misura da 4myHeart o carica un file.').style.marginTop='10px'; return; }
+  for(const a of v){ const b=el(l,'att',undefined,'button'); el(b,'',a.nome,'b'); el(b,'e',quando(a.inizio)); el(b,'da','Da: '+a.da); const g=el(b,'due'); g.style.marginTop='6px';
+    if(a.tipo==='cuore'){ dato(g,'RMSSD',nf(num(a.o.rmssd),0),'ms','#5CD6FF'); dato(g,'FC media',nf(num(a.o.fcMedia),0),'bpm','#FF8080'); }
+    else { dato(g,'Distanza',nf(a.km,2),'km'); dato(g,'Durata',tempo(a.dur)); dato(g,'Velocità media',nf(a.vm,1),'km/h','#5CD6FF'); dato(g,'FC media',nf(a.fc,0),'bpm','#FF8080'); }
+    b.onclick=()=>apri(a); }
+}
+function apri(a){
+  aperta=a; E('elenco').hidden=true; E('scheda').hidden=false; scrollTo(0,0); E('sTit').textContent=a.nome; E('sData').textContent=quando(a.inizio); E('sDa').textContent='Da: '+a.da; E('sMsg').textContent=''; E('sCon').hidden=true;
+  const n=E('sNum'), o=a.o, r=o.riepilogo||{}; n.textContent=''; const c=(e,v,u,k)=>{ if(v!=='--') dato(n,e,v,u,k).className='b'; };
+  if(a.tipo==='cuore'){ c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); c('SDNN',nf(num(o.sdnn),0),'ms','#5CD6FF'); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('Battiti',nf(num(o.battiti),0)); c('RR scartati',nf(num(o.rrScartatiPerc),1),'%'); c('Durata',tempo(a.dur)); }
+  else { c('Distanza',nf(a.km,2),'km'); c('Durata',tempo(a.dur)); c('Velocità media',nf(a.vm,1),'km/h','#5CD6FF'); c('Velocità max',nf(num(r.velocita_max_kmh),1),'km/h','#5CD6FF'); c('FC media',nf(a.fc,0),'bpm','#FF8080'); c('FC max',nf(num(r.fc_max_bpm),0),'bpm','#FF8080'); c('Ascesa totale',nf(num(r.ascesa_totale_m),0),'m'); c('HRV (RMSSD)',nf(num(r.hrv_rmssd_ms),0),'ms','#5CD6FF'); }
+  const g=E('sGraf'), d=o.dati||{}; g.textContent='';
+  if(a.tipo==='cuore'){ const q=(o.rr||[]).filter(v=>!v.sospetto); grafico(g,'RR (ms)',q.map(v=>v.t/1000),q.map(v=>v.rr),'#FFD54A'); }
+  else { grafico(g,'Frequenza cardiaca (bpm)',d.t,d.fc,'#FF8080'); grafico(g,'Velocità (km/h)',d.t,d.velocita,'#5CD6FF'); }
+}
+function grafico(p,tit,t,v,col){
+  if(!t||!v||v.filter(q=>num(q)!==null).length<2) return; const b=el(p,'b'); el(b,'',tit).style.color=col; const c=el(b,'',undefined,'canvas'); c.setAttribute('role','img'); c.setAttribute('aria-label','Grafico: '+tit);
+  const k=devicePixelRatio||1, w=c.clientWidth, h=170, x=c.getContext('2d'); c.width=w*k; c.height=h*k; x.scale(k,k); let a=Infinity,z=-Infinity; for(const q of v) if(num(q)!==null){ a=Math.min(a,q); z=Math.max(z,q); } if(z-a<2){ a-=1; z+=1; }
+  const t0=t[0], t1=t[t.length-1], X=q=>42+(q-t0)/Math.max(1,t1-t0)*(w-48), Y=q=>140-(q-a)/(z-a)*108; x.font='600 13px sans-serif'; x.fillStyle='#fff'; x.strokeStyle='#777';
+  for(const q of [a,(a+z)/2,z]){ x.fillText(nf(q,z-a<10?1:0),0,Y(q)+4); x.beginPath(); x.moveTo(40,Y(q)); x.lineTo(w,Y(q)); x.stroke(); } x.fillText('0:00',42,162); x.textAlign='right'; x.fillText(tempo(t1-t0),w,162);
+  x.strokeStyle=col; x.lineWidth=2; x.lineJoin='round'; x.beginPath(); let su=false; v.forEach((q,i)=>{ if(num(q)===null){ su=false; return; } su?x.lineTo(X(t[i]),Y(q)):x.moveTo(X(t[i]),Y(q)); su=true; }); x.stroke();
+}
+/* ---------- lettura dei file ---------- */
+const media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null, arr=(v,k)=>v===null||v===undefined?null:Math.round(v*k)/k, massimo=a=>a.length?a.reduce((x,y)=>Math.max(x,y)):null;
+function daPunti(p,origine,titolo,x){ /* p: {ms,fc,v km/h,d m,q m,la,lo} */
+  p=p.filter(a=>a.ms); if(p.length<2) throw new Error('nessun dato utile'); p.sort((a,b)=>a.ms-b.ms); x=x||{};
+  if(p.every(a=>num(a.d)===null)&&p.some(a=>num(a.la)!==null)){ let d=0,u=null; const R=Math.PI/180; for(const a of p){ if(num(a.la)===null) continue; if(u){ const s=Math.sin((a.la-u.la)*R/2)**2+Math.cos(a.la*R)*Math.cos(u.la*R)*Math.sin((a.lo-u.lo)*R/2)**2; d+=12742000*Math.asin(Math.sqrt(s)); } a.d=d; u=a; } }
+  if(p.every(a=>num(a.v)===null)) for(let i=0,j=0;i<p.length;i++){ while(p[i].ms-p[j].ms>10000&&j<i-1) j++; const dt=(p[i].ms-p[j].ms)/1000; if(dt>=5&&num(p[i].d)!==null&&num(p[j].d)!==null) p[i].v=(p[i].d-p[j].d)/dt*3.6; }
+  const fc=p.map(a=>a.fc).filter(v=>v>0), ve=p.map(a=>a.v).filter(v=>num(v)!==null), dd=p.map(a=>a.d).filter(v=>num(v)!==null), t0=p[0].ms, dur=x.dur||(p[p.length-1].ms-t0)/1000, m=x.m||(dd.length?dd[dd.length-1]-dd[0]:null);
+  let su=0,r=null; for(const a of p) if(num(a.q)!==null){ if(r===null||a.q<r) r=a.q; else if(a.q-r>=2){ su+=a.q-r; r=a.q; } }
+  return { id:'file-'+origine.toLowerCase()+'-'+t0, app:'file', origine:'file '+origine, titolo:titolo||'Attività', inizio_ms:t0, inizio:new Date(t0).toISOString(),
+    riepilogo:{durata_s:arr(dur,1),distanza_km:m===null?null:arr(m/1000,1000),velocita_media_kmh:m&&dur?arr(m/dur*3.6,100):null,velocita_max_kmh:arr(massimo(ve),100),fc_media_bpm:arr(x.fc||media(fc),10),fc_max_bpm:x.fx||massimo(fc),ascesa_totale_m:num(x.asc)!==null?x.asc:(r===null?null:arr(su,1))},
+    dati:{t:p.map(a=>Math.round((a.ms-t0)/1000)),fc:p.map(a=>a.fc>0?a.fc:null),velocita:p.map(a=>arr(num(a.v),100)),distanza:p.map(a=>arr(num(a.d),1)),quota:p.map(a=>arr(num(a.q),10))} };
+}
+function leggiJson(t){ const o=JSON.parse(t);
+  if(o.app==='Tapis live'&&o.riepilogo){ if(!o.inizio_ms) throw new Error('manca la data'); o.id='tapis-'+o.inizio_ms; return {s:'corse',o}; }
+  if(o.formato==='4my-misura-cuore'&&o.id) return {s:'misure',o};
+  if(o.riepilogo&&o.dati&&o.id&&o.inizio_ms) return {s:'corse',o};
+  throw new Error('JSON di un\'altra app'); }
+const tag=(n,k)=>{ const l=n.getElementsByTagNameNS('*',k); return l.length?l[0].textContent.trim():null; }, fl=v=>v===null||v===''||isNaN(v)?null:parseFloat(v);
+function xml(t){ const d=new DOMParser().parseFromString(t,'application/xml'); if(d.getElementsByTagName('parsererror').length) throw new Error('file danneggiato'); return d; }
+const SP={running:'Corsa',biking:'Bici',cycling:'Bici',walking:'Camminata',hiking:'Escursione',swimming:'Nuoto'}, sport=s=>SP[String(s||'').toLowerCase()]||'Attività';
+function leggiTcx(t){ const d=xml(t), L=[...d.getElementsByTagNameNS('*','Lap')], a=d.getElementsByTagNameNS('*','Activity')[0], som=k=>{ let s=0; for(const l of L) for(const c of l.children) if(c.localName===k) s+=fl(c.textContent)||0; return s||null; };
+  return {s:'corse',o:daPunti([...d.getElementsByTagNameNS('*','Trackpoint')].map(p=>{ const h=p.getElementsByTagNameNS('*','HeartRateBpm')[0], v=fl(tag(p,'Speed')); return {ms:Date.parse(tag(p,'Time')),fc:h?fl(tag(h,'Value')):null,v:v===null?null:v*3.6,d:fl(tag(p,'DistanceMeters')),q:fl(tag(p,'AltitudeMeters'))}; }),'TCX',sport(a&&a.getAttribute('Sport')),{dur:som('TotalTimeSeconds'),m:som('DistanceMeters')})}; }
+function leggiGpx(t){ const d=xml(t), k=d.getElementsByTagNameNS('*','trk')[0];
+  return {s:'corse',o:daPunti([...d.getElementsByTagNameNS('*','trkpt')].map(p=>({ms:Date.parse(tag(p,'time')),fc:fl(tag(p,'hr')),v:null,d:null,q:fl(tag(p,'ele')),la:fl(p.getAttribute('lat')),lo:fl(p.getAttribute('lon'))})),'GPX',(k&&tag(k,'name'))||'Percorso')}; }
+const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+function leggiCsv(t){
+  const L=t.replace(/^﻿/,'').split(/\r?\n/), i=L.findIndex(q=>/^tempo s;FC bpm;/.test(q)); if(i<0) throw new Error('per ora leggo solo il CSV di Tapis live');
+  const h={}; for(const q of L.slice(0,i)){ const k=q.indexOf(';'); h[q.slice(0,k)]=q.slice(k+1); }
+  const m=/(\d\d)([a-z]{3})(\d\d) (\d\d)(\d\d)/.exec(h.Nome||''), it=v=>v===undefined||v===''?null:fl(v.replace(',','.')); if(!m||!MESI.includes(m[2])) throw new Error('manca la data');
+  const t0=new Date(2000+ +m[1],MESI.indexOf(m[2]),+m[3],+m[4],+m[5]).getTime();
+  return {s:'corse',o:daPunti(L.slice(i+1).filter(Boolean).map(q=>{ const c=q.split(';'); return {ms:t0+c[0]*1000,fc:it(c[1]),v:it(c[2]),d:it(c[3]),q:null}; }),'CSV',h.Titolo,{asc:it(h['Ascesa m'])})}; }
+function leggiFit(b){
+  const D=new DataView(b), hs=D.getUint8(0); if(b.byteLength<14||D.getUint32(8,true)!==0x5449462E) throw new Error('non è un file FIT');
+  const fine=Math.min(b.byteLength,hs+D.getUint32(4,true)), def={}, rec=[]; let i=hs, ses=null, ts=0, sp=null;
+  const val=(o,n,t,le)=>{ let v; switch(t&31){ case 0: case 2: case 10: case 13: v=D.getUint8(o); return v===255?null:v; case 1: v=D.getInt8(o); return v===127?null:v; case 3: if(n<2) return null; v=D.getInt16(o,le); return v===32767?null:v; case 4: case 11: if(n<2) return null; v=D.getUint16(o,le); return v===65535?null:v; case 5: if(n<4) return null; v=D.getInt32(o,le); return v===2147483647?null:v; case 6: case 12: if(n<4) return null; v=D.getUint32(o,le); return v===4294967295?null:v; } return null; };
+  while(i<fine){ const h=D.getUint8(i++);
+    if(!(h&0x80)&&(h&0x40)){ const le=D.getUint8(i+1)===0, g=D.getUint16(i+2,le), n=D.getUint8(i+4), f=[]; i+=5; for(let k=0;k<n;k++,i+=3) f.push([D.getUint8(i),D.getUint8(i+1),D.getUint8(i+2)]); let ex=0; if(h&0x20){ const m=D.getUint8(i++); for(let k=0;k<m;k++,i+=3) ex+=D.getUint8(i+1); } def[h&15]={le,g,f,ex}; continue; }
+    const d=def[h&0x80?(h>>5)&3:h&15]; if(!d) throw new Error('FIT danneggiato'); const v={}; for(const [n,z,t] of d.f){ if(i+z>b.byteLength) throw new Error('FIT incompleto'); v[n]=val(i,z,t,d.le); i+=z; } i+=d.ex;
+    if(v[253]) ts=v[253]; else if(h&0x80) ts+=((h&31)-(ts&31)+32)&31;
+    if(d.g===20){ const s=v[73]??v[6], q=v[78]??v[2]; rec.push({ms:(ts+631065600)*1000,fc:v[3]??null,v:s==null?null:s*.0036,d:v[5]==null?null:v[5]/100,q:q==null?null:q/5-500}); }
+    else if(d.g===18){ ses=ses||{dur:0,m:0,fc:v[16],fx:v[17],asc:v[22]}; ses.dur+=(v[8]||0)/1000; ses.m+=(v[9]||0)/100; if(sp===null) sp=v[5]; }
+  }
+  return {s:'corse',o:daPunti(rec,'FIT',({1:'Corsa',2:'Bici',5:'Nuoto',11:'Camminata',17:'Escursione'})[sp]||'Attività',ses||{})}; }
+async function leggiZip(b){
+  const D=new DataView(b); let e=b.byteLength-22; while(e>=0&&D.getUint32(e,true)!==0x06054b50) e--; if(e<0) throw new Error('ZIP danneggiato'); const out=[]; let p=D.getUint32(e+16,true);
+  for(let k=D.getUint16(e+10,true);k>0;k--){
+    const m=D.getUint16(p+10,true), z=D.getUint32(p+20,true), nl=D.getUint16(p+28,true), o=D.getUint32(p+42,true), nome=new TextDecoder().decode(new Uint8Array(b,p+46,nl)); p+=46+nl+D.getUint16(p+30,true)+D.getUint16(p+32,true);
+    if(/^__MACOSX/.test(nome)||!/(^|\/)[^.\/][^\/]*\.(json|fit|tcx|gpx|csv)$/i.test(nome)) continue;
+    const q=new Uint8Array(b,o+30+D.getUint16(o+26,true)+D.getUint16(o+28,true),z); let r;
+    if(m===0) r=q.slice().buffer; else if(m===8){ if(typeof DecompressionStream==='undefined') throw new Error('questo iPhone non apre gli ZIP: carica i file separati'); r=await new Response(new Blob([q]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); } else continue;
+    out.push([nome.split('/').pop(),r]); }
+  if(!out.length) throw new Error('nessun file leggibile dentro lo ZIP'); return out; }
+async function leggi(nome,b){
+  const x=(/\.([a-z0-9]+)$/i.exec(nome)||['',''])[1].toLowerCase(), t=()=>new TextDecoder().decode(b);
+  try{
+    if(x==='zip'){ const l=[]; for(const [n,q] of await leggiZip(b)) l.push(...await leggi(n,q)); return l; }
+    const f={json:()=>leggiJson(t()),fit:()=>leggiFit(b),tcx:()=>leggiTcx(t()),gpx:()=>leggiGpx(t()),csv:()=>leggiCsv(t())}[x];
+    if(!f) throw new Error(x==='pdf'?'i PDF arrivano nella prossima versione':'tipo di file non previsto'); return [{nome,...f()}];
+  }catch(e){ return [{nome,err:e instanceof SyntaxError||e instanceof RangeError?'file danneggiato':e.message}]; } }
+const chiedi=t=>new Promise(ok=>{ E('dT').textContent=t; E('doppio').hidden=false; E('doppio').scrollIntoView({block:'center'}); const f=v=>()=>{ E('doppio').hidden=true; ok(v); }; E('dSi').onclick=f(true); E('dNo').onclick=f(false); });
+async function ricevi(files){
+  let si=0,gia=0,sal=0; const er=[]; msg('Leggo…'); E('carica').disabled=true;
+  for(const f of files){ let l; try{ l=await leggi(f.name,await f.arrayBuffer()); }catch(e){ l=[{nome:f.name,err:'non leggibile'}]; }
+    for(const a of l){ if(a.err){ er.push(a.nome+': '+a.err); continue; } const v=vista(a.o,a.s); if(tutte.some(q=>q.o.id===a.o.id)){ gia++; continue; }
+      const s=a.s==='corse'&&tutte.find(q=>q.tipo==='corsa'&&Math.abs(q.inizio-v.inizio)<120000&&Math.abs((q.dur||0)-(v.dur||0))<Math.max(120,(v.dur||0)*.1));
+      if(s&&!await chiedi('«'+a.nome+'» sembra la stessa attività già presente ('+quando(s.inizio)+', da '+s.da+'). Aggiungo anche questa?')){ sal++; continue; }
+      try{ await usa(a.s,'readwrite',q=>q.put(a.o)); si++; tutte.push(v); }catch(e){ er.push(a.nome+': non salvata'); } } }
+  E('carica').disabled=false; await carica();
+  msg([si?(si===1?'1 attività aggiunta':si+' attività aggiunte'):'',gia?(gia===1?'1 già presente':gia+' già presenti'):'',sal?(sal===1?'1 saltata':sal+' saltate'):'',...er].filter(Boolean).join('. ')||'Nessun file',er.length>0&&!si);
+}
+for(const [n,d,si] of TIPI){ const b=el(E('menu'),'',n,'button'); el(b,'',d,'span'); b.onclick=()=>{ menu(false); if(!si){ msg('I PDF arrivano nella prossima versione: per ora usa JSON o FIT',true); return; } E('file').value=''; E('file').click(); }; }
+function menu(v){ E('menu').hidden=!v; E('carica').textContent='Carica file '+(v?'▴':'▾'); E('carica').setAttribute('aria-expanded',v); }
+E('carica').onclick=()=>menu(E('menu').hidden); E('file').onchange=()=>{ const f=[...E('file').files]; if(f.length) ricevi(f); };
+E('filtri').querySelectorAll('button').forEach(b=>b.onclick=()=>{ filtro=b.dataset.f; mostra(); });
+E('torna').onclick=()=>{ E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; carica(); };
+E('sEli').onclick=()=>{ E('sConT').textContent='Eliminare questa attività da 4mySports? Non si può annullare.'+(aperta.da==='Tapis live'?' L\'elenco Attività di Tapis live non cambia.':''); E('sCon').hidden=false; };
+E('sConNo').onclick=()=>{ E('sCon').hidden=true; };
+E('sConSi').onclick=async()=>{ try{ await usa(aperta.s,'readwrite',s=>{ s.delete(aperta.o.id); }); E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; await carica(); msg('Attività eliminata'); }catch(e){ E('sMsg').textContent='Non eliminata'; } };
+E('sCond').onclick=async()=>{
+  const d=new Date(aperta.inizio), p=n=>String(n).padStart(2,'0'), n='4mySports-'+(d.getFullYear()%100)+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json', t=JSON.stringify(aperta.o);
+  for(const m of ['application/json','text/plain']){ const f=new File([t],n,{type:m}); if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; break; } } }
+  const u=URL.createObjectURL(new Blob([t],{type:'application/json'})), a=el(document.body,'',undefined,'a'); a.href=u; a.download=n; a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); };
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!aperta&&E('doppio').hidden&&!E('carica').disabled) carica(); });
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+carica();
+</script>
+</body>
+</html>

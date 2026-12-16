@@ -100,7 +100,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v19d</h1>
+<h1 id="ttl">Tapis live · v19e</h1>
 <div id="top">
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi. Il nome comprende anche data, ora, tipo di corsa e distanza.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
   <div class="grid" style="gap:8px;margin:6px 0">
@@ -188,9 +188,10 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <div><span class="nb">N. 9</span><span class="lab">Il tuo commento</span></div>
   <textarea id="unote" rows="4" maxlength="800" aria-label="Il tuo commento personale" placeholder="Scrivi qui un tuo commento su questa corsa"></textarea>
   <div class="lab" style="font-size:13px;margin:4px 0 8px">Compare nel PDF e nel file JSON di questa corsa. Solo tu puoi cancellarlo. Non passa alle corse successive.</div>
-  <div class="row brow" style="flex-wrap:nowrap;margin:10px 0"><button id="bsh">Condividi</button><button id="bdl" class="sec">Scarica &#9662;</button><button id="bdi" class="sec">Calendario &#9662;</button></div>
+  <div class="row brow" style="flex-wrap:nowrap;margin:10px 0"><button id="bsh">Condividi</button><button id="bdl" class="sec">Scarica &#9662;</button></div>
   <div id="mdl" class="hide mn"><button id="djson">JSON</button><button id="dfit">FIT</button><button id="dcsv">CSV</button><button id="dtcx">TCX</button><button id="dpdf">PDF</button></div>
-  <div id="mdi" class="hide mn"><button id="dap">Calendario Apple</button><button id="dgo">Calendario Google</button></div>
+  <div class="row brow" style="margin:0 0 10px"><button id="b4s" class="sec" style="border:2px solid #fff">Salva su 4mySports</button></div>
+  <div id="m4s" role="status" style="font-size:19px;font-weight:600;margin:0 0 10px"></div>
   <p><button id="again">Nuova corsa</button></p>
 </div>
 
@@ -886,7 +887,7 @@ function openRun(id){
   if(!o){msg("Attività non trovata.");return}
   data=dec(o.d);repairDm(data);laps=o.l.map(function(l){return {a:l[0],b:l[1]}});lapActive=false;runStart=o.rs||+id;curRun=id;runNick=o.nick||"";rcHr0=o.rc?o.rc[0]:0;recDrop1=o.rc?o.rc[1]:null;recDrop2=o.rc?o.rc[2]:null;rrArr=(o.rr||[]).map(function(x){return x/1000});devName=o.dn||"";rrAt=(o.rt||[]).map(function(x){return runStart+x});pauseIv=(o.pv||[]).map(function(p){return {a:runStart+p[0],b:p[1]===null?null:runStart+p[1]}});rcStart=(o.rcs!==null&&o.rcs!==undefined)?runStart+o.rcs:0;uNote=o.note||"";$("unote").value=uNote;maxHR=parseInt($("mx").value)||190;
   inLive=false;$("setup").classList.add("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");$("live").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
-  summary();try{if(lastR){var ix2=runsIdx();ix2.forEach(function(r){if(r.id===String(id)){r.dist=lastR.dist;r.dur=lastR.dur}});localStorage.setItem("runs",JSON.stringify(ix2))}}catch(e){}$("rtitle").textContent=o.title||$("rtitle").textContent;$("tnote").textContent="Attività salvata nel diario";updNick()}
+  $("m4s").textContent="";summary();try{if(lastR){var ix2=runsIdx();ix2.forEach(function(r){if(r.id===String(id)){r.dist=lastR.dist;r.dur=lastR.dur}});localStorage.setItem("runs",JSON.stringify(ix2))}}catch(e){}$("rtitle").textContent=o.title||$("rtitle").textContent;$("tnote").textContent="Attività salvata nel diario";updNick()}
 function txtSummary(){var R=lastR;if(!R)return "";var t=[(runNick||nickV()?(runNick||nickV())+" · ":"")+$("rtitle").textContent,$("rdate").textContent,"Durata "+fmtT(R.dur)+" · Distanza "+nf(R.dist,2)+" km"];
   if(R.vm)t.push("Velocità media "+nf(R.vm,1)+" km/h");
   if(R.fcMed)t.push("FC media "+Math.round(R.fcMed)+" · max "+Math.round(R.fcMax)+" bpm");
@@ -1071,14 +1072,14 @@ function icsRun(){var R=lastR,st=runStart||Date.now(),en=st+Math.round(R.dur*100
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tapis live//IT","BEGIN:VEVENT","UID:"+st+"@tapislive","DTSTAMP:"+zt(Date.now()),"DTSTART:"+zt(st),"DTEND:"+zt(en),"SUMMARY:"+$("rtitle").textContent.replace(/[,;]/g," "),"DESCRIPTION:"+d.replace(/,/g,"\\,"),"END:VEVENT","END:VCALENDAR"].join("\r\n")}
 function gcalRun(){var R=lastR,st=runStart||Date.now(),en=st+Math.round(R.dur*1000);
   window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent($("rtitle").textContent)+"&dates="+zt(st)+"/"+zt(en)+"&details="+encodeURIComponent(txtSummary().split("\n").slice(2).join("\n")),"_blank")}
-function tgl(id){["mdl","mdi"].forEach(function(k){if(k!==id)$(k).classList.add("hide")});var e=$(id);if(e.classList.contains("hide"))e.classList.remove("hide");else e.classList.add("hide")}
-function closeMn(){$("mdl").classList.add("hide");$("mdi").classList.add("hide")}
-$("bsh").onclick=shareRun;$("bdl").onclick=function(){tgl("mdl")};$("bdi").onclick=function(){tgl("mdi")};
+function tgl(id){["mdl"].forEach(function(k){if(k!==id)$(k).classList.add("hide")});var e=$(id);if(e.classList.contains("hide"))e.classList.remove("hide");else e.classList.add("hide")}
+function closeMn(){$("mdl").classList.add("hide")}
+$("bsh").onclick=shareRun;$("bdl").onclick=function(){tgl("mdl")};
 function hrvJ(h){return h?{rmssd_ms:h.rm===null?null:Math.round(h.rm*10)/10,rr_totali:h.n,rr_scartati:h.bad,scartati_pct:h.pct===null?null:Math.round(h.pct*10)/10,poco_affidabile:h.pct!==null&&h.pct>4}:null}
 function rrJ(R){var RF=R.rr;if(!RF)return null;return {descrizione:"intervalli RR in ms con il momento in secondi dall'Avvia, la fase (corsa, pausa, recupero) e sospetto 1 se scartato dal filtro (scarto oltre il 20% dalla mediana dei vicini)",t_s:RF.at.map(function(x){return x===null||!runStart?null:Math.round((x-runStart)/100)/10}),ms:RF.v,fase:RF.ph,sospetto:RF.bad.map(function(b){return b?1:0})}}
 function jsonRun(){
   var R=lastR||{},r2=function(x,n){return x===null||x===undefined?null:Math.round(x*n)/n};
-  var o={app:"Tapis live",versione:"v19d",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
+  var o={app:"Tapis live",versione:"v19e",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
     impostazioni:{sesso:SX,fc_riposo_bpm:parseInt($("rs").value)||null,fc_max_bpm:parseInt($("mx").value)||null,critical_power_w:parseInt($("cp").value)||null,peso_kg:$("kg").value||null},
     riepilogo:{durata_s:r2(R.dur,1),distanza_km:r2(R.dist,1000),velocita_media_kmh:r2(R.vm,100),velocita_max_kmh:r2(R.vx,100),fc_media_bpm:r2(R.fcMed,10),fc_max_bpm:r2(R.fcMax,1),ascesa_totale_m:r2(R.salita,10),salita_totale_km:r2(R.salKm,1000),trimp:r2(R.trimp,10),hrv_rmssd_ms:r2(R.rmssd,10)},
     fascia:{nome:devName||null,rr_ricevuti:!!R.hasRR},
@@ -1098,8 +1099,20 @@ $("dcsv").onclick=function(){closeMn();saveFile(fname()+".csv","text/csv",csvRun
 $("dtcx").onclick=function(){closeMn();saveFile(fname()+".tcx","application/vnd.garmin.tcx+xml",tcxRun())};
 $("dfit").onclick=function(){closeMn();saveFile(fname()+".fit","application/octet-stream",fitRun())};
 $("dpdf").onclick=function(){closeMn();try{saveFile(fname()+".pdf","application/pdf",pdfRecap())}catch(e){msg("Non sono riuscito a creare il PDF: "+e.message)}};
-$("dap").onclick=function(){closeMn();try{localStorage.setItem("calpref","apple")}catch(e){}saveFile(fname()+".ics","text/calendar",icsRun())};
-$("dgo").onclick=function(){closeMn();try{localStorage.setItem("calpref","google")}catch(e){}gcalRun()};
+/* archivio comune con 4mySports e 4myHeart (stesso sito, stesso browser) */
+function archivio(){return new Promise(function(ok,no){var r=indexedDB.open("4my_archivio",1);
+  r.onupgradeneeded=function(){["corse","misure"].forEach(function(n){if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:"id"})})};
+  r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.onblocked=function(){no(new Error("archivio occupato"))}})}
+$("b4s").onclick=async function(){closeMn();var m=$("m4s");
+  if(!lastR||data.length<2){m.textContent="Nessun dato da salvare.";return}
+  var db=null;try{saveNote();var o=JSON.parse(jsonRun());o.id="tapis-"+runStart;o.salvata_il=new Date().toISOString();
+    db=await archivio();var c=await new Promise(function(ok,no){var tx=db.transaction("corse","readwrite"),st=tx.objectStore("corse"),g=st.get(o.id),c=false;g.onsuccess=function(){c=!!g.result;st.put(o)};tx.oncomplete=function(){ok(c)};tx.onerror=tx.onabort=function(){no(tx.error)}});
+    m.textContent=c?"✓ Aggiornata su 4mySports, nessun doppione.":"✓ Salvata su 4mySports.";
+  }catch(e){m.textContent="Non salvata: usa Scarica, JSON, e caricala da 4mySports."}
+  finally{if(db)db.close()}};
+/* FC a riposo e max: se cambiano in un'altra app, si aggiornano anche qui (mai durante la corsa) */
+function syncFC(){if(inLive||rcActive||$("top").classList.contains("hide"))return;[["rs","restHR"],["mx","maxhr"]].forEach(function(q){var v=null;try{v=localStorage.getItem(q[1])}catch(e){}if(!v)return;var e=$(q[0]),p=e.value;e.value=v;if(String(e.value)!==String(v))e.value=p});zoneNote()}
+window.addEventListener("storage",syncFC);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncFC()});
 renderRuns();
 $("go").onclick=function(){connect(false)};
 $("go2").onclick=function(){connect(true)};

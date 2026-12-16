@@ -36,6 +36,11 @@ canvas{width:100%;display:block}
 .ti{font-size:21px;font-weight:700;margin-bottom:8px}
 button[aria-pressed=true]{background:#fff;color:#000}
 [hidden]{display:none!important}
+.lamp{color:#FFA033;font-weight:800;font-size:21px;letter-spacing:.5px;animation:lamp 1s steps(1) infinite}
+@keyframes lamp{0%,100%{opacity:1}60%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.lamp{animation:none}}
+.dist{border-color:#FFA033;border-width:4px}
+#anello.spento path{opacity:.35}#anello.spento polygon{display:none}
 .ok{color:#6BFF8E}.no{color:#FF8080}.gi{color:#FFD54A}.az{color:#5CD6FF}
 </style>
 </head>
@@ -61,9 +66,10 @@ button[aria-pressed=true]{background:#fff;color:#000}
   <div class="b" style="height:199px;padding:5px"><canvas id="cZone" style="height:185px" role="img" aria-label="Grafico della frequenza cardiaca nelle cinque zone"></canvas></div>
 </div>
 
-<section class="b">
+<section class="b" id="ecgBox">
   <div class="riga"><span>ECG</span><span id="ecgStato">○ Fermo</span></div>
   <canvas id="cEcg" style="height:145px" role="img" aria-label="Tracciato ECG"></canvas>
+  <div class="g" style="margin:4px 0"><button id="vF" aria-pressed="true">Filtrato</button><button id="vO" aria-pressed="false">Originale</button></div>
 </section>
 <button id="pdf" style="margin-top:8px">Stampa ECG su PDF</button>
 
@@ -74,7 +80,8 @@ button[aria-pressed=true]{background:#fff;color:#000}
     <div style="flex:1;min-width:0"><div>Livello</div><div id="livello" style="font-size:21px;font-weight:700;min-height:27px">--</div><div style="margin-top:6px">Mancano</div><div class="n" id="mancano">3:00</div></div>
   </div>
   <div id="legenda" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;font-size:14px;text-align:center;margin-top:4px"></div>
-  <button id="ricomincia" style="margin-top:10px">Ricomincia</button>
+  <div id="hrvAvviso" role="status" style="min-height:24px;margin-top:8px"></div>
+  <button id="ricomincia" style="margin-top:6px">Ricomincia</button>
 </section>
 
 <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:8px">
@@ -95,7 +102,7 @@ button[aria-pressed=true]{background:#fff;color:#000}
 
 <div class="g"><button id="salva" disabled>Salva in archivio</button><button id="condividi" disabled>Condividi</button></div>
 <div id="msg" role="status" style="margin-top:6px;min-height:22px;text-align:center">Collega la fascia per iniziare</div>
-<div style="font-size:13px;margin-top:14px">4myHeart non è uno strumento medico e non lo sostituisce. Versione 2.1</div>
+<div style="font-size:13px;margin-top:14px">4myHeart non è uno strumento medico e non lo sostituisce. Versione 2.2</div>
 </main>
 
 <div id="vista" role="dialog" aria-modal="true" aria-label="PDF dell'ECG" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="g" style="margin:8px 0"><button data-z="1">Pagina intera</button><button data-z="3">Ingrandisci</button></div><div id="vPag"></div></div>
@@ -111,14 +118,15 @@ button[aria-pressed=true]{background:#fff;color:#000}
     <div style="margin-top:16px">Quanto deve durare il tracciato?</div><div class="g" id="sDur"></div>
     <div style="margin-top:16px">Vuoi ripetere la registrazione?</div><div class="g" id="sRip"></div>
     <div id="sFrase" class="gi" style="margin-top:12px"></div><div id="sErr" class="no" role="status"></div>
-    <button id="avvia">Avvia registrazione</button><button class="chiudi">Chiudi</button></div>
+    <div style="border:2px solid #FFD54A;border-radius:10px;padding:8px 12px;margin-top:12px"><div class="gi">Prima di registrare</div>Attendi il segnale pulito: elettrodi bagnati, fascia ben stretta, fermo e in silenzio.</div>
+    <button id="avvia">Avvia con segnale pulito</button><button id="sForza">Registra lo stesso</button><button class="chiudi">Chiudi</button></div>
   <div id="p3" hidden><div class="ti">3. Registrazione in corso</div>
     <div id="domanda" role="alertdialog" aria-label="Foglio pieno" style="border:2px solid #FFD54A;border-radius:14px;padding:12px;margin-bottom:12px" hidden><div id="dTesto" class="gi"></div><div style="font-size:20px;font-weight:700;margin-top:4px">Continuare sulla pagina successiva?</div><div class="g"><button id="dSi">Sì, continua</button><button id="dNo">No, termina</button></div><div style="font-size:15px;margin-top:8px">Se non rispondi, la registrazione continua.</div></div>
-    <div id="rStato" role="status"></div><div id="rTempo" style="font-size:44px;font-weight:700"></div>
+    <div id="rSegn"></div><div id="rStato" role="status"></div><div id="rTempo" style="font-size:44px;font-weight:700"></div>
     <canvas id="cEcg2" style="height:130px" role="img" aria-label="Tracciato ECG"></canvas>
     <div>Registrazioni fatte: <span id="rFatte">0</span></div>
     <div style="font-size:16px;margin-top:8px">Tieni questa pagina aperta e lo schermo acceso.</div>
-    <button id="termina">Termina</button></div>
+    <button id="rForza" hidden>Registra lo stesso</button><button id="termina">Termina</button></div>
   <div id="p4" hidden><div class="ti">4. ECG pronto</div>
     <div id="fRiga"></div><div style="margin-top:10px">Nome del file</div><div id="fNome" class="az" style="overflow-wrap:anywhere"></div>
     <div class="g"><button id="fSalva">Salva</button><button id="fStampa">Stampa</button><button id="fCond">Condividi</button><button id="fApri">Apri PDF</button></div>
@@ -159,7 +167,7 @@ E('riposo').onchange=E('max').onchange=()=>{ scriviFC(); testoZone(); mostraFC()
 addEventListener('storage',e=>{ if(Object.values(CHIAVI_FC).includes(e.key)) caricaFC(); });
 
 /* ---------- Stato ---------- */
-let fascia=null, collegata=false, giro=0, fc=null, storiaFC=[], rrVisti=[], rrRecenti=[];
+let fascia=null, collegata=false, giro=0, fc=null, storiaFC=[], rrRecenti=[];
 let mis=null, ultimaMisura=null, haRR=false, haECG=false, salvata=false;
 let ecg=[], ecgLetti=0, ecgTesta=0, ecgTimer=null, ctrlPMD=null, blocco=null;
 function messaggio(t){ E('msg').textContent=t; }
@@ -202,7 +210,7 @@ function graficoRR(){
 }
 function graficoEcg(id){
   const [x,w,h]=tela(id||'cEcg'), N=ECG_HZ*4;
-  const fine=Math.floor(ecgTesta)-(ecgLetti-ecg.length), dati=ecg.slice(Math.max(0,fine-N),Math.max(0,fine));
+  const fine=Math.floor(ecgTesta)-(ecgLetti-ecg.length), dati=(filtrato?ecgF:ecg).slice(Math.max(0,fine-N),Math.max(0,fine));
   if(dati.length<2) return;
   let a=Infinity,b=-Infinity; for(const v of dati){ if(v===null) continue; if(v<a)a=v; if(v>b)b=v; } if(a===Infinity) return;
   const m=(a+b)/2; if(b-a<600){ a=m-300; b=m+300; }
@@ -232,34 +240,88 @@ function suBattito(ev){
 }
 function battito(v,rr,senzaContatto){
   fc=v>0?v:null;
-  if(fc){ polso=1; storiaFC.push(fc); if(reg&&reg.fase==='reg') reg.corrente.fc.push(fc); storiaFC=storiaFC.slice(-60); if(mis&&!mis.finita) mis.fc.push(fc); }
+  if(fc){ polso=1; storiaFC.push(fc); if(reg&&reg.fase==='reg') reg.corrente.fc.push(fc); storiaFC=storiaFC.slice(-60); if(mis&&!mis.finita&&segnaleOk()) mis.fc.push(fc); }
   if(senzaContatto) stato('Contatto assente: bagna gli elettrodi','no');
   else if(collegata) stato('✓ '+nome()+' collegata','ok');
   mostraFC();
-  if(rr.length){ if(!haRR){ haRR=true; trasmette(); } rr.forEach(nuovoRR); if(mis&&!mis.finita) calcola(); graficoRR(); }
+  if(rr.length){ if(!haRR){ haRR=true; trasmette(); } rr.forEach(nuovoRR); graficoRR(); }
 }
 
 /* ---------- RR e HRV ---------- */
-function sospetto(v){
-  if(v<300||v>2000) return true;
-  const p=rrVisti.slice(-5); if(p.length<5) return false;
-  const m=[...p].sort((a,b)=>a-b)[2]; return Math.abs(v-m)>m*0.2;
-}
+/* RR in attesa di controllo con l'ECG: {v, o: voce della registrazione, t, buono} */
+let coda=[];
 function nuovoRR(v){
-  const s=sospetto(v); rrVisti.push(v); rrVisti=rrVisti.slice(-10);
-  if(!s){ E('rr').textContent=v; if(mis&&mis.finita) barra('bRR',v,[400,785,1160,1600],K3,N3); }
+  const fuori=v<300||v>2000; if(!fuori){ E('rr').textContent=v; if(mis&&mis.finita) barra('bRR',v,[400,785,1160,1600],K3,N3); }
   rrRecenti.push(v); rrRecenti=rrRecenti.slice(-40);
-  if(reg&&reg.fase==='reg') reg.corrente.rr.push({rr:v,sospetto:s});
-  if(!mis) iniziaMisura();
-  if(!mis.finita) mis.rr.push({t:ora()-mis.inizio, rr:v, sospetto:s});
+  const o={rr:v,base:fuori,sospetto:fuori}; if(reg&&reg.fase==='reg') reg.corrente.rr.push(o);
+  coda.push({v,o,t:ora(),buono:segnaleOk()}); if(segnale==='senza') valutaRR();
+}
+function valutaRR(){
+  while(coda.length&&(segnale==='senza'||ora()-coda[0].t>=2000)){
+    const c=coda.shift(); if(haECG&&segnale!=='senza'&&!intervalli.some(i=>Math.abs(i-c.v)<=40)) c.o.base=true;
+    if(!c.buono||!segnaleOk()){ if(mis&&!mis.finita) mis.stacco=true; continue; }
+    if(!mis) iniziaMisura(); if(mis.finita) continue;
+    mis.rr.push({t:Math.round(mis.attivo),rr:c.v,base:c.o.base,sospetto:c.o.base,stacco:mis.stacco}); mis.stacco=false;
+  }
+  if(mis&&!mis.finita&&mis.rr.length) calcola();
+}
+function marca(l){ /* confronto con i battiti vicini, prima e dopo: vale anche per i primi */
+  l.forEach((r,i)=>{ if(r.base){ r.sospetto=true; return; } const p=[]; for(let j=Math.max(0,i-3);j<=Math.min(l.length-1,i+3);j++) if(j!==i&&!l[j].base) p.push(l[j].rr);
+    if(p.length<2){ r.sospetto=false; return; } p.sort((a,b)=>a-b); const m=(p[(p.length-1)>>1]+p[p.length>>1])/2; r.sospetto=Math.abs(r.rr-m)>m*0.2; });
 }
 function conti(lista){
-  const ok=lista.filter(r=>!r.sospetto).map(r=>r.rr); let q=0,n=0;
-  for(let i=1;i<lista.length;i++) if(!lista[i].sospetto&&!lista[i-1].sospetto){ q+=(lista[i].rr-lista[i-1].rr)**2; n++; }
+  marca(lista); const ok=lista.filter(r=>!r.sospetto).map(r=>r.rr); let q=0,n=0;
+  for(let i=1;i<lista.length;i++) if(!lista[i].sospetto&&!lista[i-1].sospetto&&!lista[i].stacco){ q+=(lista[i].rr-lista[i-1].rr)**2; n++; }
   const m=ok.reduce((a,b)=>a+b,0)/ok.length;
   return { battiti:lista.length, scartatiPerc:lista.length?Math.round((lista.length-ok.length)/lista.length*1000)/10:0,
     rmssd:n>3?Math.round(Math.sqrt(q/n)*10)/10:null, sdnn:ok.length>4?Math.round(Math.sqrt(ok.reduce((a,b)=>a+(b-m)**2,0)/(ok.length-1))*10)/10:null };
 }
+
+/* ---------- Segnale: filtro, battiti sull'ECG, disturbo ---------- */
+let filtrato=true, ecgF=[], segnale='attesa', intervalli=[], secondi=[], daAnalizzare=0, ultimoEcg=0, fx=null, fy=0, fq=[];
+const segnaleOk=()=>segnale==='ok'||segnale==='senza';
+function filtra(v){ if(v===null){ fx=null; fy=0; fq=[]; return null; } if(fx===null) fx=v; fy=0.965*(fy+v-fx); fx=v; fq.push(fy); if(fq.length>5) fq.shift(); let a=0,b=0; const w=[1,3,4,3,1]; fq.forEach((q,i)=>{ a+=q*w[i]; b+=w[i]; }); return a/b; }
+const med=a=>{ const b=[...a].sort((x,y)=>x-y), n=b.length; return n?(b[(n-1)>>1]+b[n>>1])/2:0; };
+const simili=(a,b)=>{ const n=a.length, ma=a.reduce((x,y)=>x+y,0)/n, mb=b.reduce((x,y)=>x+y,0)/n; let p=0,q=0,r=0; for(let i=0;i<n;i++){ p+=(a[i]-ma)*(b[i]-mb); q+=(a[i]-ma)**2; r+=(b[i]-mb)**2; } return p/Math.sqrt(q*r||1); };
+const ampia=a=>Math.max(...a)-Math.min(...a);
+function analizza(z){ /* ultimi 8 secondi filtrati, in microvolt */
+  const N=z.length, f=z.map(v=>v===null?0:v), e=new Array(N).fill(0); let s=0; const d=i=>i>0&&i<N-1?((f[i+1]-f[i-1])/2)**2:0;
+  for(let i=0;i<N+5;i++){ s+=d(i)-d(i-11); if(i>=5) e[i-5]=s; }
+  const pic=[]; for(let i=0;i+ECG_HZ<=N;i+=ECG_HZ) pic.push(Math.max(...e.slice(i,i+ECG_HZ))); const th=med(pic)*0.2, c=[...e], cand=[];
+  for(let g=0;g<60;g++){ let k=0; for(let i=1;i<N;i++) if(c[i]>c[k]) k=i; if(c[k]<=th||c[k]<=0) break; cand.push(k); for(let i=Math.max(0,k-12);i<Math.min(N,k+13);i++) c[i]=0; }
+  let pos=0,neg=0; const forti=cand.slice(0,Math.ceil(cand.length*0.6)); for(const k of forti){ const q=f.slice(Math.max(0,k-12),k+13); pos+=Math.max(...q); neg-=Math.min(...q); } const sg=pos>=neg*0.8?1:-1;
+  let p=[...new Set(cand.map(k=>{ let m=Math.max(0,k-12); for(let i=m;i<Math.min(N,k+13);i++) if(sg*f[i]>sg*f[m]) m=i; return m; }))].filter(k=>k>=8&&k+12<N).sort((a,b)=>a-b);
+  const seg=k=>f.slice(k-8,k+12), h=med(p.map(k=>ampia(seg(k)))), base=p.filter(k=>ampia(seg(k))>0.7*h).map(seg), m=base.length?base[0].map((_,i)=>med(base.map(b=>b[i]))):null;
+  if(!m) return {male:true,battiti:[]}; const A=ampia(m), norm=[], altri=[]; for(const k of p){ const q=seg(k); if(simili(q,m)>0.75&&ampia(q)>0.4*A&&ampia(q)<2.5*A) norm.push(k); else if(ampia(q)>0.5*A) altri.push(k); }
+  const unici=[]; for(const k of norm){ const u=unici[unici.length-1]; if(u!==undefined&&k-u<36){ if(sg*f[k]>sg*f[u]) unici[unici.length-1]=k; } else unici.push(k); }
+  /* battiti di forma diversa ma uguali tra loro: sono battiti, non disturbo */
+  const largo=k=>f.slice(k-8,k+30), ins=altri.filter(k=>k+30<N&&unici.every(u=>Math.abs(u-k)>26)&&altri.some(j=>Math.abs(j-k)>45&&j+30<N&&simili(largo(k),largo(j))>0.93));
+  const tutti=[...unici,...ins].sort((a,b)=>a-b).filter((k,i,a)=>!i||k-a[i-1]>=32);
+  const g=[...f], L=40, Rr=75, int=unici.filter(k=>k>=L&&k+Rr<N); if(int.length>=3){ const b=Array.from({length:L+Rr},(_,i)=>med(int.map(k=>f[k-L+i]))); for(const k of unici) for(let i=0;i<L+Rr;i++) if(k-L+i>=0&&k-L+i<N) g[k-L+i]-=b[i]; }
+  for(const k of unici) for(let i=Math.max(0,k-9);i<Math.min(N,k+14);i++) g[i]=0; for(const k of ins) for(let i=Math.max(0,k-15);i<Math.min(N,k+65);i++) g[i]=0;
+  const a=N-Math.round(1.3*ECG_HZ), b=N-Math.round(0.3*ECG_HZ); let res=0; for(let i=a;i<b;i++) res=Math.max(res,Math.abs(g[i]));
+  return {male:unici.length+ins.length<3||res>Math.max(100,Math.min(450,SOGLIA_DISTURBO*A))||z.slice(a).includes(null),battiti:tutti};
+}
+const SOGLIA_DISTURBO=0.5;
+function segnaleUI(){
+  const D=segnale==='disturbato';
+  if(haECG) for(const id of ['ecgStato','rSegn']){ const e=E(id), t=D?'▲ DISTURBATO':segnale==='ok'?'● Pulito':'… Verifico'; if(e.textContent!==t){ e.textContent=t; e.className=D?'lamp':segnale==='ok'?'ok':'gi'; } }
+  E('ecgBox').classList.toggle('dist',D&&haECG); const fin=mis&&mis.finita; E('anello').classList.toggle('spento',collegata&&!segnaleOk()&&!fin);
+  const h=E('hrvAvviso'), t=!collegata||fin?'':D?(mis?'▲ DISTURBATO: misura in pausa':'▲ DISTURBATO: attendi'):segnaleOk()?'':mis?'Misura in pausa: riparte con il segnale pulito':'In attesa del segnale pulito';
+  if(h.textContent!==t){ h.textContent=t; h.className=D?'lamp':'gi'; } if(!segnaleOk()&&mis&&!fin) livello(null);
+}
+function controlla(nuovi){
+  ultimoEcg=ora(); if(segnale==='attesa'||segnale==='senza') segnale='verifico'; daAnalizzare+=nuovi;
+  if(daAnalizzare<ECG_HZ||ecgF.length<ECG_HZ*5){ segnaleUI(); return; } daAnalizzare%=ECG_HZ;
+  const r=analizza(ecgF.slice(-ECG_HZ*8)); intervalli=r.battiti.slice(1).map((k,i)=>(k-r.battiti[i])/ECG_HZ*1000);
+  secondi.push(r.male); secondi=secondi.slice(-3); const n=secondi.filter(Boolean).length;
+  segnale=n>=2?'disturbato':n===0&&secondi.length===3?'ok':segnale==='ok'?'ok':segnale==='disturbato'?'disturbato':'verifico';
+  if(segnale==='disturbato'&&reg&&reg.fase==='reg') reg.corrente.dist++;
+  valutaRR(); segnaleUI();
+}
+function ecgFermo(){ if(haECG&&collegata&&ora()-ultimoEcg>4000){ secondi=[true,true,true]; segnale='disturbato'; valutaRR(); segnaleUI(); } }
+function senzaEcg(){ if(!haECG){ segnale='senza'; valutaRR(); segnaleUI(); } }
+E('vF').onclick=E('vO').onclick=e=>{ filtrato=e.target.id==='vF'; E('vF').setAttribute('aria-pressed',filtrato); E('vO').setAttribute('aria-pressed',!filtrato); };
 function barra(id,v,limiti,colori,nomi,unita,compreso){
   const b=E(id); b.textContent=''; if(v===null) return; const m=colori.length; let i=0;
   while(i<m-1&&(i===0&&!compreso?v>=limiti[1]:v>limiti[i+1])) i++;
@@ -286,14 +348,14 @@ function calcola(){
   const r=c.rmssd===null?'--':Math.round(c.rmssd);
   E('rmssd').textContent=r; E('rmCentro').textContent=r; E('sdnn').textContent=c.sdnn===null?'--':Math.round(c.sdnn);
   E('battiti').textContent=c.battiti; E('scartati').textContent=c.scartatiPerc.toLocaleString('it-IT')+'%';
-  const t=Math.min(DURATA,ora()-mis.inizio), ok=mis.rr.filter(q=>!q.sospetto), m=ok.reduce((a,b)=>a+b.rr,0)/(ok.length||1), tot=mis.finita||!ok.length?c.battiti:Math.round(c.battiti+(DURATA-t)/m);
+  const t=Math.min(DURATA,mis.attivo), ok=mis.rr.filter(q=>!q.sospetto), m=ok.reduce((a,b)=>a+b.rr,0)/(ok.length||1), tot=mis.finita||!ok.length?c.battiti:Math.round(c.battiti+(DURATA-t)/m);
   E('attesi').textContent=mis.finita?'misura completa':'su circa '+tot; E('battitiBarra').style.width=(tot?c.battiti/tot*100:0)+'%';
-  const vivo=mis.finita?c:conti(mis.rr.slice(-30)); livello(vivo.rmssd);
+  const vivo=mis.finita?c:conti(mis.rr.slice(-30)); livello(mis.finita||segnaleOk()?vivo.rmssd:null);
   const u=ok.length?ok[ok.length-1].rr:null; if(!mis.finita) barra('bRR',u,[400,785,1160,1600],K3,N3);
   barra('bSC',c.scartatiPerc,[0,SOGLIA_SCARTI,10],['#3DDC67','#FF6060'],['Affidabile','Poco affidabile'],'%',true);
   if(mis.finita){ barra('bRM',c.rmssd,[0,19,75,130],K3,N3); barra('bSD',c.sdnn,[0,32,93,150],K3,N3); } else for(const i of ['bRM','bSD']) E(i).textContent='Barra a fine misura';
 }
-function iniziaMisura(){ mis={inizio:ora(), rr:[], fc:[], ecg:[], finita:false, conti:null}; ultimaMisura=null; salvata=false; tempo(); }
+function iniziaMisura(){ mis={inizio:ora(), ultimo:ora(), attivo:0, stacco:false, rr:[], fc:[], ecg:[], finita:false, conti:null}; ultimaMisura=null; salvata=false; tempo(); }
 function azzera(){
   mis=null; ultimaMisura=null; salvata=false;
   for(const i of ['rmssd','rmCentro','sdnn','scartati']) E(i).textContent='--';
@@ -302,23 +364,24 @@ function azzera(){
 }
 function tempo(){
   if(!mis||mis.finita) return;
-  const t=Math.min(DURATA,ora()-mis.inizio);
+  const q=ora(); if(segnaleOk()) mis.attivo+=Math.min(2000,q-mis.ultimo); mis.ultimo=q;
+  const t=Math.min(DURATA,mis.attivo);
   E('tempo').textContent=mm(t); E('mancano').textContent=mm(DURATA-t); arcoTempo.setAttribute('d',t>0?arco(-140,-140+280*t/DURATA,57):'M0 0');
   if(t<DURATA){ messaggio('Tasti attivi tra '+mm(DURATA-t)); return; }
-  mis.finita=true; calcola();
+  mis.finita=true; calcola(); segnaleUI();
   if(mis.conti.rmssd===null||mis.conti.battiti<60){ messaggio('Pochi battiti ricevuti: tocca Ricomincia'); return; }
   ultimaMisura=scheda(); E('salva').disabled=E('condividi').disabled=false;
   messaggio(mis.conti.scartatiPerc>SOGLIA_SCARTI?'Misura completa. HRV poco affidabile: troppi RR scartati':'Misura completa: tasti attivi');
 }
-setInterval(()=>{ tempo(); tempoReg(); },250);
+setInterval(()=>{ ecgFermo(); tempo(); tempoReg(); },250);
 function scheda(){
   const f=mis.fc, c=mis.conti;
   return { formato:'4my-misura-cuore', versione:1, app:'4myHeart', id:'cuore-'+mis.inizio, inizio:new Date(mis.inizio).toISOString(), durataSec:DURATA/1000,
     fascia:nome(), fcRiposo:lo(), fcMax:hi(), fcMedia:f.length?Math.round(f.reduce((a,b)=>a+b,0)/f.length):null, fcMinMisura:f.length?Math.min(...f):null, fcMaxMisura:f.length?Math.max(...f):null,
     rmssd:c.rmssd, sdnn:c.sdnn, battiti:c.battiti, rrScartatiPerc:c.scartatiPerc, hrvPocoAffidabile:c.scartatiPerc>SOGLIA_SCARTI,
-    rr:mis.rr, ecg:mis.ecg.length?{hz:ECG_HZ, unita:'microvolt', campioni:mis.ecg}:null };
+    rr:mis.rr.map(q=>({t:q.t,rr:q.rr,sospetto:q.sospetto,...(q.stacco?{dopoPausa:true}:{})})), ecg:mis.ecg.length?{hz:ECG_HZ, unita:'microvolt', campioni:mis.ecg}:null };
 }
-E('ricomincia').onclick=()=>{ if(!collegata){ messaggio('Collega prima la fascia'); return; } azzera(); messaggio('La misura riparte dal prossimo battito'); };
+E('ricomincia').onclick=()=>{ if(!collegata){ messaggio('Collega prima la fascia'); return; } azzera(); coda=[]; segnaleUI(); messaggio('La misura riparte con il segnale pulito'); };
 
 /* ---------- Archivio comune alle app: corse (Tapis live) e misure (4myHeart) ---------- */
 function archivio(){
@@ -383,11 +446,14 @@ E('uOk').onclick=()=>{
   const er=!u.nome?'Scrivi il nome':!/^\d{4}-\d\d-\d\d$/.test(u.nascita)||u.nascita>giorno(Date.now())?'Controlla la data di nascita':!u.sesso?'Scegli il sesso':'';
   E('uErr').textContent=er; if(er) return; utente=u; try{ localStorage.setItem(CHIAVE_UTENTE,JSON.stringify(u)); }catch(e){} passo(2);
 };
-const nuova=()=>({inizio:ora(), mv:[], rr:[], fc:[]});
-E('avvia').onclick=()=>{
+const nuova=()=>({inizio:ora(), mv:[], rr:[], fc:[], dist:0});
+E('avvia').onclick=()=>avviaReg(false); E('sForza').onclick=()=>avviaReg(true);
+E('rForza').onclick=()=>{ if(reg&&reg.fase==='attesa') partiReg(); };
+function partiReg(){ reg.fase='reg'; reg.corrente=nuova(); tempoReg(); }
+function avviaReg(forza){
   if(!collegata||!haECG){ E('sErr').textContent=collegata?'La fascia non invia l\'ECG':'Collega prima la fascia: chiudi e tocca «Collega fascia»'; return; }
-  reg={fase:'reg', dur, rip, fatte:[], corrente:nuova(), fascia:nome(), batteria:E('batteria').textContent}; E('rFatte').textContent='0'; E('domanda').hidden=true; passo(3); tempoReg();
-};
+  reg={fase:forza||segnaleOk()?'reg':'attesa', da:ora(), dur, rip, fatte:[], corrente:nuova(), fascia:nome(), batteria:E('batteria').textContent}; E('rFatte').textContent='0'; E('domanda').hidden=true; passo(3); tempoReg();
+}
 function suReg(nuovi){
   if(!reg||reg.fase!=='reg') return; const q=reg.corrente; for(const v of nuovi) q.mv.push(v===null?null:v/1000);
   if(q.mv.length<reg.dur*ECG_HZ) return; q.mv.length=reg.dur*ECG_HZ; reg.fatte.push(q); E('rFatte').textContent=reg.fatte.length;
@@ -395,12 +461,14 @@ function suReg(nuovi){
 }
 function tempoReg(){
   if(!reg) return;
-  if(reg.fase==='pausa'){ const m=reg.prossima-ora(); if(m<=0){ reg.fase='reg'; reg.corrente=nuova(); } else { E('rStato').textContent='In pausa: prossima registrazione tra'; E('rTempo').textContent=mm(m+999); return; } }
-  E('rStato').textContent='Registro'; E('rTempo').textContent=mm((reg.dur-reg.corrente.mv.length/ECG_HZ)*1000+999);
+  if(reg.fase==='pausa'){ const m=reg.prossima-ora(); if(m<=0){ reg.fase='attesa'; reg.da=ora(); } else { E('rForza').hidden=true; E('rStato').textContent='In pausa: prossima registrazione tra'; E('rTempo').textContent=mm(m+999); return; } }
+  /* con le ripetizioni, dopo 60 secondi parte comunque */
+  if(reg.fase==='attesa'){ if(segnaleOk()||(reg.fatte.length&&ora()-reg.da>60000)) partiReg(); else { E('rForza').hidden=false; E('rStato').textContent='Attendo il segnale pulito, poi parto da sola'; E('rTempo').textContent=mm(reg.dur*1000); } return; }
+  E('rForza').hidden=true; E('rStato').textContent='Registro'; E('rTempo').textContent=mm((reg.dur-reg.corrente.mv.length/ECG_HZ)*1000+999);
 }
 function finisciReg(avviso){
   const r=reg; reg=null; if(!r) return; if(r.fase==='reg'&&!r.fatte.includes(r.corrente)&&r.corrente.mv.length>=10*ECG_HZ) r.fatte.push(r.corrente);
-  if(!r.fatte.length){ passo(2); E('sErr').textContent='Meno di 10 secondi registrati: nessun tracciato'; return; }
+  if(!r.fatte.length){ passo(2); E('sErr').textContent='Nessun tracciato: servono almeno 10 secondi di registrazione'; return; }
   r.misura=ultimaMisura; r.utente=utente; r.lo=lo(); r.hi=hi(); pronto=r; r.file=nomePdf(r); E('fNome').textContent=r.file;
   E('fRiga').textContent=(avviso?avviso+' ':'')+(r.fatte.length===1?'1 tracciato registrato':r.fatte.length+' tracciati registrati'); E('fMsg').textContent=''; passo(4);
 }
@@ -458,7 +526,7 @@ function creaPdf(r){
   const righello=(x,y)=>{ linea([[x,y],[x+50,y]],0.3); for(let i=0;i<=5;i++) linea([[x+i*10,y-(i%5?1:2)],[x+i*10,y+1]],0.3); T(x-3,y+1,'Controllo: 50 mm',10,false,'r'); };
   const u=r.utente, t0=r.fatte[0].inizio, chi=u.nome+'  ·  '+(u.sesso==='F'?'nata':'nato')+' il '+gma(u.nascita)+'  ·  '+u.sesso+'  ·  ECG del '+gma(giorno(t0))+', ore '+oraMin(t0);
   const NOMED='Non eseguito con un dispositivo medico. Non sostituisce l\'ECG del medico.', SIM='SIMULAZIONE, DATI INVENTATI';
-  const num=q=>{ const ok=q.rr.filter(v=>!v.sospetto).map(v=>v.rr), m=ok.reduce((a,b)=>a+b,0)/ok.length, f=ok.map(v=>60000/v), k=conti(q.rr); return ok.length?{fc:Math.round(60000/m),min:Math.round(Math.min(...f)),max:Math.round(Math.max(...f)),rr:Math.round(m),battiti:q.rr.length,rmssd:k.rmssd}:null; };
+  const num=q=>{ marca(q.rr); const ok=q.rr.filter(v=>!v.sospetto).map(v=>v.rr), m=ok.reduce((a,b)=>a+b,0)/ok.length, f=ok.map(v=>60000/v), k=conti(q.rr); return ok.length?{fc:Math.round(60000/m),min:Math.round(Math.min(...f)),max:Math.round(Math.max(...f)),rr:Math.round(m),battiti:q.rr.length,rmssd:k.rmssd}:null; };
   const ms=v=>v===null||v===undefined?'non calcolabile':v+' ms';
   if(!r.rip){
     const q=r.fatte[0], s=stimeEcg(q.mv), a=num(q), tot=1+Math.ceil(q.mv.length/ECG_HZ/60-1e-6);
@@ -467,17 +535,18 @@ function creaPdf(r){
     [['Frequenza media',a?a.fc+' bpm':'--','misurato'],['FC minima - massima',a?a.min+' - '+a.max+' bpm':'--','misurato'],['RR medio',a?a.rr+' ms':'--','misurato'],['PR',ms(s.pr),'stima'],['QRS',ms(s.qrs),'stima'],['QT',ms(s.qt),'stima'],['QTc (Bazett)',ms(s.qtc),'stima'],['Asse P, QRS, T','non misurabile','1 derivazione']].forEach((v,i)=>{ const y=42+i*8; T(14,y,v[0],12); T(100,y,v[1],13,true,'r'); T(141,y,v[2],10.5,false,'r'); if(i<7) linea([[14,y+2.6],[141,y+2.6]],0.1,'#999999'); });
     box(152,27,135,80,'HRV, misura di 3 minuti'); const m=r.misura;
     const br=(y,t,v,un,k,L)=>{ T(156,y,t,12); T(283,y,v.toLocaleString('it-IT')+' '+un,13,true,'r'); const w=127/k.length; k.forEach((z,i)=>rett(156+i*w,y+5,w-0.6,4,z)); let i=0; while(i<k.length-1&&v>=L[i+1]) i++; const x=156+w*(i+Math.min(1,(v-L[i])/(L[i+1]-L[i]))); c.push('0 0 0 rg '+P(x,y+5)+' m '+P(x-2,y+2)+' l '+P(x+2,y+2)+' l f'); L.slice(1,-1).forEach((z,j)=>T(156+(j+1)*w,y+13,z,10,false,'c')); };
-    if(m){ br(43,'RMSSD',Math.round(m.rmssd),'ms',K5,P5); br(64,'SDNN',Math.round(m.sdnn),'ms',K3,[0,32,93,150]); br(85,'RR scartati',m.rrScartatiPerc,'%',['#3DDC67','#FF6060'],[0,SOGLIA_SCARTI,10]); } else T(156,45,'Misura di 3 minuti non completata.',12);
+    if(m){ br(43,'RMSSD',Math.round(m.rmssd),'ms',K5,P5); br(64,'SDNN',Math.round(m.sdnn),'ms',K3,[0,32,93,150]); br(85,'RR scartati',m.rrScartatiPerc,'%',['#3DDC67','#FF6060'],[0,SOGLIA_SCARTI,10]); if(m.hrvPocoAffidabile) T(156,104.5,'HRV POCO AFFIDABILE: troppi RR scartati.',12,true,'l','#B00020'); } else T(156,45,'Misura di 3 minuti non completata.',12);
     box(10,112,135,60,'Frequenza cardiaca e zone'); T(14,126,'FC a riposo '+r.lo+' bpm   ·   FC max '+r.hi+' bpm   ·   Riserva '+(r.hi-r.lo)+' bpm',11.5);
     const l=p=>Math.round(r.lo+(r.hi-r.lo)*p/100), F=['sotto '+l(60),l(60)+'-'+l(70),l(70)+'-'+l(80),l(80)+'-'+l(90),'da '+l(90)]; F.forEach((t,i)=>{ const x=14+i*25.4; rett(x,131,24.6,10,COLORI[i]); T(x+12.3,137.8,'Z'+(i+1),13,true,'c','#FFFFFF'); T(x+12.3,147,t,11,false,'c'); });
-    const zn=a?'Z'+(a.fc<l(60)?1:a.fc<l(70)?2:a.fc<l(80)?3:a.fc<l(90)?4:5):'--'; T(14,157,'Battiti nel tracciato: '+(a?a.battiti:'--')+'   ·   Zona durante l\'ECG: '+zn,11.5);
+    const zn=a?'Z'+(a.fc<l(60)?1:a.fc<l(70)?2:a.fc<l(80)?3:a.fc<l(90)?4:5):'--'; T(14,157,'Battiti nel tracciato: '+(a?a.battiti:'--')+'   ·   Zona durante l\'ECG: '+zn+'   ·   Disturbato: '+q.dist+' s',11.5,false,'l','#000000',127);
+    if(q.dist) T(10,193,'Segnale disturbato per '+q.dist+' secondi: PR, QRS, QT e QTc sono meno affidabili.',11,true,'l','#B00020');
     T(14,166,'Fascia: '+r.fascia+'   ·   Batteria '+r.batteria+'   ·   '+ECG_HZ+' campioni al secondo',11.5,false,'l','#000000',127);
     box(152,112,135,60,'RR, battito per battito (ms)'); const z=q.rr.map(v=>v.rr); if(z.length>1){ let mi=Math.floor(Math.min(...z)/10)*10, ma=Math.ceil(Math.max(...z)/10)*10; if(ma-mi<100){ const k=(ma+mi)/2; mi=k-50; ma=k+50; } const Y=v=>164-(v-mi)/(ma-mi)*36; for(const v of [mi,(mi+ma)/2,ma]){ T(156,Y(v)+1.3,Math.round(v),10); linea([[168,Y(v)],[283,Y(v)]],0.1,'#999999'); } linea(z.map((v,i)=>[169+i*113/(z.length-1),Y(v)]),0.45,'#B36B00'); }
     T(10,181,'Misurato: valore ricavato dai battiti inviati dalla fascia. Stima: valore calcolato dall\'app sul tracciato, da controllare con il righello da pagina 2.',10.5);
     T(10,187,'I colori dell\'HRV sono un riferimento generale per adulti a riposo, non una diagnosi.',10.5);
     for(let p=2;p<=tot;p++){ pag(297,210); testa(p); griglia(22,27,255,168); const da=(p-2)*60, righe=Math.ceil(Math.min(60,q.mv.length/ECG_HZ-da)/10-1e-6);
       for(let k=0;k<righe;k++){ const y=27+k*28+18, s0=da+k*10; linea([[22,y],[22,y-10],[26,y-10],[26,y]],0.3); traccia(q.mv.slice(s0*ECG_HZ,(s0+10)*ECG_HZ+1),27,y,25,10); T(20,y-5,s0+'-'+(s0+10),11,true,'r'); T(20,y-0.5,'sec',10,false,'r'); }
-      T(10,201,'25 mm/s  ·  10 mm/mV  ·  1 derivazione (fascia toracica)  ·  '+Math.round(q.mv.length/ECG_HZ)+' secondi in tutto',11,true); T(10,206,'Stampare al 100% (dimensioni reali), senza «Adatta alla pagina».',10.5); righello(227,203); }
+      T(10,201,'25 mm/s  ·  10 mm/mV  ·  1 derivazione (fascia toracica)  ·  '+Math.round(q.mv.length/ECG_HZ)+' secondi in tutto  ·  originale, senza filtri',11,true,'l','#000000',182); T(10,206,'Stampare al 100% (dimensioni reali), senza «Adatta alla pagina».',10.5); righello(227,203); }
   } else {
     const PF=RIGHE_FOGLIO, st=[]; r.fatte.forEach((q,i)=>{ const a=num(q), s=stimeEcg(q.mv); for(let k=0;k*30*ECG_HZ<q.mv.length;k++) st.push({n:i+1,k,q,a,s,d:q.mv.slice(k*30*ECG_HZ,(k+1)*30*ECG_HZ+1)}); });
     const tot=Math.ceil(st.length/PF), XT=99.5;
@@ -486,7 +555,7 @@ function creaPdf(r){
       T(10,25.5,r.dur+' secondi ogni '+r.rip/60+' minuti  ·  Tracciati '+g[0].n+'-'+g[g.length-1].n+' di '+r.fatte.length+'  ·  '+PF+' righe per foglio, 30 secondi per riga  ·  Fascia: '+r.fascia+'  ·  Batteria '+r.batteria+'  ·  FC a riposo '+r.lo+', max '+r.hi+' bpm',10.5,false,'l','#000000',277);
       T(10,31.5,'ATTENZIONE, tempo ridotto: 6,25 mm/s invece di 25. Quadretto da 5 mm = 0,8 secondi. Altezza normale: 10 mm/mV.',11.5,true,'l','#000000',277);
       g.forEach((v,i)=>{ const y=34.5+i*26.5, a=v.a, s=v.s, k=w=>w===null?'--':w;
-        T(10,y+5,v.n+'.  ore '+oraMin(v.q.inizio)+(v.q.mv.length>30*ECG_HZ+1?'  ('+(v.k*30)+'-'+(v.k*30+30)+' s)':''),13,true);
+        T(10,y+5,v.n+'.  ore '+oraMin(v.q.inizio)+(v.q.mv.length>30*ECG_HZ+1?'  ('+(v.k*30)+'-'+(v.k*30+30)+' s)':'')+(v.q.dist?'  disturbato '+v.q.dist+' s':''),13,true,'l','#000000',84);
         T(10,y+11,a?'FC '+a.fc+' bpm  ('+a.min+' - '+a.max+')':'FC --',12,true); T(10,y+16.5,a?'RR '+a.rr+'   RMSSD '+(a.rmssd===null?'--':Math.round(a.rmssd))+' ms':'RR --',11);
         T(10,y+22,'PR '+k(s.pr)+'  QRS '+k(s.qrs)+'  QT '+k(s.qt)+'  QTc '+k(s.qtc)+' ms',11,false,'l','#000000',84);
         griglia(XT,y,187.5,25); traccia(v.d,XT,y+17,6.25,10); });
@@ -542,29 +611,31 @@ function suEcg(ev){
 }
 let ecgTs=0;
 function campioni(nuovi){
-  if(!haECG){ haECG=true; clearTimeout(ecgTimer); statoEcg('● Attivo','ok'); trasmette(); }
-  ecg.push(...nuovi); ecgLetti+=nuovi.length; suReg(nuovi); if(ecg.length>ECG_HZ*10) ecg=ecg.slice(-ECG_HZ*8);
-  if(mis&&!mis.finita) mis.ecg.push(...nuovi);
+  if(!haECG){ haECG=true; clearTimeout(ecgTimer); trasmette(); }
+  for(const v of nuovi) ecgF.push(filtra(v));
+  ecg.push(...nuovi); ecgLetti+=nuovi.length; suReg(nuovi); if(ecg.length>ECG_HZ*10){ ecg=ecg.slice(-ECG_HZ*8); ecgF=ecgF.slice(-ECG_HZ*8); }
+  if(mis&&!mis.finita){ if(segnaleOk()) mis.ecg.push(...nuovi); else if(mis.ecg.length&&mis.ecg[mis.ecg.length-1]!==null) mis.ecg.push(null); }
+  controlla(nuovi.length);
 }
 async function avviaEcg(server,g){
-  let s; try{ s=await server.getPrimaryService(PMD); } catch(e){ if(g===giro) statoEcg('Non inviato dalla fascia'); return; }
+  let s; try{ s=await server.getPrimaryService(PMD); } catch(e){ if(g===giro) { statoEcg('Non inviato dalla fascia'); senzaEcg(); } return; }
   try{
     const c=await s.getCharacteristic(PMD_C), d=await s.getCharacteristic(PMD_D);
     c.addEventListener('characteristicvaluechanged',ev=>{
       const v=ev.target.value; if(g!==giro||!v||v.byteLength<4||v.getUint8(0)!==0xF0||v.getUint8(1)!==2) return;
-      const err=v.getUint8(3); if(err!==0&&err!==6&&!haECG){ clearTimeout(ecgTimer); statoEcg('Rifiutato (codice '+err+')','no'); }
+      const err=v.getUint8(3); if(err!==0&&err!==6&&!haECG){ clearTimeout(ecgTimer); statoEcg('Rifiutato (codice '+err+')','no'); senzaEcg(); }
     });
     d.addEventListener('characteristicvaluechanged',ev=>{ if(g===giro) suEcg(ev); });
     await c.startNotifications(); await d.startNotifications(); if(g!==giro) return;
     ctrlPMD=c; statoEcg('In attesa…','gi');
-    ecgTimer=setTimeout(()=>{ if(g===giro&&!haECG) statoEcg('Nessun dato ricevuto','no'); },10000);
+    ecgTimer=setTimeout(()=>{ if(g===giro&&!haECG){ statoEcg('Nessun dato ricevuto','no'); senzaEcg(); } },10000);
     await scrivi(c,new Uint8Array([2,0,0,1,0x82,0,1,1,0x0E,0]));
-  }catch(e){ if(g===giro&&!haECG){ clearTimeout(ecgTimer); statoEcg('Non disponibile qui','no'); } }
+  }catch(e){ if(g===giro&&!haECG){ clearTimeout(ecgTimer); statoEcg('Non disponibile qui','no'); senzaEcg(); } }
 }
 function pulisci(){
   giro++; collegata=false; haRR=haECG=false; fc=null; ctrlPMD=null; clearTimeout(ecgTimer);
-  storiaFC=[]; rrVisti=[]; rrRecenti=[]; ecg=[]; ecgLetti=ecgTesta=0; ecgTs=0;
-  E('collega').textContent='Collega fascia'; E('batteria').textContent='--'; E('rr').textContent='--'; statoEcg('○ Fermo'); trasmette(); mostraFC(); graficoRR(); tela('cEcg');
+  storiaFC=[]; rrRecenti=[]; ecg=[]; ecgF=[]; ecgLetti=ecgTesta=0; ecgTs=0; coda=[]; intervalli=[]; secondi=[]; daAnalizzare=0; segnale='attesa'; filtra(null);
+  E('collega').textContent='Collega fascia'; E('batteria').textContent='--'; E('rr').textContent='--'; statoEcg('○ Fermo'); E('rSegn').textContent=''; segnaleUI(); trasmette(); mostraFC(); graficoRR(); tela('cEcg');
   if(blocco){ blocco.release().catch(()=>{}); blocco=null; }
 }
 function persa(dev){

@@ -37,7 +37,7 @@ label{color:var(--mut);font-size:18px}
 #zn{color:var(--zc,var(--fg));font-weight:700}
 #dr{color:var(--z4)}#pc{color:var(--z2)}#pa{color:var(--z3)}
 .big{font-size:clamp(56px,min(22vw,11vh),200px);line-height:.95;font-weight:700;font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cell{background:var(--card);border-radius:14px;padding:10px 14px;border:2px solid var(--line)}
 .mid{font-size:clamp(30px,min(10.5vw,6vh),90px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .unit{font-size:clamp(18px,3vh,32px);color:var(--mut);font-weight:600}
@@ -45,11 +45,11 @@ label{color:var(--mut);font-size:18px}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:20px}
 .bar i{display:block;height:18px;border-radius:4px;min-width:2px}
 canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display:block;margin:6px 0 12px}
-.r1{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin:6px 0}
+.r1{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;margin:6px 0}
 .r1 .hero{margin:0}
 .zbox{background:var(--card);border:2px solid var(--zc,var(--z1));border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
 #live .grid{gap:8px}
-.lapg{grid-template-columns:1fr 1fr 1fr!important;gap:6px!important}.lapg .cell{padding:6px!important}.lapg .mid{font-size:clamp(18px,5.3vw,30px)!important;white-space:nowrap}.lapg .unit{font-size:12px!important;white-space:nowrap}.lapg .lab{font-size:12px!important}
+.lapg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}.lapg .cell{padding:6px!important}.lapg .mid{font-size:clamp(18px,5.3vw,30px)!important;white-space:nowrap}.lapg .unit{font-size:12px!important;white-space:nowrap}.lapg .lab{font-size:12px!important}
 #live .cell{padding:3px 10px}
 #live .lab{font-size:clamp(13px,2vh,17px)}
 #live .mid{font-size:clamp(24px,min(8vw,4.4vh),52px)}
@@ -62,8 +62,8 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 @keyframes rot{to{transform:rotate(360deg)}}
 .sp{display:none;animation:rot 1.4s linear infinite}
 .sp.on{display:inline-block}
-.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
-.sel{width:100%;font:inherit;font-size:19px;font-weight:700;padding:10px 38px 10px 10px;border-radius:10px;border:2px solid #fff;color:#fff;-webkit-appearance:none;appearance:none;background-color:#000;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M4 8l8 9 8-9z' fill='black'/%3E%3C/svg%3E"),linear-gradient(#fff,#fff);background-repeat:no-repeat;background-size:22px 22px,30px 72%;background-position:right 8px center,right 4px center}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.sel{width:100%;font:inherit;font-size:19px;font-weight:700;padding:10px 38px 10px 10px;border-radius:10px;border:2px solid #fff;color:#fff;-webkit-appearance:none;appearance:none;background-color:#000;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M4 8l8 9 8-9z' fill='white'/%3E%3C/svg%3E"),linear-gradient(#222,#222);background-repeat:no-repeat;background-size:22px 22px,30px 72%;background-position:right 8px center,right 4px center}
 .tb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
 .tb th{text-align:left;border-bottom:2px solid #fff;padding:4px 3px;vertical-align:bottom;line-height:1.15}
 .tb th small{font-weight:400}
@@ -99,10 +99,19 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 #ds+.unit{font-size:clamp(14px,2.6vh,22px)!important}
 .nav4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}.nav4 a{display:flex;align-items:center;justify-content:center;min-height:46px;border:2px solid #8a8a8a;border-radius:10px;background:#1c1c1c;color:#fff;text-decoration:none;font-size:19px;font-weight:600}
 @media print{.nav4{display:none}}
+.lapb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.lapb .cell{padding:8px 10px}.lapb .lab{font-size:18px!important}.lapb .mid{font-size:clamp(34px,11.8vw,64px)!important;line-height:1.1;white-space:nowrap}.lapb .cell>div{white-space:nowrap}.lapb .unit{font-size:18px!important}
+#col1 .cell{padding-left:10px;padding-right:8px}
+.lapb .cell{padding-right:6px}.lapb #lt.lungo{font-size:clamp(27px,9vw,50px)!important}.lapb #ld.lungo{font-size:clamp(27px,9.6vw,54px)!important}
+#rcz{font-size:15px!important}
+#a4r{display:flex;align-items:center;gap:12px;border:2px solid #8a8a8a;border-radius:10px;padding:10px 12px;margin:0 0 10px;min-height:56px;color:#fff;font-size:17px;font-weight:600}#a4s{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:32px;margin:0;border:2px solid #fff;border-radius:6px;background:#000;color:#6BFF8E;display:flex;align-items:center;justify-content:center}#a4s:checked::before{content:"\2713";font:700 26px/1 sans-serif}
+.row button{min-width:0;border-width:2px!important}#go,#go2{padding-left:2px;padding-right:2px;font-size:clamp(16px,4.9vw,22px)}
+.atb{min-height:60px;font-size:21px;background:#000;color:#fff;border:2px solid #8a8a8a}.atb[aria-pressed=true]{background:#3a3a3a;border:4px solid #fff}.atb[aria-pressed=true]::before{content:"\2713  "}
+#rcok.lampT{border:4px solid #FFA033!important;font-weight:800;animation:lampT 1s steps(1) infinite}@keyframes lampT{0%,100%{background:#5a3200;color:#fff}50%{background:#000;color:#FFA033}}@media (prefers-reduced-motion:reduce){#rcok.lampT{animation:none;background:#5a3200}}
+#col1 .lab{white-space:normal}
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v19f</h1>
+<h1 id="ttl">Tapis live · v20</h1>
 <div id="top">
 <nav class="nav4" aria-label="Altre app"><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a></nav>
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi. Il nome comprende anche data, ora, tipo di corsa e distanza.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
@@ -177,7 +186,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <div class="hide" id="tew"><div class="lab">Titolo</div><input id="tin" aria-label="Titolo della corsa" style="width:100%;margin-bottom:8px"><div class="lab">Nickname di questa corsa</div><input id="nin" maxlength="20" aria-label="Nickname di questa corsa" style="width:100%;margin-bottom:8px"><button id="tsv" style="width:100%">Salva</button><div class="lab" style="margin-top:6px">Cambia solo questa corsa.</div></div>
   <div class="lab" id="tnote" style="margin-bottom:8px;font-size:14px">Titolo riconosciuto dal profilo di velocità · modificabile</div>
   <div><span class="nb">N. 2</span><span class="lab">Dati della corsa</span></div>
-  <div id="col1" style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px"></div><div id="col2" class="hide"></div>
+  <div id="col1" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px"></div><div id="col2" class="hide"></div>
   <div id="row3" style="margin-bottom:8px"></div>
   <div><span class="nb">N. 3</span><span class="lab">Commento sulla corsa</span></div><div class="cell" id="cm" style="font-size:22px;line-height:1.3;margin:6px 0 12px"></div>
   <div><span class="nb">N. 4</span><span class="lab">Frequenza cardiaca</span></div><svg id="g1" viewBox="0 0 340 158" width="100%" role="img" aria-label="Andamento della frequenza cardiaca"></svg><div class="lab" id="fcn" style="font-size:15px;margin:4px 0"></div>
@@ -195,6 +204,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <div class="row brow" style="flex-wrap:nowrap;margin:10px 0"><button id="bsh">Condividi</button><button id="bdl" class="sec">Scarica &#9662;</button></div>
   <div id="mdl" class="hide mn"><button id="djson">JSON</button><button id="dfit">FIT</button><button id="dcsv">CSV</button><button id="dtcx">TCX</button><button id="dpdf">PDF</button></div>
   <div class="row brow" style="margin:0 0 10px"><button id="b4s" class="sec" style="border:2px solid #fff">Salva su 4mySports</button></div>
+  <label id="a4r"><input type="checkbox" id="a4s" checked><span>Salva sempre in automatico su 4mySports</span></label>
   <div id="m4s" role="status" style="font-size:19px;font-weight:600;margin:0 0 10px"></div>
   <p><button id="again">Nuova corsa</button></p>
 </div>
@@ -205,43 +215,58 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 <li>L'app applica <b>formule e metodi già noti e di uso comune</b>, partendo da dati che arrivano dall'esterno e da quelli che inserisci tu. I risultati sono calcoli e stime, non misure.</li>
 <li>Accettare i calcoli, gli algoritmi e le formule descritti in questa finestra è un <b>requisito fondamentale</b> per usare l'app.</li>
 <li>Se hai dolore, malessere o dubbi sul cuore, fermati e rivolgiti a un medico.</li></ul>
-<h3>1. Dai tempo ai collegamenti</h3><ul><li><b>Fascia cardiaca.</b> Indossala sul torace con gli elettrodi bagnati, poi premi Collega fascia. Aspetta che compaia «Fascia collegata» e che i battiti siano stabili: nei primi secondi la lettura può essere sbagliata.</li><li>Dopo circa 20 letture l'app ti dice se la fascia manda gli intervalli tra i battiti. Se arrivano, l'HRV viene calcolato; se non arrivano, nel riepilogo l'HRV resta vuoto.</li><li><b>Tapis.</b> Premi Cerca tapis, scegli il tuo, aspetta «Tapis collegato» e che compaiano velocità e inclinazione. Solo dopo premi Continua e Avvia.</li><li><b>Perché.</b> I dati arrivano via Bluetooth ogni secondo. Partire con un collegamento ancora incerto lascia buchi nei grafici, nelle distanze e nei confronti tra le corse. Se per 8 secondi non arriva nulla, l'app te lo segnala.</li></ul><h3>2. Perché vanno inseriti i dati aggiornati</h3><ul><li><b>FC a riposo e FC max:</b> servono per le zone, il TRIMP, la VO2max stimata e il recupero. Se sono sbagliate, cambiano tutte le soglie. Meglio una FC max misurata davvero che una formula. La FC a riposo va misurata al mattino, da fermo.</li><li><b>Sesso:</b> cambia i coefficienti del TRIMP.</li><li><b>Peso:</b> i watt sono proporzionali al peso. Aggiornalo quando cambia.</li><li><b>Critical Power:</b> per ora viene solo salvata con la corsa, non entra nei calcoli.</li><li><b>Recupero FC:</b> la durata della finestra dopo la corsa, da 3 a 10 minuti.</li><li><b>Inclinazione negativa:</b> dì all'app se il tuo tapis fa discesa, così accetta i valori sotto zero.</li></ul><h3>3. Formule usate e a cosa servono</h3><ul><li><b>Zone cardiache:</b> riserva cardiaca. FC a riposo + una percentuale (60, 70, 80, 90%) della differenza tra FC max e FC a riposo.</li><li><b>TRIMP:</b> metodo di Banister. Minuti nella zona, per la frazione di riserva usata, per un coefficiente che cresce in modo esponenziale e dipende dal sesso. Un numero per confrontare il carico delle corse.</li><li><b>Watt:</b> costo energetico della corsa in funzione della pendenza (Minetti) × peso × velocità. Sono calcolati, non misurati dal tapis.</li><li><b>Efficienza:</b> metri al minuto divisi per battiti al minuto, cioè metri per battito.</li><li><b>Deriva cardiaca:</b> confronta la FC media tra il 5° e il 10° minuto con la FC mobile di 2 minuti dopo il 10° minuto, in %. Serve una corsa di almeno 10 minuti.</li><li><b>Disaccoppiamento:</b> il punto in cui l'efficienza cala. Si riconosce solo con una corsa regolare di almeno 35 minuti o con almeno 5 ripetute o allunghi.</li><li><b>VO2max (stima):</b> consumo di ossigeno calcolato da velocità e pendenza, riportato alla FC max in proporzione alla riserva cardiaca. È una stima, con i dati del tapis.</li><li><b>Recupero FC:</b> di quanti battiti scende la FC dopo 1 e 2 minuti dalla fine, a partire dalla FC di partenza del recupero.</li><li><b>HRV (RMSSD):</b> radice della media dei quadrati delle differenze tra intervalli consecutivi tra i battiti, in millisecondi.</li><li><b>Ascesa e salita totale:</b> l'ascesa è il dislivello in metri, ricavato da inclinazione e distanza. La salita totale è la distanza percorsa in salita, in km.</li></ul><button id="infox" style="width:100%;margin-top:10px">Chiudi</button></div>
+<h3>1. Dai tempo ai collegamenti</h3><ul><li><b>Fascia cardiaca.</b> Indossala sul torace con gli elettrodi bagnati, poi premi Collega fascia. Aspetta che compaia «Fascia collegata» e che i battiti siano stabili: nei primi secondi la lettura può essere sbagliata.</li><li>Dopo circa 20 letture l'app ti dice se la fascia manda gli intervalli tra i battiti. Se arrivano, l'HRV viene calcolato; se non arrivano, nel riepilogo l'HRV resta vuoto.</li><li><b>Tapis.</b> Premi Cerca tapis, scegli il tuo, aspetta «Tapis collegato» e che compaiano velocità e inclinazione. Solo dopo premi Continua e Avvia.</li><li><b>Perché.</b> I dati arrivano via Bluetooth ogni secondo. Partire con un collegamento ancora incerto lascia buchi nei grafici, nelle distanze e nei confronti tra le corse. Se per 8 secondi non arriva nulla, l'app te lo segnala.</li></ul><h3>2. Perché vanno inseriti i dati aggiornati</h3><ul><li><b>FC a riposo e FC max:</b> servono per le zone, il TRIMP, la VO2max stimata e il recupero. Se sono sbagliate, cambiano tutte le soglie. Meglio una FC max misurata davvero che una formula. La FC a riposo va misurata al mattino, da fermo.</li><li><b>Sesso:</b> cambia i coefficienti del TRIMP.</li><li><b>Peso:</b> i watt sono proporzionali al peso. Aggiornalo quando cambia.</li><li><b>Critical Power:</b> per ora viene solo salvata con la corsa, non entra nei calcoli.</li><li><b>Attivazione / camminata:</b> prima della corsa puoi registrare da 5 a 15 minuti di attivazione, che restano separati dai dati della corsa. Se scegli Cammino, l'app registra tutta la camminata e usa i watt della camminata. Se salti la domanda, è corsa quando vai ad almeno 6 km/h per almeno un decimo del tempo.</li><li><b>Recupero FC:</b> la durata della finestra dopo la corsa, da 3 a 10 minuti.</li><li><b>Inclinazione negativa:</b> dì all'app se il tuo tapis fa discesa, così accetta i valori sotto zero.</li></ul><h3>3. Formule usate e a cosa servono</h3><ul><li><b>Zone cardiache:</b> riserva cardiaca. FC a riposo + una percentuale (60, 70, 80, 90%) della differenza tra FC max e FC a riposo.</li><li><b>TRIMP:</b> metodo di Banister. Minuti nella zona, per la frazione di riserva usata, per un coefficiente che cresce in modo esponenziale e dipende dal sesso. Un numero per confrontare il carico delle corse.</li><li><b>Watt:</b> costo energetico della corsa o della camminata in funzione della pendenza (Minetti 2002) × peso × velocità. Sono calcolati, non misurati dal tapis.</li><li><b>Efficienza:</b> metri al minuto divisi per battiti al minuto, cioè metri per battito.</li><li><b>Deriva cardiaca:</b> confronta la FC media tra il 5° e il 10° minuto con la FC mobile di 2 minuti dopo il 10° minuto, in %. Serve una corsa di almeno 10 minuti e uno sforzo costante: con ripetute o pendenze variabili trovi «n.c.», non calcolabile.</li><li><b>Disaccoppiamento:</b> il punto in cui i watt per battito (watt stimati, pendenza compresa, divisi per la FC) calano di oltre il 4% rispetto all'inizio. Si riconosce solo con una corsa regolare di almeno 35 minuti o con almeno 5 ripetute o allunghi.</li><li><b>VO2max (stima):</b> consumo di ossigeno calcolato da velocità e pendenza, con formule diverse per corsa e camminata (ACSM), riportato alla FC max in proporzione alla riserva cardiaca. Sotto il 40% della riserva la stima non è attendibile e trovi «n.c.». È una stima, con i dati del tapis.</li><li><b>Recupero FC:</b> di quanti battiti scende la FC dopo 1 e 2 minuti dalla fine, a partire dalla FC di partenza del recupero.</li><li><b>HRV (RMSSD):</b> radice della media dei quadrati delle differenze tra intervalli consecutivi tra i battiti, in millisecondi.</li><li><b>Ascesa e salita totale:</b> l'ascesa è il dislivello in metri, ricavato da inclinazione e distanza. La salita totale è la distanza percorsa in salita, in km.</li></ul><button id="infox" style="width:100%;margin-top:10px">Chiudi</button></div>
 <div id="lapov" class="hide" style="position:fixed;left:0;right:0;top:0;bottom:84px;z-index:4;background:rgba(0,0,0,.82);padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px;overflow:auto">
  <div style="border:3px solid var(--z2);border-radius:16px;background:#000;padding:12px;max-width:700px;margin:0 auto">
   <div class="lab" id="lapn" style="text-align:center;color:#fff;font-weight:700">LAP</div>
-  <div class="grid lapg" style="margin-top:8px">
-   <div class="cell"><div class="lab">Durata</div><div class="mid" id="lt">0:00</div></div>
+  <div class="lapb">
+   <div class="cell"><div class="lab">Durata</div><div><span class="mid" id="lt">--</span></div></div>
    <div class="cell"><div class="lab">Distanza</div><div><span class="mid" id="ld">--</span><span class="unit"> km</span></div></div>
-   <div class="cell"><div class="lab">Ascesa</div><div><span class="mid" id="la">--</span><span class="unit"> m</span></div></div>
+  </div>
+  <div class="grid lapg" style="margin-top:8px">
    <div class="cell"><div class="lab">Vel. media</div><div><span class="mid" id="lv">--</span><span class="unit"> km/h</span></div></div>
    <div class="cell"><div class="lab">Vel. max</div><div><span class="mid" id="lvx">--</span><span class="unit"> km/h</span></div></div>
    <div class="cell"><div class="lab">Salita</div><div><span class="mid" id="ls">--</span><span class="unit"> km</span></div></div>
    <div class="cell"><div class="lab">Passo medio</div><div><span class="mid" id="lp">--</span><span class="unit"> /km</span></div></div>
    <div class="cell"><div class="lab">Passo max</div><div><span class="mid" id="lpx">--</span><span class="unit"> /km</span></div></div>
-   <div class="cell"><div class="lab">Inclin. media</div><div><span class="mid" id="li">--</span><span class="unit"> %</span></div></div>
+   <div class="cell"><div class="lab">Ascesa</div><div><span class="mid" id="la">--</span><span class="unit"> m</span></div></div>
    <div class="cell"><div class="lab">Watt medi</div><div><span class="mid" id="lw">--</span><span class="unit"> W</span></div></div>
    <div class="cell"><div class="lab">Watt max</div><div><span class="mid" id="lwx">--</span><span class="unit"> W</span></div></div>
-   <div class="cell"><div class="lab">Inclin. max</div><div><span class="mid" id="lix">--</span><span class="unit"> %</span></div></div>
+   <div class="cell"><div class="lab">Inclin. media</div><div><span class="mid" id="li">--</span><span class="unit"> %</span></div></div>
    <div class="cell"><div class="lab">FC media</div><div><span class="mid" id="lf">--</span><span class="unit"> bpm</span></div></div>
    <div class="cell"><div class="lab">FC max</div><div><span class="mid" id="lfx">--</span><span class="unit"> bpm</span></div></div>
+   <div class="cell"><div class="lab">Inclin. max</div><div><span class="mid" id="lix">--</span><span class="unit"> %</span></div></div>
   </div>
   <button id="lapx" style="width:100%;margin-top:12px">Lap (tocca per chiudere)</button>
  </div>
 </div>
+<div id="atq" class="hide" role="dialog" aria-label="Attivazione / camminata" style="position:fixed;inset:0;z-index:8;background:#000;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 20px">
+ <div style="max-width:700px;margin:0 auto">
+  <div class="lab" style="font-weight:700;font-size:22px;text-align:center;color:#fff">Attivazione / camminata</div>
+  <div class="lab" style="font-size:19px;color:#fff;margin:14px 0 8px">Dopo corri o cammini?</div>
+  <div class="grid"><button id="atC" class="atb" aria-pressed="true">Corro</button><button id="atW" class="atb" aria-pressed="false">Cammino</button></div>
+  <div class="cell" id="atmB" style="margin-top:12px"><label class="lab" for="atm">Minuti di attivazione</label><select id="atm" class="sel" style="margin-top:4px"></select></div>
+  <div class="lab" id="atT" style="font-size:17px;line-height:1.35;color:#fff;margin:12px 0"></div>
+  <button id="atGo" style="background:#000;color:#fff;width:100%;font-size:22px;padding:16px;border:2px solid #fff">Inizia</button>
+  <button id="atNo" class="sec" style="width:100%;margin-top:10px;font-size:20px;padding:14px;border-width:2px">Salta: vai alla corsa</button>
+ </div>
+</div>
 <div id="rcv" class="hide" style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:8;background:#000;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 20px">
  <div style="max-width:700px;margin:0 auto">
-  <div class="lab" style="font-weight:700;font-size:20px;text-align:center">Recupero cardiaco post corsa</div>
+  <div class="lab" id="rctit" style="font-weight:700;font-size:20px;text-align:center">Recupero cardiaco post corsa</div>
+  <div id="rca" class="hide" role="status" style="background:#ff5252;color:#000;border-radius:10px;padding:8px 10px;font-weight:600;margin:6px 0;font-size:17px"></div>
   <div class="grid" style="margin-top:8px">
    <div class="cell" style="text-align:center;border-width:3px"><div class="lab" id="rcl" style="font-size:15.5px!important;white-space:nowrap;overflow:hidden">Tempo che manca</div><div class="big" id="rct" style="font-size:clamp(38px,11vw,52px)">05:00</div></div>
    <div class="cell" style="text-align:center;border-width:3px"><div class="lab" style="font-size:15.5px!important;white-space:nowrap;overflow:hidden">Distanza (da zero)</div><div class="big" style="font-size:clamp(38px,11vw,52px)"><span id="rcd">--</span><span class="unit" style="font-size:18px!important"> km</span></div></div>
   </div>
-  <div style="display:grid;grid-template-columns:0.8fr 1.6fr;gap:8px;margin-top:8px">
-   <div class="cell" style="text-align:center"><div class="lab">Frequenza cardiaca</div><div class="big" id="rch" style="font-size:clamp(44px,13vw,72px)">--</div><div class="unit">bpm</div><div class="lab" id="rcz"></div></div>
+  <div style="display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:8px;margin-top:8px">
+   <div class="cell" style="text-align:center;padding-left:2px;padding-right:2px"><div class="lab">Frequenza cardiaca</div><div class="big" id="rch" style="font-size:clamp(44px,13vw,72px)">--</div><div class="unit">bpm</div><div class="lab" id="rcz"></div></div>
    <div class="cell" style="padding:4px"><svg id="rcg" viewBox="0 0 220 200" width="100%" role="img" aria-label="Andamento della FC su fasce colorate delle zone"></svg></div>
   </div>
-  <div class="grid"><div class="cell"><div class="lab">Velocità</div><div><span class="mid" id="rcv2">--</span><span class="unit"> km/h</span></div></div><div class="cell"><div class="lab">Inclinazione</div><div><span class="mid" id="rci">--</span><span class="unit"> %</span></div></div></div>
+  <div class="grid" style="margin-top:8px"><div class="cell"><div class="lab">Velocità</div><div><span class="mid" id="rcv2">--</span><span class="unit"> km/h</span></div></div><div class="cell"><div class="lab">Inclinazione</div><div><span class="mid" id="rci">--</span><span class="unit"> %</span></div></div></div>
   <div class="lab" id="rcr" style="margin-top:8px;font-size:16px;font-weight:700"></div>
   <button id="rcok" style="width:100%;margin-top:10px;font-size:22px;padding:16px">Ok, ho finito</button>
+  <button id="rcsw" class="sec hide" style="width:100%;margin-top:10px;font-size:19px;padding:13px;border-width:2px">Resto a camminare, non corro</button>
  </div>
 </div>
 <script>
@@ -420,7 +445,7 @@ function updLapOv(){
   $("lapn").textContent="LAP "+laps.length+" in corso";
   if(!st)return;
   var f=function(v,d){return v===null||v===undefined?"--":nf(v,d)};
-  $("lt").textContent=fmtT(st.dur);$("ld").textContent=nf(st.dist,2);$("lv").textContent=nf(st.v,1);
+  $("lt").textContent=fmtT(st.dur);$("ld").textContent=nf(st.dist,2);$("lt").classList.toggle("lungo",st.dur>=3600);$("ld").classList.toggle("lungo",st.dist>=10);$("lv").textContent=nf(st.v,1);
   $("lp").textContent=st.v>0.5?fmtT(3600/st.v):"--";
   $("lf").textContent=st.fc?Math.round(st.fc):"--";$("lfx").textContent=st.fcx||"--";
   var sa=[];for(var q=L.a;q<data.length;q++)sa.push(data[q].sp>0?data[q].sp*3.6:null);var vxm=maxN(rollMean(sa,5));$("lvx").textContent=vxm?nf(vxm,1):"--";$("lpx").textContent=vxm>0.5?fmtT(3600/vxm):"--";
@@ -510,7 +535,7 @@ function stop(){
   try{if(tmDev&&tmDev.gatt.connected)tmDev.gatt.disconnect()}catch(e){}tmOn=false;
   $("live").classList.add("hide");$("stop").classList.add("hide");$("pause").classList.add("hide");$("startb").classList.add("hide");$("lap").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
   msg("");
-  runNick=nickV();summary();saveRun();updNick();
+  runNick=nickV();summary();saveRun();updNick();$("m4s").textContent="";a4Va();
 }
 
 function nf(v,d){return v.toFixed(d).replace(".",",")}
@@ -519,7 +544,7 @@ function avgN(a){var s=0,k=0;a.forEach(function(v){if(v!==null){s+=v;k++}});retu
 function maxN(a){var m=null;a.forEach(function(v){if(v!==null&&(m===null||v>m))m=v});return m}
 function analyze(data,mxh,rest){
   var n=data.length;if(n<2)return null;
-  var R={n:n,dur:data[n-1].t},i,cd=[],c=0,e=[],hrA=[],spA=[],incA=[];
+  tipoV=tipo||tipoDa(data);var R={n:n,dur:data[n-1].t,tipo:tipoV},i,cd=[],c=0,e=[],hrA=[],spA=[],incA=[];
   for(i=0;i<n;i++){var d=data[i];
     if(d.dm!==null&&d.dm!==undefined)c=d.dm;else c+=(d.sp>.5?d.sp:0);
     cd.push(c);incA.push(d.inc!==null&&d.inc!==undefined?d.inc:null);hrA.push(d.hr>0?d.hr:null);spA.push(d.sp>.5?d.sp:null);
@@ -545,15 +570,20 @@ function analyze(data,mxh,rest){
     R.drA=[];for(i=0;i<n;i++){var v0=(data[i].t>=600&&rm[i]!==null)?(rm[i]-ref)/ref*100:null;R.drA.push(v0);if(v0!==null&&(mx===null||v0>mx))mx=v0}
     R.ddMax=mx}
   var vs=[],hh=[];
-  for(i=0;i<n;i++)if(data[i].t>=300&&data[i].hr>0&&data[i].sp>.5){var vv=data[i].sp*60,gg=(incA[i]||0)/100;vs.push(0.2*vv+0.9*vv*gg+3.5);hh.push(data[i].hr)}
+  for(i=0;i<n;i++)if(data[i].t>=300&&data[i].hr>0&&data[i].sp>.5){var vv=data[i].sp*60,gg=(incA[i]||0)/100;vs.push(tipoV==="camminata"?0.1*vv+1.8*vv*gg+3.5:0.2*vv+0.9*vv*gg+3.5);hh.push(data[i].hr)}
   R.vo2=null;
   if(vs.length>=120){var vo=avgN(vs),hm=avgN(hh);
-    if(hm>rest+10&&mxh>rest+20){var est=vo*(mxh-rest)/(hm-rest);if(est>=15&&est<=85)R.vo2=est}}
+    if(hm>rest+10&&mxh>rest+20){var qr=(hm-rest)/(mxh-rest),est=(vo-3.5)/qr+3.5;if(qr>=0.4&&est>=15&&est<=85)R.vo2=est;R.voLow=qr<0.4}else R.voLow=true}
   var tr=0;
   for(i=1;i<n;i++)if(data[i].hr>0){var dt=Math.min(5,data[i].t-data[i-1].t)/60,hr2=Math.max(0,Math.min(1,(data[i].hr-rest)/(mxh-rest)));tr+=dt*hr2*(SX==="F"?0.86*Math.exp(1.67*hr2):0.64*Math.exp(1.92*hr2))}
   R.trimp=tr;
   var sp=spA.filter(function(v){return v!==null}).sort(function(p,q){return p-q}),groups=[];
-  R.ph="nd";R.title="Corsa "+Math.round(dur/60)+"'";R.effs=null;
+  /* deriva ed efficienza nel tempo hanno senso solo a sforzo costante: watt dopo 5 minuti entro il 20% */
+  var wq=rollMean(ws,60).filter(function(v,j){return v!==null&&data[j].t>=360}).sort(function(p,q){return p-q});
+  R.nonCost=wq.length>60&&(wq[Math.floor(wq.length*.9)]-wq[Math.floor(wq.length*.1)])/wq[Math.floor(wq.length/2)]>0.2;
+  if(R.nonCost){R.dd=null;R.ddMax=null;R.drA=null}
+  var NT=tipoV==="camminata"?"Camminata ":"Corsa ";
+  R.ph="nd";R.title=NT+Math.round(dur/60)+"'";R.effs=null;
   if(sp.length>60){
     var p20=sp[Math.floor(sp.length*.2)],p80=sp[Math.min(sp.length-1,Math.floor(sp.length*.95))];
     if((p80-p20)*3.6<1.5){if(dur>=2100)for(var s0=600;s0+300<=dur;s0+=300)groups.push([s0,s0+300])}
@@ -570,19 +600,20 @@ function analyze(data,mxh,rest){
       if(md>=60)R.title=uni?"Ripetute "+nE+"x"+Math.round(md/60)+"'":"Ripetute "+nE+" ("+Math.round(du[0]/60)+"'-"+Math.round(du[du.length-1]/60)+"')";
       else R.title=uni?"Allunghi "+nE+"x"+(Math.round(md/5)*5)+'"':"Allunghi "+nE;
     }else if(!steady&&prog)R.title="Progressivo "+mins+"'";
-    else if(!steady)R.title="Corsa variata "+mins+"'";
+    else if(!steady)R.title=NT+"variata "+mins+"'";
   }
   R.norm=false;
   if(sp.length>60&&prog&&R.ph==="nd"&&!(R.effs&&R.effs.length>=3)&&dur>=2100&&groups.length<5){groups=[];for(var s1=600;s1+300<=dur;s1+=300)groups.push([s1,s1+300]);R.norm=true}
   var er=[],el=[];
   for(i=0;i<n;i++){if(data[i].t>=300&&data[i].t<900&&e[i]!==null)er.push(e[i]);if(data[i].t>=dur-600&&e[i]!==null)el.push(e[i])}
   R.effVar=(dur>=1500&&er.length>=60&&el.length>=60)?(avgN(el)/avgN(er)-1)*100:null;
+  if(R.nonCost)R.effVar=null;
   if(groups.length>=5){
-    var ge=groups.map(function(g){var s=[];for(var j=0;j<n;j++)if(data[j].t>=g[0]&&data[j].t<g[1])s.push(e[j]);return avgN(s)});
+    var ge=groups.map(function(g){var s=[];for(var j=0;j<n;j++)if(data[j].t>=g[0]&&data[j].t<g[1])s.push(ws[j]!==null&&data[j].hr>0?ws[j]/data[j].hr:null);return avgN(s)});
     if(ge.every(function(v){return v!==null})){
       var ref3=(ge[0]+ge[1]+ge[2])/3;R.ph="ok";R.tf=null;
       var rt=function(k){return ge[k]/ref3};
-      if(R.norm){var gs=groups.map(function(g){var s2=[];for(var j=0;j<n;j++)if(data[j].t>=g[0]&&data[j].t<g[1]&&data[j].sp>.5)s2.push(data[j].sp);return avgN(s2)}),mx2=(gs[0]+gs[1]+gs[2])/3,nu=0,de=0;for(var z=0;z<3;z++){nu+=(gs[z]-mx2)*(ge[z]-ref3);de+=(gs[z]-mx2)*(gs[z]-mx2)}var bb=de>1e-9?nu/de:0,aa=ref3-bb*mx2;rt=function(k){return ge[k]/(aa+bb*gs[k])}}
+      if(R.norm){var gs=groups.map(function(g){var s2=[];for(var j=0;j<n;j++)if(data[j].t>=g[0]&&data[j].t<g[1]&&data[j].sp>.5)s2.push(ws[j]);return avgN(s2)}),mx2=(gs[0]+gs[1]+gs[2])/3,nu=0,de=0;for(var z=0;z<3;z++){nu+=(gs[z]-mx2)*(ge[z]-ref3);de+=(gs[z]-mx2)*(gs[z]-mx2)}var bb=de>1e-9?nu/de:0,aa=ref3-bb*mx2;rt=function(k){return ge[k]/(aa+bb*gs[k])}}
       for(var k=3;k<ge.length;k++)if(rt(k)<0.96){R.tf=groups[k][0];break}}
   }
   if(R.ph==="ok"){
@@ -596,8 +627,8 @@ function axisSvg(R,data,y,X0,W){
   var tm=R.dur/60,t=[];for(var m=0;m<=tm;m+=10)t.push(m);
   if(t.length>1&&tm-t[t.length-1]<5)t.pop();
   t.push(tm);
-  t.forEach(function(m){var x=(X0+m/tm*W).toFixed(1);
-    o+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#fff"/><text x="'+x+'" y="'+(y+16)+'" fill="#fff" font-size="11" text-anchor="middle">'+Math.round(m)+"'</text><text x=\""+x+'" y="'+(y+32)+'" fill="#fff" font-size="11" text-anchor="middle">'+nf(distAt(R,data,m),1)+'</text>'});
+  t.forEach(function(m,k){var x=(X0+m/tm*W).toFixed(1),u=k===t.length-1&&k>0,tx=u?(+x+5).toFixed(1):x,an=u?'end':'middle';
+    o+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#fff"/><text x="'+tx+'" y="'+(y+16)+'" fill="#fff" font-size="11" text-anchor="'+an+'">'+Math.round(m)+"'</text><text x=\""+tx+'" y="'+(y+32)+'" fill="#fff" font-size="11" text-anchor="'+an+'">'+nf(distAt(R,data,m),1)+'</text>'});
   return o}
 function lineSvg(R,data,arr,y0,y1,col,X0,W){
   var v=arr.filter(function(q){return q!==null});if(v.length<2)return "";
@@ -674,7 +705,7 @@ function charts(R,data){
     for(var q=0;q<R.n;q+=st3)if(incS[q]!==null&&incS[q]>0){var hh=incS[q]/gm*26;g3+='<rect x="'+(X0+data[q].t/R.dur*W).toFixed(1)+'" y="'+(116-hh).toFixed(1)+'" width="'+bw+'" height="'+hh.toFixed(1)+'" fill="#ff9f43" opacity="0.6"/>'}}
   if(R.ascA&&R.ascA[R.n-1]>0)g3+=lineSvg(R,data,R.ascA,90,116,"#fff",X0,W);
   g3+=lineSvg(R,data,spS,122,142,"#38b6ff",X0,W)+lineSvg(R,data,rollMean(R.ws,10),148,172,"#c792ff",X0,W)+lineSvg(R,data,efS,178,202,"#3dff85",X0,W)+
-   '<text x="2" y="36" fill="#fff" font-size="11" font-weight="700">FC</text><text x="2" y="76" fill="#fff" font-size="11" font-weight="700">der.</text><text x="2" y="104" fill="#fff" font-size="11" font-weight="700">incl.</text><text x="2" y="136" fill="#fff" font-size="11" font-weight="700">km/h</text><text x="2" y="162" fill="#fff" font-size="11" font-weight="700">W</text><text x="2" y="192" fill="#fff" font-size="11" font-weight="700">eff.</text>';
+   '<text x="2" y="36" fill="#fff" font-size="11" font-weight="700">FC</text>'+(R.drA?'<text x="2" y="76" fill="#fff" font-size="11" font-weight="700">der.</text>':'')+'<text x="2" y="104" fill="#fff" font-size="11" font-weight="700">incl.</text><text x="2" y="136" fill="#fff" font-size="11" font-weight="700">km/h</text><text x="2" y="162" fill="#fff" font-size="11" font-weight="700">W</text><text x="2" y="192" fill="#fff" font-size="11" font-weight="700">eff.</text>';
   if(xt!==null){var xl=xt.toFixed(1);
     g3+='<line x1="'+xl+'" x2="'+xl+'" y1="22" y2="'+Y1+'" stroke="#ffd60a" stroke-width="3" stroke-dasharray="6 3"/><text x="'+Math.min(xt,300).toFixed(1)+'" y="14" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">disaccoppiamento '+Math.round(R.tf/60)+"'</text>"}
   g3+=axisSvg(R,data,Y1,X0,W);
@@ -687,7 +718,7 @@ function charts(R,data){
   return [g1,g3,g4,hs]}
 function barH(pos,segs,cap){return '<div style="position:relative"><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:6px 0 3px">'+segs.map(function(q){return '<span style="display:block;width:'+q[0]+'%;background:'+q[1]+'"></span>'}).join("")+'</div><div style="position:absolute;top:-3px;left:'+pos.toFixed(0)+'%;width:3px;height:14px;background:#fff;border-radius:2px"></div></div><div class="lab" style="font-size:12px">'+cap+'</div>'}
 function driftBar(v){if(v===null)return "";return barH(Math.max(0,Math.min(100,v/15*100)),[[33,"#3dff85"],[33,"#ffd60a"],[34,"#ff5252"]],v<5?"Buona: sotto il 5%":(v<=10?"Moderata: 5-10%":"Alta: oltre il 10%"))}
-function effBar(v){if(v===null)return "";return barH(Math.max(0,Math.min(100,(v+16)/30*100)),[[20,"#ff5252"],[20,"#ffd60a"],[60,"#3dff85"]],(v>0?"+":"")+nf(v,0)+"% (ultimi 10' vs inizio)")}
+function effBar(v){if(v===null)return "";return barH(Math.max(0,Math.min(100,(v+16)/30*100)),[[20,"#ff5252"],[20,"#ffd60a"],[60,"#3dff85"]],(v>0?"+":"")+nf(v,0)+"%</div><div class=\"lab\">ultimi 10' vs inizio")}
 function cellH(l,v,u,x,fs){return '<div class="cell" style="margin-bottom:8px"><div class="lab">'+l+'</div><div class="mid" style="font-size:'+(fs||30)+'px">'+v+(u?' <span class="unit" style="font-size:'+Math.round((fs||30)*0.55)+'px">'+u+'</span>':'')+'</div>'+(x||'')+'</div>'}
 function hrvSub(h,has){
   if(!has)return '<div class="lab" style="font-size:13px">intervalli RR non ricevuti</div>';
@@ -701,20 +732,24 @@ function metricsHtml(R){
   var na="--",pc=function(v){return v?fmtT(3600/v):na},sg=function(v){return v===null?"n.d.":(v>0?"+":"")+nf(v,1)},inc=function(v){return v===null?na:nf(v,1)};
   var pct=(R.salKm!==null&&R.dist>0)?'<div class="lab" style="font-size:12px">'+Math.round(R.salKm/R.dist*100)+'% della distanza</div>':'';
   var ASC=cellH("Ascesa totale",R.salita===null?na:Math.round(R.salita),R.salita===null?"":"m")+cellH("Salita totale",R.salKm===null?na:nf(R.salKm,2),R.salKm===null?"":"km",pct)+(R.disc!==null?cellH("Discesa totale",Math.round(R.disc),"m")+"<div></div>":"");
+  var nC='<div class="lab" style="font-size:13px">sforzo non costante</div>',nV='<div class="lab" style="font-size:13px">FC troppo bassa</div>';
   var c=cellH("Durata",fmtT(R.dur),"")+cellH("Distanza",nf(R.dist,2),"km")+ASC+
    cellH("Velocità media",R.vm?nf(R.vm,1):na,"km/h")+cellH("Velocità max",R.vx?nf(R.vx,1):na,"km/h")+
    cellH("Passo medio",pc(R.vm),"/km")+cellH("Passo max",pc(R.vx),"/km")+
    cellH("FC media",R.fcMed?Math.round(R.fcMed):na,"bpm")+cellH("FC max",R.fcMax?Math.round(R.fcMax):na,"bpm")+
-   cellH("Deriva media",sg(R.dd),R.dd===null?"":"%",driftBar(R.dd))+cellH("Deriva max",sg(R.ddMax),R.ddMax===null?"":"%",driftBar(R.ddMax))+
+   cellH("Deriva media",R.nonCost?"n.c.":sg(R.dd),R.dd===null?"":"%",R.nonCost?nC:driftBar(R.dd))+cellH("Deriva max",R.nonCost?"n.c.":sg(R.ddMax),R.ddMax===null?"":"%",R.nonCost?nC:driftBar(R.ddMax))+
    cellH("Efficienza media",R.em?nf(R.em,2):na,R.em?"m/battito":"",effBar(R.effVar))+cellH("Efficienza max",R.ex?nf(R.ex,2):na,R.ex?"m/battito":"")+
    cellH("Watt medi",R.wm?Math.round(R.wm):na,"W")+cellH("Watt max",R.wx?Math.round(R.wx):na,"W")+
    cellH("Inclin. media",inc(R.incM),R.incM===null?"":"%")+cellH("Inclin. max",inc(R.incX),R.incX===null?"":"%")+
-   cellH("VO2max (stima)",R.vo2?Math.round(R.vo2):na,"ml/kg/min")+cellH("TRIMP",Math.round(R.trimp),"")+
+   cellH("VO2max (stima)",R.vo2?Math.round(R.vo2):R.voLow?"n.c.":na,R.vo2?"ml/kg/min":"",!R.vo2&&R.voLow?nV:"")+cellH("TRIMP",Math.round(R.trimp),"")+
    cellH("Battiti totali",Math.round(R.beats).toLocaleString("it-IT"),"")+cellH("HRV corsa",R.rmssd?nf(R.rmssd,1):na,R.rmssd?"ms":"",hrvSub(R.hrvR,R.hasRR))+
    cellH("HRV recupero",R.hrvC&&R.hrvC.rm?nf(R.hrvC.rm,1):na,R.hrvC&&R.hrvC.rm?"ms":"",hrvSub(R.hrvC,R.hasRR))+fasciaCell();
   var rcN=function(d){return (rcHr0&&d!==null&&d!==undefined)?'<div class="lab" style="font-size:30px!important;font-weight:700;white-space:nowrap">'+rcHr0+' - '+(rcHr0-d)+'</div>':""};
   c+=cellH("Rec. a 1 min",recDrop1===null?na:"-"+recDrop1,"bpm",rcN(recDrop1),24)+cellH("Rec. a 2 min",recDrop2===null?na:"-"+recDrop2,"bpm",rcN(recDrop2),24);
-  return [c,"",""]}
+  return [c,"",fasiHtml(R)]}
+function fasiHtml(R){if(!atd&&!rcd)return "";
+  var riga=function(n,q){return '<tr><td class="k1">'+n+'</td><td>'+fmtT(q.dur)+'</td><td>'+nf(q.dist/1000,2)+'</td><td>'+(q.v!==null?nf(q.v,1):"--")+'</td><td>'+(q.fc||"--")+'</td></tr>'};
+  return '<div style="overflow-x:auto"><table class="tb"><thead><tr><th>Fase</th><th>Durata<br><small>min:sec</small></th><th>Distanza<br><small>km</small></th><th>Velocità<br>media<br><small>km/h</small></th><th>FC<br>media<br><small>bpm</small></th></tr></thead><tbody>'+(atd?riga("Attivazione",atd):"")+riga(R.tipo==="camminata"?"Camminata":"Corsa",{dur:R.dur,dist:R.dist*1000,v:R.vm,fc:R.fcMed?Math.round(R.fcMed):null})+(rcd?riga("Recupero",rcd):"")+'</tbody></table></div>'}
 function phasesHtml(R){
   if(R.ph!=="ok")return '<div class="lab">Dati insufficienti per riconoscere il calo: servono una corsa regolare di almeno 35 minuti oppure almeno 5 ripetute o allunghi.</div>';
   var n2=R.tf===null;
@@ -722,7 +757,7 @@ function phasesHtml(R){
   h+=cellH("Distanza",nf(R.d1,2),"km")+(n2?cellH("Distanza","--",""):cellH("Distanza",nf(R.d2,2),"km"));
   h+=cellH("Tempo",fmtT(R.t1),"")+(n2?cellH("Tempo","--",""):cellH("Tempo",fmtT(R.t2),""));
   h+=cellH("Velocità",nf(R.v1,1),"km/h")+(n2?cellH("Velocità","--",""):cellH("Velocità",R.v2?nf(R.v2,1):"--","km/h"));
-  return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px">'+h+'</div>'+(n2?'<div class="lab">Nessun calo riconosciuto: tutta la corsa è di tenuta.</div>':'')}
+  return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px">'+h+'</div>'+(n2?'<div class="lab">Nessun calo riconosciuto: tutta la corsa è di tenuta.</div>':'')}
 
 function summary(){
   var hs=data.filter(function(d){return d.hr>0}).map(function(d){return d.hr});
@@ -738,7 +773,7 @@ function summary(){
   $("rtitle").textContent=R?R.title:"Corsa";updNick();
   try{$("rdate").textContent=new Date(runStart).toLocaleString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){}
   $("tvw").classList.remove("hide");$("tew").classList.add("hide");
-  $("lapsbox").innerHTML=lapsTable();comment(hs,ps,dur,dd,zt);
+  $("lapsbox").innerHTML=lapsTable();comment(hs,ps,dur,R&&R.nonCost?null:dd,zt);
 }
 
 function blocks(){
@@ -751,7 +786,7 @@ function blocks(){
 }
 async function comment(hs,ps,dur,dd,zt){
   var box=$("cm"),z=zt.indexOf(Math.max.apply(null,zt))+1;
-  var loc="Corsa di "+Math.round(dur/60)+" minuti"+(hs.length?", FC media "+Math.round(avg(hs))+" bpm, per lo più in zona "+z:"")+(dd===null?".":". Deriva cardiaca "+(dd>0?"+":"")+nf(dd,1)+"%.");
+  var loc=(lastR&&lastR.tipo==="camminata"?"Camminata":"Corsa")+" di "+Math.round(dur/60)+" minuti"+(hs.length?", FC media "+Math.round(avg(hs))+" bpm, per lo più in zona "+z:"")+(dd===null?".":". Deriva cardiaca "+(dd>0?"+":"")+nf(dd,1)+"%.");
   if(dur<60||!hs.length){box.textContent=loc;return}
   box.textContent="Sto scrivendo il commento…";
   try{
@@ -795,45 +830,93 @@ var uNote="",SX="M",NEG=false,rrArr=[],rrSeen=false,hrN=0,rcActive=false,rcTimer
 var rrAt=[],rrRec=[],devName="",hrEff=0,hrSrc=0,engT=null,bad5=0,ok5=0,corrOn=false,rateOn=false,rateHold=0,rateT=0,rrMiss=0,lastRR=null,spH=[],hrH=[],engLog=[],pauseIv=[];
 function Cr(i){return 155.4*Math.pow(i,5)-30.4*Math.pow(i,4)-43.3*Math.pow(i,3)+46.3*i*i+19.5*i+3.6}
 function weight(){return parseFloat($("kg").value)||62.5}
-function wattOf(v,g){return 0.2626*Cr((g||0)/100)*weight()*v}
+/* costo della camminata (Minetti 2002) */
+function Cw(i){return 280.5*Math.pow(i,5)-58.7*Math.pow(i,4)-76.8*Math.pow(i,3)+51.9*i*i+19.6*i+2.5}
+var tipo=null,tipoV="corsa"; /* tipo: scelto da te; tipoV: quello usato nei calcoli */
+function wattOf(v,g,t){return 0.2626*((t||tipoV)==="camminata"?Cw:Cr)((g||0)/100)*weight()*v}
+/* senza una scelta: corsa se si sta almeno a 6 km/h per un decimo del tempo in movimento */
+function tipoDa(a){var m=0,c=0;a.forEach(function(d){if(d.sp>.5){m++;if(d.sp>=1.66)c++}});return m&&c<m*0.1?"camminata":"corsa"}
+/* ---------- attivazione / camminata ---------- */
+var aMode=null,aT=null,aTot=300,atd=null,rcd=null,atRR=null;
+function atScelta(w){$("atC").setAttribute("aria-pressed",!w);$("atW").setAttribute("aria-pressed",w);$("atmB").classList.toggle("hide",w);$("atT").textContent=w?"Registro subito la camminata, senza limite di tempo. Con Termina passi al recupero e poi al riepilogo.":"Al tempo scelto Termina lampeggia. Poi arrivi alla corsa in diretta e premi Avvia. I dati restano separati da quelli della corsa."}
+function atApri(){atd=null;rcd=null;tipo=null;tipoV="corsa";atScelta(false);$("atq").classList.remove("hide");$("atq").scrollTop=0}
+function atInizia(){
+  var w=$("atW").getAttribute("aria-pressed")==="true";$("atq").classList.add("hide");
+  aTot=(parseInt($("atm").value)||5)*60;startRun();rcHist=[];rcArt=0;rcHr0=0;atModo(w?"cam":"att");
+  $("rcv").classList.remove("hide");$("rcv").scrollTop=0;$("rcr").textContent="";clearInterval(aT);aT=setInterval(aTick,1000);aTick()}
+function atModo(m){aMode=m;tipo=m==="cam"?"camminata":null;tipoV="camminata";$("rctit").textContent=m==="cam"?"Camminata":"Attivazione";$("rcok").textContent="Termina";$("rcok").classList.remove("lampT");$("rcsw").classList.toggle("hide",m==="cam");$("rch").textContent="--";$("rcz").textContent=""}
+function aTick(){
+  var el=(Date.now()-runStart)/1000,rem=aTot-el,att=aMode==="att",fin=att&&rem<=0;
+  $("rcl").textContent=att&&!fin?"Tempo che manca":fin?"Tempo in più":"Tempo trascorso";$("rct").textContent=att&&!fin?fmtT(rem):fin?"+"+fmtT(-rem):fmtT(el);
+  $("rcok").classList.toggle("lampT",fin);
+  var L=data[data.length-1];$("rcd").textContent=L&&lastDm!==null?nf(lastDm/1000,2):"--";
+  winFC(el);
+  var w=data.filter(function(d){return d.sp>.5}),t=w.length?"Vel. media "+nf(avg(w.map(function(d){return d.sp}))*3.6,1)+" km/h · Watt medi "+Math.round(avg(w.map(function(d){return wattOf(d.sp,d.inc)}))):"";
+  if(fin)t="Tempo raggiunto: tocca Termina quando vuoi. "+t;
+  $("rcr").textContent=t+(rcArt?" · Artefatti esclusi: "+rcArt+" s":"")}
+function faseDi(a){var cd=cdOf(a),w=a.filter(function(d){return d.sp>.5}),h=a.filter(function(d){return d.hr>0}).map(function(d){return d.hr}),n=a.length,tp=tipoDa(a);if(!n)return null;
+  var dur=Math.round(a[n-1].t),m=cd[n-1];return {dur:dur,dist:Math.round(m),fc:h.length?Math.round(avg(h)):null,fcx:h.length?Math.max.apply(null,h):null,v:dur>0?Math.round(m/dur*360)/100:null,w:w.length?Math.round(avg(w.map(function(d){return wattOf(d.sp,d.inc,tp)}))):null}}
+function aFine(){
+  clearInterval(aT);$("rcok").classList.remove("lampT");$("rcsw").classList.add("hide");
+  if(aMode==="cam"){aMode=null;$("rcv").classList.add("hide");beginRecovery();return}
+  aMode=null;clearInterval(timer);timer=null;$("rcv").classList.add("hide");
+  if(data.length>=5){atd=faseDi(data);atd.inizio=runStart;atd.d=enc();atRR=[rrArr,rrAt]}
+  /* la corsa riparte da zero, i collegamenti restano */
+  tipo="corsa";tipoV="corsa";data=[];rrArr=[];rrAt=[];pauseIv=[];laps=[];lastDm=null;runStart=0;gapIdx=-1;
+  ["ds","asl","sal","pa","inca","wta","wtm","dr","ef"].forEach(function(i){if($(i))$(i).textContent="--"});$("tm").textContent="0:00";
+  $("startb").classList.remove("hide");$("pause").classList.add("hide");$("lap").classList.add("hide");
+  msg(atd?"Attivazione salvata: "+fmtT(atd.dur)+", "+nf(atd.dist/1000,2)+" km. Premi Avvia quando cominci a correre.":"Premi Avvia quando cominci a correre.")}
+/* FC, velocità, inclinazione e grafico: uguali in attivazione, camminata e recupero */
+function winFC(el){
+  var hv=hrStale?0:hrNow(),an=rcAnom(hv,el);
+  if(hv>0&&!an){$("rch").textContent=hv;$("rcz").textContent="Zona "+zone(hv);rcHist.push({t:el,hr:hv})}else if(an){rcArt++;$("rcz").textContent="Artefatto: tengo l'ultimo valore"}else if(hrStale){$("rch").textContent="--";$("rcz").textContent=""}
+  $("rcv2").textContent=(sp>0.05&&!tmStale)?nf(sp*3.6,1):"0,0";$("rci").textContent=tmInc!==null&&!tmStale?nf(tmInc,1):"--";
+  var m=[];if(hrStale)m.push("Fascia");if(tmStale)m.push("Tapis");$("rca").classList.toggle("hide",!m.length);if(m.length)$("rca").textContent=m.join(" e ")+(m.length>1?" scollegati":" scollegato")+": riprovo a collegare…";
+  drawRc()}
 function fillS(id,list,def,key){var el=$(id),h="";list.forEach(function(x){h+='<option value="'+x[0]+'">'+x[1]+'</option>'});el.innerHTML=h;var sv=null;try{sv=localStorage.getItem(key)}catch(e){}el.value=sv?sv:def;if(String(el.value)!==String(sv?sv:def))el.value=def;el.onchange=function(){try{localStorage.setItem(key,el.value)}catch(e){}}}
 function zoneMax(h){var p=h/(parseInt($("mx").value)||190);return p<.6?1:p<.7?2:p<.8?3:p<.9?4:5}
 function beginRecovery(){
   if(rcActive)return;
+  if(data.length<30&&atd&&atd.d.t.length>=30){/* attivazione fatta ma corsa mai partita: diventa una camminata */data=dec(atd.d);runStart=atd.inizio;if(atRR){rrArr=atRR[0];rrAt=atRR[1]}atd=null;tipo=tipoDa(data);tipoV=tipo}
   if(data.length<30){stop();return}
-  rcActive=true;clearInterval(timer);lapActive=false;$("lapov").classList.add("hide");
+  rcActive=true;$("rctit").textContent=tipo==="camminata"?"Recupero cardiaco post camminata":"Recupero cardiaco post corsa";$("rcok").textContent="Ok, ho finito";$("rcok").classList.remove("lampT");$("rcsw").classList.add("hide");$("rch").textContent="--";$("rcz").textContent="";clearInterval(timer);lapActive=false;$("lapov").classList.add("hide");
   var h=data.slice(-5).map(function(x){return x.hr}).filter(function(x){return x>0});rcHr0=h.length?Math.round(avg(h)):hrNow();
-  rcTotal=(parseInt($("rcm").value)||5)*60;rcStart=Date.now();rcHist=[];rcD0=tmDist;recDrop1=null;recDrop2=null;
+  rcTotal=(parseInt($("rcm").value)||5)*60;rcStart=Date.now();rcHist=[];rcArt=0;rcD0=tmDist;recDrop1=null;recDrop2=null;
   $("rcv").classList.remove("hide");$("rcr").textContent="";
   rcTimer=setInterval(rcTick,1000);rcTick();
 }
 function hrAtRc(s){var best=null;rcHist.forEach(function(p){if(Math.abs(p.t-s)<=2&&(best===null||Math.abs(p.t-s)<Math.abs(best.t-s)))best=p});return best?best.hr:null}
+var rcArt=0;
+/* a 1 secondo è ammesso un salto di 17 bpm, poi 2 bpm in più al secondo; dopo 20 secondi il valore nuovo è accettato */
+function rcAnom(h,t){if(!(h>0))return false;var g=rcHist.length?rcHist[rcHist.length-1]:(rcHr0>0?{t:0,hr:rcHr0}:null);if(!g)return false;var q=t-g.t;return q<20&&Math.abs(h-g.hr)>15+2*q}
 function rcTick(){
   var el=(Date.now()-rcStart)/1000,rem=Math.max(0,rcTotal-el);
   $("rct").textContent=fmtT(rem>0?rem:el);$("rcl").textContent=rem>0?"Tempo che manca":"Tempo trascorso";
   $("rcd").textContent=(tmDist!==null&&rcD0!==null)?nf((tmDist-rcD0)/1000,2):"--";
-  var hv=hrNow();if(hv>0){$("rch").textContent=hv;$("rcz").textContent="Zona "+zoneMax(hv);rcHist.push({t:el,hr:hv})}
-  $("rcv2").textContent=(sp>0.05)?nf(sp*3.6,1):"0,0";$("rci").textContent=tmInc!==null?nf(tmInc,1):"--";
-  drawRc();
+  winFC(el);
   var a=hrAtRc(60),b=hrAtRc(120);
   if(a!==null&&el>=58)recDrop1=rcHr0-a;if(b!==null&&el>=118)recDrop2=rcHr0-b;
   var t="";if(recDrop1!==null)t+="Calo a 1 min: -"+recDrop1+" bpm";if(recDrop2!==null)t+=" · a 2 min: -"+recDrop2+" bpm";
+  if(rcArt)t+=(t?" · ":"")+"Artefatti esclusi: "+rcArt+" s";
   if(rem<=0)t="Tempo finito, continuo a registrare. Premi Ok quando hai finito. "+t;
   $("rcr").textContent=t;
 }
 function drawRc(){
   var mxv=parseInt($("mx").value)||190,lo=Math.round(mxv*0.5),hi=mxv;
   function y(v){return 4+(hi-v)/(hi-lo)*192}
-  var cl=['#9aa0a6','#2f7de1','#1fa55a','#f5a623','#e03131'],th=[lo,mxv*.6,mxv*.7,mxv*.8,mxv*.9,hi],cur=hr>0?zoneMax(hr):0,o='';
+  var rsv=parseInt($("rs").value)||60,zb=function(q){return rsv+q*(mxv-rsv)};if(rcHist.length)lo=Math.min(lo,Math.min.apply(null,rcHist.slice(-120).map(function(q){return q.hr}))-6);var cl=['#9aa0a6','#2f7de1','#1fa55a','#f5a623','#e03131'],th=[lo,zb(.6),zb(.7),zb(.8),zb(.9),hi],cur=rcHist.length?zone(rcHist[rcHist.length-1].hr):0,o='';
   for(var z=0;z<5;z++){var y0=y(Math.min(th[z+1],hi)),y1=y(Math.max(th[z],lo));o+='<rect x="0" y="'+y0.toFixed(1)+'" width="220" height="'+(y1-y0).toFixed(1)+'" fill="'+cl[z]+'" opacity="'+((z+1)===cur?0.9:0.3)+'"/><text x="4" y="'+(y0+13).toFixed(1)+'" fill="#fff" font-size="12" font-weight="700" stroke="#000" stroke-width="3" paint-order="stroke">Z'+(z+1)+'</text>'}
   var pts=rcHist.slice(-120);
-  if(pts.length>1){var t0=pts[0].t,t1=pts[pts.length-1].t,w=Math.max(30,t1-t0),p=pts.map(function(q){return (24+(q.t-t0)/w*172).toFixed(1)+','+y(Math.max(lo,Math.min(hi,q.hr))).toFixed(1)}).join(' ');
-    o+='<polyline fill="none" stroke="#000" stroke-width="7" stroke-linejoin="round" points="'+p+'"/><polyline fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" points="'+p+'"/>';
+  if(pts.length>1){var t0=pts[0].t,t1=pts[pts.length-1].t,w=Math.max(30,t1-t0),P=function(q){return (24+(q.t-t0)/w*172).toFixed(1)+','+y(Math.max(lo,Math.min(hi,q.hr))).toFixed(1)},sg=[[pts[0]]],i;
+    for(i=1;i<pts.length;i++){if(pts[i].t-pts[i-1].t>3)sg.push([]);sg[sg.length-1].push(pts[i])}
+    for(i=1;i<sg.length;i++)o+='<polyline fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 5" points="'+P(sg[i-1][sg[i-1].length-1])+' '+P(sg[i][0])+'"/>';
+    sg.forEach(function(g){var p=g.map(P).join(' ');o+='<polyline fill="none" stroke="#000" stroke-width="7" stroke-linejoin="round" points="'+p+'"/><polyline fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" points="'+p+'"/>'});
     var lp=pts[pts.length-1],lx=24+(lp.t-t0)/w*172,ly=y(Math.max(lo,Math.min(hi,lp.hr)));
     o+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="5.5" fill="#fff" stroke="#000" stroke-width="2.5"/><text x="'+(lx-6).toFixed(1)+'" y="'+(ly-8).toFixed(1)+'" fill="#fff" font-size="15" font-weight="700" text-anchor="end" stroke="#000" stroke-width="4" paint-order="stroke">'+lp.hr+'</text>'}
   $("rcg").innerHTML=o}
 function rcDone(){
   clearInterval(rcTimer);rcActive=false;$("rcv").classList.add("hide");
+  if(rcHist.length){var rh=rcHist.map(function(q){return q.hr}),du=Math.round((Date.now()-rcStart)/1000),dm=(tmDist!==null&&rcD0!==null)?Math.max(0,tmDist-rcD0):0;rcd={dur:du,dist:dm,fc:Math.round(avg(rh)),fcx:Math.max.apply(null,rh),v:du?Math.round(dm/du*360)/100:null,art:rcArt,t:rcHist.map(function(q){return Math.round(q.t)}),h:rh}}
   if(rcHist.length){var a=hrAtRc(60),b=hrAtRc(120);if(recDrop1===null&&a!==null)recDrop1=rcHr0-a;if(recDrop2===null&&b!==null)recDrop2=rcHr0-b}
   stop();
 }
@@ -844,14 +927,14 @@ function fitRun(){
   function put(loc,f,v){o.push(loc);f.forEach(function(x,i){var q=Math.round(v[i]);for(var k=0;k<x[1];k++)o.push((q>>>(8*k))&255)})}
   var F0=[[0,1,0],[1,2,0x84],[2,2,0x84],[3,4,0x8C],[4,4,0x86]],F1=[[253,4,0x86],[0,1,0],[1,1,0]],F2=[[253,4,0x86],[3,1,2],[5,4,0x86],[6,2,0x84]];
   def(0,0,F0);put(0,F0,[4,255,0,1234567890,st]);def(1,21,F1);put(1,F1,[st,0,0]);def(2,20,F2);
-  var hs=[],mxs=0;
+  var hs=[],mxs=0,wk=!!lastR&&lastR.tipo==="camminata";
   for(var i=0;i<n;i++){var d=data[i],h=d.hr>0?d.hr:255;if(d.hr>0)hs.push(d.hr);if(d.sp>mxs)mxs=d.sp;put(2,F2,[st+Math.round(d.t),h,cd[i]*100,d.sp*1000])}
   var tend=st+Math.round(data[n-1].t),el=Math.round(data[n-1].t*1000),dist=Math.round(cd[n-1]*100),ah=hs.length?Math.round(avg(hs)):255,mh=hs.length?Math.max.apply(null,hs):255,as=Math.round(cd[n-1]/data[n-1].t*1000);
   put(1,F1,[tend,0,4]);
   var F3=[[254,2,0x84],[253,4,0x86],[2,4,0x86],[7,4,0x86],[8,4,0x86],[9,4,0x86],[15,1,2],[16,1,2],[25,1,0]];
-  def(3,19,F3);put(3,F3,[0,tend,st,el,el,dist,ah,mh,1]);
+  def(3,19,F3);put(3,F3,[0,tend,st,el,el,dist,ah,mh,wk?11:1]);
   var F4=[[254,2,0x84],[253,4,0x86],[2,4,0x86],[5,1,0],[6,1,0],[7,4,0x86],[8,4,0x86],[9,4,0x86],[14,2,0x84],[15,2,0x84],[16,1,2],[17,1,2],[25,2,0x84],[26,2,0x84]];
-  def(4,18,F4);put(4,F4,[0,tend,st,1,1,el,el,dist,as,Math.round(mxs*1000),ah,mh,0,1]);
+  def(4,18,F4);put(4,F4,[0,tend,st,wk?11:1,wk?0:1,el,el,dist,as,Math.round(mxs*1000),ah,mh,0,1]);
   var F5=[[253,4,0x86],[0,4,0x86],[1,2,0x84],[2,1,0],[3,1,0],[4,1,0],[5,4,0x86]];
   def(5,34,F5);put(5,F5,[tend,el,1,0,26,1,tend]);
   var hd=[14,0x20,2132&255,2132>>8,o.length&255,(o.length>>8)&255,(o.length>>16)&255,(o.length>>24)&255,46,70,73,84],c=fitCrc(hd,0);hd.push(c&255,c>>8);
@@ -862,23 +945,44 @@ function fill(id,from,to,step,def,unit,key){
   el.value=sv?sv:def;if(String(el.value)!==String(sv?sv:def))el.value=def;
   el.onchange=function(){try{localStorage.setItem(key,el.value)}catch(e){}if(id==="mx"||id==="rs")zoneNote()}}
 fill("rs",40,90,1,"60","bpm","restHR");fill("mx",150,220,1,"190","bpm","maxhr");fill("cp",100,450,10,"250","W","cpw");var rcl=[],kgl=[];for(var q0=3;q0<=10;q0++)rcl.push([String(q0),q0+" minuti"]);for(var a0=40;a0<=150;a0++)kgl.push([String(a0),a0+" kg"]);try{var pv0=parseFloat(localStorage.getItem("pesoR"));if(pv0)localStorage.setItem("pesoR",String(Math.round(pv0)))}catch(e){}
-fillS("sx",[["M","Uomo"],["F","Donna"]],"M","sesso");fillS("neg",[["0","No"],["1","Sì"]],"0","neg");fillS("rcm",rcl,"5","rcmin");fillS("kg",kgl,"70","pesoR");zoneNote();
+fillS("sx",[["M","Uomo"],["F","Donna"]],"M","sesso");fillS("neg",[["0","No"],["1","Sì"]],"0","neg");fillS("rcm",rcl,"5","rcmin");var atl=[];for(var b0=5;b0<=15;b0++)atl.push([String(b0),b0+" minuti"]);fillS("atm",atl,"5","atmin");fillS("kg",kgl,"70","pesoR");zoneNote();
 var curRun=null,lastR=null,runNick="";
 function nfc(v,d){return v===null||v===undefined?"":v.toFixed(d).replace(".",",")}
 function enc(){var o={t:[],h:[],s:[],d:[],i:[]};data.forEach(function(x){o.t.push(Math.round(x.t));o.h.push(x.hr>0?x.hr:0);o.s.push(Math.round(x.sp*100));o.d.push(x.dm===null||x.dm===undefined?-1:Math.round(x.dm));o.i.push(x.inc===null||x.inc===undefined?-999:Math.round(x.inc*10))});return o}
 function dec(o){var a=[];for(var k=0;k<o.t.length;k++)a.push({t:o.t[k],hr:o.h[k],sp:o.s[k]/100,dm:o.d[k]<0?null:o.d[k],inc:o.i[k]===-999?null:o.i[k]/10,hrf:o.f?o.f[k]:o.h[k],hs:o.q?o.q[k]:0});return a}
+/* Corse e nickname nella memoria grande del browser: quella piccola (localStorage) si riempie dopo alcune decine di corse */
+var RM={},tDb=null;
+function tapDb(){return tDb||(tDb=new Promise(function(ok,no){var q=indexedDB.open("4my_tapis",1);q.onupgradeneeded=function(){q.result.createObjectStore("run");q.result.createObjectStore("dati")};q.onsuccess=function(){ok(q.result)};q.onerror=function(){tDb=null;no(q.error)}}))}
+async function tapPut(st,k,v){var db=await tapDb();return new Promise(function(ok,no){var tx=db.transaction(st,"readwrite");tx.objectStore(st).put(v,k);tx.oncomplete=function(){ok(true)};tx.onerror=tx.onabort=function(){no(tx.error)}})}
+async function tapAll(st){var db=await tapDb();return new Promise(function(ok,no){var o={},tx=db.transaction(st,"readonly"),q=tx.objectStore(st).openCursor();q.onsuccess=function(){var c=q.result;if(c){o[c.key]=c.value;c.continue()}};tx.oncomplete=function(){ok(o)};tx.onerror=function(){no(tx.error)}})}
+function rsGet(id){if(RM[id])return RM[id];try{return localStorage.getItem("run_"+id)}catch(e){return null}}
+function rsSet(id,t){id=String(id);RM[id]=t;var ls=true;try{localStorage.setItem("run_"+id,t)}catch(e){ls=false}
+  tapPut("run",id,t).then(function(){if(!ls)try{localStorage.removeItem("run_"+id)}catch(e){}},function(){if(!ls)msg("Non sono riuscito a salvare l'attività nel diario: memoria piena. Scarica subito il JSON.")})}
+async function tapAvvio(){
+  try{
+    var R=await tapAll("run"),D=await tapAll("dati"),k,i,ids=[];
+    for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(/^run_\d+$/.test(k))ids.push(k.slice(4))}
+    for(i=0;i<ids.length;i++){var t=localStorage.getItem("run_"+ids[i]);if(t&&R[ids[i]]!==t){await tapPut("run",ids[i],t);R[ids[i]]=t}}
+    var V=await tapAll("run");for(k in V)if(!RM[k])RM[k]=V[k];
+    ids.sort(function(a,b){return +b-+a}).slice(2).forEach(function(id){if(V[id]&&V[id]===localStorage.getItem("run_"+id))localStorage.removeItem("run_"+id)}); /* le due più recenti restano in doppia copia */
+    var ix=runsIdx(),n=0;for(k in V)if(!ix.some(function(r){return r.id===k}))try{var o=JSON.parse(V[k]),d=o.d;ix.push({id:k,title:o.title||"Corsa",nick:o.nick||"",dist:Math.max(0,d.d[d.d.length-1])/1000,dur:d.t[d.t.length-1]});n++}catch(e){}
+    if(n){localStorage.setItem("runs",JSON.stringify(ix));renderRuns()}
+    var ni=$("nick"),v=ni.value.trim();if(D.auto4===false){a4=false;$("a4s").checked=false}if(!v&&D.nick){ni.value=v=D.nick;ni.dispatchEvent(new Event("input"))}else if(v)salvaNick(v);
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+  }catch(e){}}
+function salvaNick(v){try{localStorage.setItem("nick",v)}catch(e){}tapPut("dati","nick",v).catch(function(){})}
 function runsIdx(){try{return JSON.parse(localStorage.getItem("runs")||"[]")}catch(e){return []}}
 function saveRun(){
   if(data.length<30)return;
   var id=String(runStart||Date.now()),title=$("rtitle").textContent,meta={id:id,title:title,nick:runNick,dist:lastR?lastR.dist:0,dur:lastR?lastR.dur:0};
   try{
     var ix=runsIdx().filter(function(r){return r.id!==id});ix.push(meta);
-    localStorage.setItem("run_"+id,JSON.stringify({d:enc(),l:laps.map(function(l){return [l.a,l.b===null?data.length:l.b]}),title:title,nick:runNick,rs:runStart,rc:[rcHr0,recDrop1,recDrop2],rr:rrArr.map(function(x){return Math.round(x*1000)}),note:uNote,dn:devName,rt:rrAt.map(function(x){return Math.round(x-runStart)}),pv:pauseIv.map(function(p){return [Math.round(p.a-runStart),p.b===null?null:Math.round(p.b-runStart)]}),rcs:rcStart?Math.round(rcStart-runStart):null,f:data.map(function(x){return x.hrf>0?x.hrf:0}),q:data.map(function(x){return x.hs||0})}));
+    rsSet(id,JSON.stringify({tp:tipo,at:atd,rd:rcd,d:enc(),l:laps.map(function(l){return [l.a,l.b===null?data.length:l.b]}),title:title,nick:runNick,rs:runStart,rc:[rcHr0,recDrop1,recDrop2],rr:rrArr.map(function(x){return Math.round(x*1000)}),note:uNote,dn:devName,rt:rrAt.map(function(x){return Math.round(x-runStart)}),pv:pauseIv.map(function(p){return [Math.round(p.a-runStart),p.b===null?null:Math.round(p.b-runStart)]}),rcs:rcStart?Math.round(rcStart-runStart):null,f:data.map(function(x){return x.hrf>0?x.hrf:0}),q:data.map(function(x){return x.hs||0})}));
     localStorage.setItem("runs",JSON.stringify(ix));curRun=id;
   }catch(e){msg("Non sono riuscito a salvare l'attività nel diario: memoria piena.")}
 }
-function saveNote(){uNote=$("unote").value;if(!curRun)return;try{var o=JSON.parse(localStorage.getItem("run_"+curRun)||"null");if(o){o.note=uNote;localStorage.setItem("run_"+curRun,JSON.stringify(o))}}catch(e){}}
-function saveTitle(){if(!curRun)return;try{var ix=runsIdx();ix.forEach(function(r){if(r.id===curRun){r.title=$("rtitle").textContent;r.nick=runNick}});localStorage.setItem("runs",JSON.stringify(ix));var o=JSON.parse(localStorage.getItem("run_"+curRun)||"null");if(o){o.title=$("rtitle").textContent;o.nick=runNick;localStorage.setItem("run_"+curRun,JSON.stringify(o))}}catch(e){}}
+function saveNote(){uNote=$("unote").value;if(!curRun)return;try{var o=JSON.parse(rsGet(curRun)||"null");if(o){o.note=uNote;rsSet(curRun,JSON.stringify(o))}}catch(e){}}
+function saveTitle(){if(!curRun)return;try{var ix=runsIdx();ix.forEach(function(r){if(r.id===curRun){r.title=$("rtitle").textContent;r.nick=runNick}});localStorage.setItem("runs",JSON.stringify(ix));var o=JSON.parse(rsGet(curRun)||"null");if(o){o.title=$("rtitle").textContent;o.nick=runNick;rsSet(curRun,JSON.stringify(o))}}catch(e){}}
 function dateIt(ms){try{return new Date(ms).toLocaleDateString("it-IT",{day:"numeric",month:"short"})}catch(e){return ""}}
 function renderRuns(){
   var ix=runsIdx().sort(function(a,b){return +b.id-+a.id}),h="";
@@ -887,11 +991,12 @@ function renderRuns(){
   $("runs").innerHTML=h}
 function repairDm(a){var off=0,pv=null;a.forEach(function(d){if(d.dm!==null&&d.dm!==undefined){if(pv!==null&&d.dm<pv-5)off+=pv-d.dm;pv=d.dm;d.dm+=off}})}
 function openRun(id){
-  var o=null;try{o=JSON.parse(localStorage.getItem("run_"+id))}catch(e){}
+  var o=null;try{o=JSON.parse(rsGet(id))}catch(e){}
   if(!o){msg("Attività non trovata.");return}
   data=dec(o.d);repairDm(data);laps=o.l.map(function(l){return {a:l[0],b:l[1]}});lapActive=false;runStart=o.rs||+id;curRun=id;runNick=o.nick||"";rcHr0=o.rc?o.rc[0]:0;recDrop1=o.rc?o.rc[1]:null;recDrop2=o.rc?o.rc[2]:null;rrArr=(o.rr||[]).map(function(x){return x/1000});devName=o.dn||"";rrAt=(o.rt||[]).map(function(x){return runStart+x});pauseIv=(o.pv||[]).map(function(p){return {a:runStart+p[0],b:p[1]===null?null:runStart+p[1]}});rcStart=(o.rcs!==null&&o.rcs!==undefined)?runStart+o.rcs:0;uNote=o.note||"";$("unote").value=uNote;maxHR=parseInt($("mx").value)||190;
   inLive=false;$("setup").classList.add("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");$("live").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
-  $("m4s").textContent="";summary();try{if(lastR){var ix2=runsIdx();ix2.forEach(function(r){if(r.id===String(id)){r.dist=lastR.dist;r.dur=lastR.dur}});localStorage.setItem("runs",JSON.stringify(ix2))}}catch(e){}$("rtitle").textContent=o.title||$("rtitle").textContent;$("tnote").textContent="Attività salvata nel diario";updNick()}
+  atd=o.at||null;rcd=o.rd||null;tipo=o.tp||null;
+  $("m4s").textContent="";summary();if(lastR&&lastR.tipo==="camminata"&&/^Corsa \d+'$/.test(o.title||""))o.title=o.title.replace("Corsa","Camminata");try{if(lastR){var ix2=runsIdx();ix2.forEach(function(r){if(r.id===String(id)){r.dist=lastR.dist;r.dur=lastR.dur}});localStorage.setItem("runs",JSON.stringify(ix2))}}catch(e){}$("rtitle").textContent=o.title||$("rtitle").textContent;$("tnote").textContent="Attività salvata nel diario";updNick()}
 function txtSummary(){var R=lastR;if(!R)return "";var t=[(runNick||nickV()?(runNick||nickV())+" · ":"")+$("rtitle").textContent,$("rdate").textContent,"Durata "+fmtT(R.dur)+" · Distanza "+nf(R.dist,2)+" km"];
   if(R.vm)t.push("Velocità media "+nf(R.vm,1)+" km/h");
   if(R.fcMed)t.push("FC media "+Math.round(R.fcMed)+" · max "+Math.round(R.fcMax)+" bpm");
@@ -942,8 +1047,8 @@ function pdfRecap(){
   function line(x1,t1,x2,t2,w,col,dash){
     var c=rgb(col||"#000");if(!c)return;
     cur.push("q "+c+" RG "+f(w)+" w "+(dash?"["+dash+"] 0 d ":"")+f(x1)+" "+f(Y(t1))+" m "+f(x2)+" "+f(Y(t2))+" l S Q")}
-  function rect(x,t,w,h,fill,stroke,sw_){
-    var a=rgb(fill),b=rgb(stroke);if(!a&&!b)return;
+  function rect(x,t,w,h,fill,stroke,sw_,op){
+    var a=rgb(fill,op),b=rgb(stroke);if(!a&&!b)return;
     cur.push("q "+(a?a+" rg ":"")+(b?b+" RG "+f(sw_||0.6)+" w ":"")+f(x)+" "+f(Y(t+h))+" "+f(w)+" "+f(h)+" re "+(a&&b?"B":a?"f":"S")+" Q")}
   function rrect(x,t,w,h,r,stroke,sw_){
     var b=rgb(stroke),X=x,Yb=Y(t+h),k=r*0.5523;
@@ -958,7 +1063,7 @@ function pdfRecap(){
     for(var i=0;i<svg.children.length;i++){var e=svg.children[i],tg=e.tagName.toLowerCase(),g=function(k){return e.getAttribute(k)};
       if(tg==="line")line(px(+g("x1")),py(+g("y1")),px(+g("x2")),py(+g("y2")),(+g("stroke-width")||1)*s*0.55,g("stroke"),g("stroke-dasharray")?"3 2":"");
       else if(tg==="polyline"){var p=g("points").trim().split(/\s+/).map(function(q){var z=q.split(",");return [px(+z[0]),Y(py(+z[1]))]});if(p.length>1){var c=rgb(g("stroke"));cur.push("q "+c+" RG "+f((+g("stroke-width")||1)*s*0.55)+" w 1 j 1 J "+p.map(function(q,k){return f(q[0])+" "+f(q[1])+(k?" l":" m")}).join(" ")+" S Q")}}
-      else if(tg==="rect"){rect(px(+g("x")),py(+g("y")),+g("width")*s,+g("height")*s,(function(){var o=g("opacity");var c=g("fill");return c}()),null)}
+      else if(tg==="rect"){rect(px(+g("x")),py(+g("y")),+g("width")*s,+g("height")*s,g("fill"),null,0,g("opacity")?+g("opacity"):1)}
       else if(tg==="text"){var fs=(+g("font-size")||11)*s,col=g("fill")||"#000";text(px(+g("x")),py(+g("y")),e.textContent,fs*0.72,false,col,g("text-anchor")||"start")}
       else if(tg==="circle"){var r=+g("r")*s*0.7,cx=px(+g("cx")),cy=Y(py(+g("cy"))),k=r*0.5523,c2=rgb(g("fill"));cur.push("q "+c2+" rg "+f(cx+r)+" "+f(cy)+" m "+f(cx+r)+" "+f(cy+k)+" "+f(cx+k)+" "+f(cy+r)+" "+f(cx)+" "+f(cy+r)+" c "+f(cx-k)+" "+f(cy+r)+" "+f(cx-r)+" "+f(cy+k)+" "+f(cx-r)+" "+f(cy)+" c "+f(cx-r)+" "+f(cy-k)+" "+f(cx-k)+" "+f(cy-r)+" "+f(cx)+" "+f(cy-r)+" c "+f(cx+k)+" "+f(cy-r)+" "+f(cx+r)+" "+f(cy-k)+" "+f(cx+r)+" "+f(cy)+" c f Q")}}
     y=top+h+6}
@@ -971,7 +1076,7 @@ function pdfRecap(){
       bar={segs:Array.prototype.map.call(sg,function(q){var st=q.getAttribute("style")||"",wm=st.match(/width:\s*([\d.]+)%/),cm=st.match(/background:\s*(#[0-9a-fA-F]{3,6})/);return [wm?+wm[1]:0,cm?cm[1].toLowerCase():"#999999"]}),pos:mm?+mm[1]:0}}
     var mid=el.querySelector(".mid"),val="",ut="";
     if(mid){var mc=mid.cloneNode(true),uu=mc.querySelectorAll(".unit");for(var q=0;q<uu.length;q++){if(!ut)ut=uu[q].textContent.replace(/\s+/g," ").trim();uu[q].parentNode.removeChild(uu[q])}val=mc.textContent.replace(/\s+/g," ").trim()}
-    var h=48+(bar?11:0)+notes.length*10;
+    var h=48+(bar?11:0)+notes.length*10+(notes.some(function(n){return /^\d+ - \d+$/.test(n)})?10:0);
     return {lab:lab,notes:notes,bar:bar,val:val,ut:ut,h:h}}
   function gcell(el,x,w,top,HH){
     var m=gmeas(el),h=HH||m.h;rrect(x,top,w,h,7,"#000000",1.5);
@@ -1031,9 +1136,12 @@ function pdfRecap(){
     var m=(ie.getAttribute("style")||"").match(/var\(--z\d\)/);need(24);
     text(M,y+13,sp[0].textContent,11,false,"#000000");rect(M+58,y+2,Math.max(1.5,pc/55*(CW-140)),15,m?m[0]:"#555555",null);text(W-M,y+13,sp[1].textContent,11,true,"#000000","end");y+=24}
   y+=6;var w3=CW*0.70;head("Grafico a sei linee",6);need(svgH($("g3"),w3)+40);svgDraw($("g3"),M,w3);
-  var lg=[["FC","#ff5252"],["Deriva %","#ff7ab8"],["Inclinazione","#ff9f43"],["Ascesa","#000000"],["Velocit\u00e0","#38b6ff"],["Watt","#c792ff"],["Efficienza","#3dff85"],["Disaccoppiamento","#ffd60a"]],lx=M;
-  need(34);lg.forEach(function(q){var wq=sw(q[0],9.5,false)+30;if(lx+wq>W-M){lx=M;y+=14}rect(lx,y+2,10,10,q[1],null);text(lx+14,y+11,q[0],9.5,false,"#000000");lx+=wq});y+=26;
-  head("Tenuta e calo",7);blocks($("ph"));
+  var lg=[["FC","#ff5252"],["Deriva %","#ff7ab8"],["Inclinazione","#ff9f43"],["Ascesa","#000000"],["Velocit\u00e0","#38b6ff"],["Watt","#c792ff"],["Efficienza","#3dff85"],["Disaccoppiamento (velo rosa: dopo)","#ffd60a"]],lx=M;
+  if(!lastR||lastR.ph!=="ok"||lastR.tf===null)lg.pop();need(34);lg.forEach(function(q){var wq=sw(q[0],9.5,false)+30;if(lx+wq>W-M){lx=M;y+=14}rect(lx,y+2,10,10,q[1],null);text(lx+14,y+11,q[0],9.5,false,"#000000");lx+=wq});y+=26;
+  need(120);head("Tenuta e calo",7);
+  if(lastR&&lastR.ph==="ok"){var pR=lastR,pt=document.createElement("table"),pn=pR.tf===null,tr_=function(a,t){return "<tr>"+a.map(function(q){return "<"+t+">"+q+"</"+t+">"}).join("")+"</tr>"};
+    pt.innerHTML=tr_(["Fase","Durata<br>min:sec","Distanza<br>km","Velocit\u00e0 media<br>km/h"],"th")+tr_(["Tenuta",fmtT(pR.t1),nf(pR.d1,2),nf(pR.v1,1)],"td")+tr_(pn?["Calo","--","--","--"]:["Calo",fmtT(pR.t2),nf(pR.d2,2),pR.v2?nf(pR.v2,1):"--"],"td");table(pt)}
+  else blocks($("ph"));
   if($("lapsbox").innerHTML){head("Tabella dei tratti",8);blocks($("lapsbox"))}
   if(uNote.trim()){head("Il tuo commento",9);var NL=[];uNote.split(/\n/).forEach(function(p){wrap(p.trim()||" ",CW-24,11.5,false).forEach(function(l){NL.push(l)})});var nbh=NL.length*16+14;need(nbh+6);rrect(M,y,CW,nbh,9,"#000000",1.8);NL.forEach(function(l,k){text(M+12,y+19+k*16,l,11.5,false,"#000000")});y+=nbh+8}
   // piè di pagina + assemblaggio
@@ -1070,7 +1178,7 @@ function csvRun(){var R=lastR,cd=cdOf(data),L=["Riepilogo;","Nome;"+rname(),"Tit
 function xe(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function tcxRun(){var cd=cdOf(data),st=runStart||Date.now(),iso=function(ms){return new Date(ms).toISOString()},R=lastR;
   var p=data.map(function(d,i){return '<Trackpoint><Time>'+iso(st+d.t*1000)+'</Time><DistanceMeters>'+cd[i].toFixed(1)+'</DistanceMeters>'+(d.hr>0?'<HeartRateBpm><Value>'+d.hr+'</Value></HeartRateBpm>':'')+'<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>'+d.sp.toFixed(2)+'</Speed></TPX></Extensions></Trackpoint>'}).join("");
-  return '<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>'+iso(st)+'</Id><Lap StartTime="'+iso(st)+'"><TotalTimeSeconds>'+Math.round(R.dur)+'</TotalTimeSeconds><DistanceMeters>'+Math.round(cd[cd.length-1])+'</DistanceMeters><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>'+p+'</Track></Lap><Notes>'+xe(rname())+'</Notes></Activity></Activities></TrainingCenterDatabase>'}
+  return '<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="'+(lastR&&lastR.tipo==="camminata"?"Other":"Running")+'"><Id>'+iso(st)+'</Id><Lap StartTime="'+iso(st)+'"><TotalTimeSeconds>'+Math.round(R.dur)+'</TotalTimeSeconds><DistanceMeters>'+Math.round(cd[cd.length-1])+'</DistanceMeters><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>'+p+'</Track></Lap><Notes>'+xe(rname())+'</Notes></Activity></Activities></TrainingCenterDatabase>'}
 function zt(ms){return new Date(ms).toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")}
 function icsRun(){var R=lastR,st=runStart||Date.now(),en=st+Math.round(R.dur*1000),d=txtSummary().split("\n").slice(2).join("\\n");
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tapis live//IT","BEGIN:VEVENT","UID:"+st+"@tapislive","DTSTAMP:"+zt(Date.now()),"DTSTART:"+zt(st),"DTEND:"+zt(en),"SUMMARY:"+$("rtitle").textContent.replace(/[,;]/g," "),"DESCRIPTION:"+d.replace(/,/g,"\\,"),"END:VEVENT","END:VCALENDAR"].join("\r\n")}
@@ -1083,13 +1191,15 @@ function hrvJ(h){return h?{rmssd_ms:h.rm===null?null:Math.round(h.rm*10)/10,rr_t
 function rrJ(R){var RF=R.rr;if(!RF)return null;return {descrizione:"intervalli RR in ms con il momento in secondi dall'Avvia, la fase (corsa, pausa, recupero) e sospetto 1 se scartato dal filtro (scarto oltre il 20% dalla mediana dei vicini)",t_s:RF.at.map(function(x){return x===null||!runStart?null:Math.round((x-runStart)/100)/10}),ms:RF.v,fase:RF.ph,sospetto:RF.bad.map(function(b){return b?1:0})}}
 function jsonRun(){
   var R=lastR||{},r2=function(x,n){return x===null||x===undefined?null:Math.round(x*n)/n};
-  var o={app:"Tapis live",versione:"v19f",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
+  var o={app:"Tapis live",versione:"v20",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
     impostazioni:{sesso:SX,fc_riposo_bpm:parseInt($("rs").value)||null,fc_max_bpm:parseInt($("mx").value)||null,critical_power_w:parseInt($("cp").value)||null,peso_kg:$("kg").value||null},
     riepilogo:{durata_s:r2(R.dur,1),distanza_km:r2(R.dist,1000),velocita_media_kmh:r2(R.vm,100),velocita_max_kmh:r2(R.vx,100),fc_media_bpm:r2(R.fcMed,10),fc_max_bpm:r2(R.fcMax,1),ascesa_totale_m:r2(R.salita,10),salita_totale_km:r2(R.salKm,1000),trimp:r2(R.trimp,10),hrv_rmssd_ms:r2(R.rmssd,10)},
     fascia:{nome:devName||null,rr_ricevuti:!!R.hasRR},
     hrv:{soglia_poco_affidabile_pct:4,corsa:hrvJ(R.hrvR),recupero:hrvJ(R.hrvC)},
     fc_correzione:{descrizione:"la FC e' sostituita dai battiti (RR) se per 5 s la differenza supera 6 bpm (10 nei 5 s dopo un cambio di velocita' di oltre 2 km/h); senza RR una salita di oltre 15 bpm in 5 s e' trattata come non valida",secondi_dai_battiti:R.secBeat||0,secondi_valore_tenuto:R.secHold||0,fc_media_fascia_bpm:r2(R.fcMedF,10),fc_max_fascia_bpm:r2(R.fcMaxF,1)},
-    recupero:{fc_inizio_bpm:rcHr0||null,calo_1min_bpm:recDrop1,calo_2min_bpm:recDrop2},
+    tipo:R.tipo||"corsa",
+    attivazione:atd?{inizio_ms:atd.inizio,durata_s:atd.dur,distanza_m:atd.dist,velocita_media_kmh:atd.v,fc_media_bpm:atd.fc,fc_max_bpm:atd.fcx,watt_medi:atd.w,dati:{t:atd.d.t,fc:atd.d.h.map(function(x){return x||null}),velocita:atd.d.s.map(function(x){return r2(x*.036,100)}),distanza:atd.d.d.map(function(x){return x<0?null:x}),pendenza:atd.d.i.map(function(x){return x===-999?null:x/10})}}:null,
+    recupero:{fc_inizio_bpm:rcHr0||null,calo_1min_bpm:recDrop1,calo_2min_bpm:recDrop2,durata_s:rcd?rcd.dur:null,distanza_m:rcd?rcd.dist:null,fc_media_bpm:rcd?rcd.fc:null,artefatti_esclusi_s:rcd?rcd.art:null,dati:rcd?{t:rcd.t,fc:rcd.h}:null},
     commento_personale:uNote,
     intervalli_rr_ms:rrArr.map(function(x){return Math.round(x*1000)}),
     rr:rrJ(R),
@@ -1107,13 +1217,20 @@ $("dpdf").onclick=function(){closeMn();try{saveFile(fname()+".pdf","application/
 function archivio(){return new Promise(function(ok,no){var r=indexedDB.open("4my_archivio",1);
   r.onupgradeneeded=function(){["corse","misure"].forEach(function(n){if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:"id"})})};
   r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.onblocked=function(){no(new Error("archivio occupato"))}})}
-$("b4s").onclick=async function(){closeMn();var m=$("m4s");
+var a4=true;
+$("b4s").onclick=function(){return su4()};
+async function su4(){closeMn();var m=$("m4s");
   if(!lastR||data.length<2){m.textContent="Nessun dato da salvare.";return}
   var db=null;try{saveNote();var o=JSON.parse(jsonRun());o.id="tapis-"+runStart;o.salvata_il=new Date().toISOString();
     db=await archivio();var c=await new Promise(function(ok,no){var tx=db.transaction("corse","readwrite"),st=tx.objectStore("corse"),g=st.get(o.id),c=false;g.onsuccess=function(){c=!!g.result;st.put(o)};tx.oncomplete=function(){ok(c)};tx.onerror=tx.onabort=function(){no(tx.error)}});
     m.textContent=c?"✓ Aggiornata su 4mySports, nessun doppione.":"✓ Salvata su 4mySports.";
   }catch(e){m.textContent="Non salvata: usa Scarica, JSON, e caricala da 4mySports."}
-  finally{if(db)db.close()}};
+  finally{if(db)db.close()}}
+/* la scelta sta nella memoria grande, come il nickname */
+function a4Va(){if(a4&&lastR&&data.length>=30)su4()}
+$("a4s").onchange=function(){a4=$("a4s").checked;tapPut("dati","auto4",a4).catch(function(){$("m4s").textContent="Scelta non salvata"});a4Va()};
+/* commento o titolo cambiati dopo: si aggiorna anche la copia */
+$("unote").addEventListener("change",a4Va);
 /* FC a riposo e max: se cambiano in un'altra app, si aggiornano anche qui (mai durante la corsa) */
 function syncFC(){if(inLive||rcActive||$("top").classList.contains("hide"))return;[["rs","restHR"],["mx","maxhr"]].forEach(function(q){var v=null;try{v=localStorage.getItem(q[1])}catch(e){}if(!v)return;var e=$(q[0]),p=e.value;e.value=v;if(String(e.value)!==String(v))e.value=p});zoneNote()}
 window.addEventListener("storage",syncFC);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncFC()});
@@ -1121,7 +1238,7 @@ renderRuns();
 $("go").onclick=function(){connect(false)};
 $("go2").onclick=function(){connect(true)};
 $("stop").onclick=beginRecovery;
-$("rcok").onclick=rcDone;
+$("rcok").onclick=function(){if(aMode)aFine();else rcDone()};$("rcsw").onclick=function(){atModo("cam")};$("atC").onclick=function(){atScelta(false)};$("atW").onclick=function(){atScelta(true)};$("atGo").onclick=atInizia;$("atNo").onclick=function(){$("atq").classList.add("hide")};
 $("startb").onclick=startRun;
 $("lap").onclick=doLap;
 $("lapx").onclick=doLap;
@@ -1129,9 +1246,9 @@ $("tp").onclick=function(){connectTM(false)};
 $("tp2").onclick=function(){connectTM(true)};
 try{$("acc").checked=localStorage.getItem("accetto")==="1"}catch(e){}
 $("acc").onchange=function(){try{localStorage.setItem("accetto",$("acc").checked?"1":"0")}catch(e){}$("cont").disabled=!(hrOk&&tmOn&&$("acc").checked)};
-$("cont").onclick=goLive;$("infob").onclick=function(){$("infov").classList.remove("hide");$("infov").scrollTop=0};$("infox").onclick=function(){$("infov").classList.add("hide")};
+$("cont").onclick=function(){goLive();atApri()};$("infob").onclick=function(){$("infov").classList.remove("hide");$("infov").scrollTop=0};$("infox").onclick=function(){$("infov").classList.add("hide")};
 $("ted").onclick=function(){$("nin").value=runNick||nickV();$("tin").value=$("rtitle").textContent;$("tvw").classList.add("hide");$("tew").classList.remove("hide");$("tin").focus()};
-$("tsv").onclick=function(){var v=$("tin").value.trim(),nv=$("nin").value.trim();if(v)$("rtitle").textContent=v;runNick=nv;if(v||nv){$("tnote").textContent="Titolo o nickname modificati da te";saveTitle()}updNick();$("tew").classList.add("hide");$("tvw").classList.remove("hide")};
+$("tsv").onclick=function(){var v=$("tin").value.trim(),nv=$("nin").value.trim();if(v)$("rtitle").textContent=v;runNick=nv;if(v||nv){$("tnote").textContent="Titolo o nickname modificati da te";saveTitle()}updNick();$("tew").classList.add("hide");$("tvw").classList.remove("hide");a4Va()};
 $("pause").onclick=function(){
   if(!paused){paused=true;pausedAt=Date.now();pauseIv.push({a:pausedAt,b:null});$("pause").textContent="Riprendi";msg("In pausa: tempo e dati sono fermi.")}
   else{pausedTotal+=Date.now()-pausedAt;if(pauseIv.length)pauseIv[pauseIv.length-1].b=Date.now();paused=false;rebase=true;$("pause").textContent="Pausa";msg("")}
@@ -1141,18 +1258,18 @@ if(!navigator.bluetooth)msg("Su iPhone apri questa pagina con il browser Bluefy:
 
 (function(){
   var ni=$("nick"),nm=$("nickm");ni.value=nickV();
-  ni.oninput=function(){try{localStorage.setItem("nick",ni.value.trim())}catch(e){}if(ni.value.trim()){nm.style.display="none";ni.style.borderColor="#fff";ni.style.borderWidth="2px"}};
+  ni.oninput=function(){salvaNick(ni.value.trim());if(ni.value.trim()){nm.style.display="none";ni.style.borderColor="#fff";ni.style.borderWidth="2px"}};
   function gate(e){
     if(ni.value.trim())return;
     var t=e.target;if(!t||!t.closest)return;
-    if(t.closest("#nickc"))return;
+    if(t.closest("#nickc")||t.closest(".nav4"))return;
     if(!t.closest("#top")&&!t.closest("#setup"))return;
     e.preventDefault();e.stopPropagation();
     ni.style.borderColor="#f5a623";ni.style.borderWidth="4px";nm.style.display="block";
     try{if(t.blur)t.blur()}catch(x){}
     ni.focus();try{ni.scrollIntoView({block:"center"})}catch(x){}
   }
-  ["pointerdown","click","focusin"].forEach(function(ev){document.addEventListener(ev,gate,true)});
+  ["pointerdown","click","focusin"].forEach(function(ev){document.addEventListener(ev,gate,true)});tapAvvio();
 })();
 </script>
 </body>

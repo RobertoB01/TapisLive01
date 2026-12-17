@@ -20,7 +20,7 @@ button:active{background:#333}
 button:disabled{color:#bbb;border:2px dashed #999;opacity:1}
 .s{position:relative;margin-top:3px}
 select{appearance:none;-webkit-appearance:none;background:#000;color:#fff;border:2px solid #fff;border-radius:10px;height:44px;width:100%;font:700 20px -apple-system,system-ui,sans-serif;padding:0 40px 0 10px}
-.s span{position:absolute;right:6px;top:7px;width:30px;height:30px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:15px}
+.s span{position:absolute;right:6px;top:7px;width:30px;height:30px;background:#222;color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:15px}
 .n{font-size:36px;font-weight:700;line-height:1.1}
 .riga{display:flex;justify-content:space-between;gap:6px}
 canvas{width:100%;display:block}
@@ -43,9 +43,14 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
 @media (prefers-reduced-motion:reduce){.lamp{animation:none}}
 .dist{border-color:#FFA033;border-width:4px}
 #anello.spento path{opacity:.35}#anello.spento polygon{display:none}
-#eLista{height:204px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:2px solid #8a8a8a;border-radius:10px;margin-top:6px}
-#eLista button{display:block;height:68px;min-height:0;border:0;border-bottom:1px solid #8a8a8a;border-radius:0;text-align:left;padding:6px 10px;overflow:hidden}
+#eLista{max-height:138px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:2px solid #8a8a8a;border-radius:10px;margin-top:6px}
+#eLista button{display:block;min-height:46px;font-size:17px;font-weight:600;border:0;border-bottom:1px solid #8a8a8a;border-radius:0;text-align:left;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#eLista button:last-child{border-bottom:0}
 #eLista b{display:block;font-size:18px;white-space:nowrap}#eLista span{display:block;font-size:14px;color:#5CD6FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#fVai button{background:#1c1c1c;border-color:#8a8a8a}.autoR{display:flex;align-items:center;gap:12px;border:2px solid #8a8a8a;border-radius:10px;padding:10px 12px;margin-top:10px;min-height:56px}
+.auto{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:32px;margin:0;border:2px solid #fff;border-radius:6px;background:#000;color:#6BFF8E;display:flex;align-items:center;justify-content:center}.auto:checked::before{content:"\2713";font:700 26px/1 sans-serif}
+#termina.lampT{border-color:#FFA033;border-width:4px;font-weight:800;animation:lampT 1s steps(1) infinite}
+@keyframes lampT{0%,100%{background:#5a3200;color:#fff}50%{background:#000;color:#FFA033}}
+@media (prefers-reduced-motion:reduce){#termina.lampT{animation:none;background:#5a3200}}
 .ok{color:#6BFF8E}.no{color:#FF8080}.gi{color:#FFD54A}.az{color:#5CD6FF}
 </style>
 </head>
@@ -53,7 +58,7 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
 <main>
 <h1>4myHeart</h1>
 <section class="b" style="margin:0 0 8px"><div class="riga"><span>I tuoi ECG</span><span id="eQuanti"></span></div>
-  <div id="eLista" tabindex="0" aria-label="Elenco degli ECG, dal più recente"></div>
+  <div id="eLista" tabindex="0" role="group" aria-label="Elenco degli ECG, dal più recente"></div>
   <button id="eAgg" style="margin-top:8px">Aggiungi ECG da File</button><input type="file" id="eFile" accept=".pdf,application/pdf" multiple hidden>
   <div id="eMsg" role="status"></div></section>
 <nav class="nav" id="nav" aria-label="Altre app"><a href="treadmill-live.html">Tapis live</a><a href="4mysports.html">4mySports</a></nav>
@@ -63,6 +68,8 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
   <div class="g" style="margin-top:6px"><button id="collega">Collega fascia</button><button id="altre">Altre fasce</button></div>
   <div id="stato" role="status" style="margin-top:6px">Non collegata</div>
   <div class="riga" style="font-size:15px;white-space:nowrap;margin-top:2px"><span>Batteria: <span id="batteria">--</span></span><span>Trasmette: <span id="trasmette">--</span></span></div>
+  <button id="subito" style="margin-top:8px;min-height:64px;font-size:22px;font-weight:700" disabled>Registra ECG</button>
+  <div id="subitoT" style="font-size:15px;margin-top:4px"></div>
 </section>
 
 <div class="g">
@@ -81,7 +88,11 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
   <canvas id="cEcg" style="height:145px" role="img" aria-label="Tracciato ECG"></canvas>
   <div class="g" style="margin:4px 0"><button id="vF" aria-pressed="true">Filtrato</button><button id="vO" aria-pressed="false">Originale</button></div>
 </section>
-<button id="pdf" style="margin-top:8px">Stampa ECG su PDF</button>
+<section class="b">
+  <div class="gi">RR, ultimi 40 battiti (ms)</div>
+  <canvas id="cRR" style="height:80px" role="img" aria-label="Grafico degli ultimi 40 intervalli RR"></canvas>
+</section>
+<button id="pdf" style="margin-top:8px" disabled>Registra ECG: scegli i tempi</button>
 
 <section class="b">
   <div>HRV, misura di 3 minuti</div>
@@ -105,14 +116,11 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
   <div class="b"><div>SDNN (ms)</div><div class="n az" id="sdnn">--</div><div id="bSD"></div></div>
 </div>
 
-<section class="b">
-  <div class="gi">RR, ultimi 40 battiti (ms)</div>
-  <canvas id="cRR" style="height:130px" role="img" aria-label="Grafico degli ultimi 40 intervalli RR"></canvas>
-</section>
 
-<div class="g"><button id="salva" disabled>Salva in archivio</button><button id="condividi" disabled>Condividi</button></div>
+<div class="g"><button id="salva" disabled>Salva su 4mySports</button><button id="condividi" disabled>Condividi</button></div>
+<label class="autoR" style="margin:8px 0"><input type="checkbox" class="auto" id="hAuto"><span>Salva sempre ECG e HRV in automatico su 4mySports</span></label>
 <div id="msg" role="status" style="margin-top:6px;min-height:22px;text-align:center">Collega la fascia per iniziare</div>
-<div style="font-size:13px;margin-top:14px">4myHeart non è uno strumento medico e non lo sostituisce. Versione 2.4</div>
+<div style="font-size:13px;margin-top:14px">4myHeart non è uno strumento medico e non lo sostituisce. Versione 2.5</div>
 </main>
 
 <div id="vista" role="dialog" aria-modal="true" aria-label="PDF dell'ECG" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="g" style="margin:8px 0"><button data-z="1">Pagina intera</button><button data-z="3">Ingrandisci</button></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
@@ -132,18 +140,23 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
     <button id="avvia">Avvia con segnale pulito</button><button id="sForza">Registra lo stesso</button><button id="sColl" hidden>Collega fascia</button><button id="sVedi" hidden>Rivedi l'ultimo ECG</button><button class="chiudi">Chiudi</button></div>
   <div id="p3" hidden><div class="ti">3. Registrazione in corso</div>
     <div id="domanda" role="alertdialog" aria-label="Foglio pieno" style="border:2px solid #FFD54A;border-radius:14px;padding:12px;margin-bottom:12px" hidden><div id="dTesto" class="gi"></div><div style="font-size:20px;font-weight:700;margin-top:4px">Continuare sulla pagina successiva?</div><div class="g"><button id="dSi">Sì, continua</button><button id="dNo">No, termina</button></div><div style="font-size:15px;margin-top:8px">Se non rispondi, la registrazione continua.</div></div>
-    <div id="rSegn"></div><div id="rStato" role="status"></div><div id="rTempo" style="font-size:44px;font-weight:700"></div>
+    <div id="rSegn"></div><div id="rStato" role="status"></div><div class="g" style="gap:8px;margin:6px 0"><div class="b" style="margin:0"><div>Tempo</div><div id="rTempo" style="white-space:nowrap;font-size:clamp(28px,10vw,44px);font-weight:700;line-height:1.1"></div></div>
+      <div class="b" style="margin:0"><div>FC attuale</div><div style="white-space:nowrap"><span id="rFC" style="font-size:clamp(28px,10vw,44px);font-weight:700;line-height:1.1;color:#FF8080">--</span> bpm</div></div></div>
     <canvas id="cEcg2" style="height:130px" role="img" aria-label="Tracciato ECG"></canvas>
-    <div>Registrazioni fatte: <span id="rFatte">0</span></div>
+    <div id="rHrv" class="az"></div><div id="rFatteR">Registrazioni fatte: <span id="rFatte">0</span></div>
     <div style="font-size:16px;margin-top:8px">Tieni questa pagina aperta e lo schermo acceso.</div>
     <button id="rForza" hidden>Registra lo stesso</button><button id="termina">Termina</button></div>
   <div id="p4" hidden><div id="fNome" style="font-size:20px;font-weight:700;overflow-wrap:anywhere"></div>
     <div id="fRiga" class="az" style="margin-top:6px"></div>
     <div class="g"><button id="fSalva">Salva</button><button id="fStampa">Stampa</button><button id="fCond">Condividi</button><button id="fApri">Apri PDF</button></div>
     <div id="fMsg" role="status" style="min-height:26px;margin-top:8px"></div>
+    <button id="fSport">Salva su 4mySports</button>
+    <label class="autoR"><input type="checkbox" class="auto" id="fAuto"><span>Salva sempre ECG e HRV in automatico su 4mySports</span></label>
     <button id="fNuovo">Nuovo ECG</button><button id="fEli">Elimina dall'elenco</button>
-    <div id="fConf" style="border:2px solid #FF8080;border-radius:10px;padding:8px 12px;margin-top:10px" hidden>Eliminare questo ECG dall'app? Non si può annullare. I PDF già salvati altrove restano.<div class="g"><button id="fSi">Sì, elimina</button><button id="fNo">Annulla</button></div></div>
-    <button class="chiudi">Chiudi</button></div>
+    <div id="fConf" style="border:2px solid #FF8080;border-radius:10px;padding:8px 12px;margin-top:10px" hidden>Eliminare questo ECG dall'app? Non si può annullare. La copia in 4mySports e i PDF già salvati altrove restano.<div class="g"><button id="fSi">Sì, elimina</button><button id="fNo">Annulla</button></div></div>
+    <button class="chiudi">Chiudi</button>
+    <div id="fVaiMsg" role="status" style="color:#FFD54A;margin-top:10px"></div>
+    <div class="g" id="fVai"><button data-u="treadmill-live.html">Tapis live</button><button data-u="4mysports.html">4mySports</button></div></div>
 </div></div>
 
 <script>
@@ -214,7 +227,7 @@ function graficoRR(){
   const [x,w]=tela('cRR'); if(!rrRecenti.length) return;
   let a=Math.min(...rrRecenti), b=Math.max(...rrRecenti); const m=(a+b)/2;
   if(b-a<100){ a=m-50; b=m+50; } a=Math.floor(a/10)*10; b=Math.ceil(b/10)*10;
-  const y=v=>120-(v-a)/(b-a)*88;
+  const y=v=>70-(v-a)/(b-a)*54;
   x.font='600 14px sans-serif'; x.fillStyle='#fff'; x.strokeStyle='#777'; x.lineWidth=1;
   for(const v of [a,Math.round((a+b)/2),b]){ x.fillText(v,0,y(v)+5); x.beginPath(); x.moveTo(42,y(v)); x.lineTo(w,y(v)); x.stroke(); }
   x.strokeStyle='#FFD54A'; x.lineWidth=2.5; x.lineJoin='round'; x.beginPath();
@@ -240,7 +253,7 @@ function ciclo(t){
 }
 
 /* ---------- Battito ---------- */
-function mostraFC(){ E('fc').textContent=fc||'--'; E('zona').textContent=fc?'Zona '+zona(fc):''; }
+function mostraFC(){ E('fc').textContent=E('rFC').textContent=fc||'--'; E('zona').textContent=fc?'Zona '+zona(fc):''; }
 function suBattito(ev){
   const d=ev.target.value; if(!d||d.byteLength<2) return;
   const fl=d.getUint8(0); let i=1, v;
@@ -383,11 +396,12 @@ function tempo(){
   E('tempo').textContent=mm(t); E('mancano').textContent=mm(DURATA-t); arcoTempo.setAttribute('d',t>0?arco(-140,-140+280*t/DURATA,57):'M0 0');
   if(t<DURATA){ messaggio('Tasti attivi tra '+mm(DURATA-t)); return; }
   mis.finita=true; calcola(); segnaleUI();
-  if(mis.conti.rmssd===null||mis.conti.battiti<60){ messaggio('Pochi battiti ricevuti: tocca Ricomincia'); return; }
-  ultimaMisura=scheda(); E('salva').disabled=E('condividi').disabled=false;
+  if(mis.conti.rmssd===null||mis.conti.battiti<60){ messaggio('Pochi battiti ricevuti: tocca Ricomincia'); attesaHrv=null; return; }
+  ultimaMisura=scheda(); hrvPronta(); E('salva').disabled=E('condividi').disabled=false;
   messaggio(mis.conti.scartatiPerc>SOGLIA_SCARTI?'Misura completa. HRV poco affidabile: troppi RR scartati':'Misura completa: tasti attivi');
+  if(sAuto) salvaHrv();
 }
-setInterval(()=>{ ecgFermo(); tempo(); tempoReg(); },250);
+setInterval(()=>{ attivi(); ecgFermo(); tempo(); tempoReg(); if(attesaHrv&&mis&&!mis.finita) notaHrv(); },250);
 function scheda(){
   const f=mis.fc, c=mis.conti;
   return { formato:'4my-misura-cuore', versione:1, app:'4myHeart', id:'cuore-'+mis.inizio, inizio:new Date(mis.inizio).toISOString(), durataSec:DURATA/1000,
@@ -415,11 +429,12 @@ async function salvaMisura(m){
     });
   } finally { db.close(); }
 }
-E('salva').onclick=async()=>{
-  if(!ultimaMisura) return; if(salvata){ messaggio('Già in archivio: nessun doppione'); return; }
-  try{ const m=ultimaMisura, n=await salvaMisura(m); if(m===ultimaMisura) salvata=true; messaggio('Salvata. Misure in archivio: '+n); }
+E('salva').onclick=()=>salvaHrv();
+async function salvaHrv(){
+  if(!ultimaMisura) return; if(salvata){ messaggio('Già su 4mySports: nessun doppione'); return; }
+  try{ const m=ultimaMisura, n=await salvaMisura(m); if(m===ultimaMisura) salvata=true; messaggio('Salvata su 4mySports. Misure: '+n); }
   catch(e){ messaggio('Non salvata: usa Condividi per tenere il file'); }
-};
+}
 E('condividi').onclick=async()=>{
   if(!ultimaMisura) return;
   const d=new Date(ultimaMisura.inizio), p=n=>String(n).padStart(2,'0');
@@ -437,8 +452,9 @@ E('condividi').onclick=async()=>{
 /* ---------- ECG: dati personali, registrazione ---------- */
 const CHIAVE_UTENTE='4my_utente'; const RIGHE_FOGLIO=6; let utente=null, reg=null, pronto=null, dur=60, rip=0;
 try{ utente=JSON.parse(localStorage.getItem(CHIAVE_UTENTE)); }catch(e){}
-const dTesto=d=>d<60?d+' secondi':d===60?'1 minuto':Math.floor(d/60)+(d%60?':'+String(d%60).padStart(2,'0'):'')+' minuti';
-const DUR=Array.from({length:10},(_,i)=>[dTesto((i+1)*30),(i+1)*30]), RIP=[['Una volta sola',0],...Array.from({length:14},(_,i)=>['Ogni '+(i+2)+' minuti',(i+2)*60])];
+const dTesto=d=>d<60?d+' secondi':d===60?'1 minuto':d===86400?'24 ore':d%60?Math.floor(d/60)+(d<120?' minuto':' minuti')+' e '+d%60+' secondi':d/60+' minuti';
+const dCorto=d=>d<60?d+'"':Math.floor(d/60)+"'"+(d%60?' '+d%60+'"':'');
+const DUR=[10,30,60,210,300,86400].map(d=>[dTesto(d)+(d===86400?' (in preparazione)':''),d]), RIP=[['Una volta sola',0],...Array.from({length:14},(_,i)=>['Ogni '+(i+2)+' minuti',(i+2)*60])];
 const due=n=>String(n).padStart(2,'0'), gma=s=>s.split('-').reverse().join('-');
 const giorno=t=>{ const d=new Date(t); return d.getFullYear()+'-'+due(d.getMonth()+1)+'-'+due(d.getDate()); }, oraMin=t=>{ const d=new Date(t); return due(d.getHours())+':'+due(d.getMinutes()); };
 function passo(n){ for(let i=1;i<5;i++) E('p'+i).hidden=i!==n; E('finestra').hidden=n===0; document.body.style.overflow=n?'hidden':''; E('finestra').scrollTop=0;
@@ -448,19 +464,23 @@ const righe=d=>Math.ceil(d/30);
 function scelte(){
   if(rip&&rip<=dur) rip=RIP.find(q=>q[1]>dur)[1];
   for(const [id,a,v] of [['sDur',DUR,dur],['sRip',RIP,rip]]){ const g=E(id);
-    if(!g.options.length){ a.forEach(([t,k])=>g.add(new Option(t,k))); g.onchange=()=>{ if(id==='sDur') dur=+g.value; else rip=+g.value; scelte(); }; }
-    for(const o of g.options) o.disabled=id==='sRip'&&+o.value>0&&+o.value<=dur; g.value=v; }
-  E('sFrase').textContent=rip?'Registra '+dTesto(dur)+' ogni '+rip/60+' minuti, finché tocchi Termina. '+(righe(dur)<=RIGHE_FOGLIO?'In un foglio '+(RIGHE_FOGLIO/righe(dur)<2?'ne entra 1.':'ne entrano '+Math.floor(RIGHE_FOGLIO/righe(dur))+'.'):'Ogni tracciato occupa più di un foglio.'):'Registra '+dTesto(dur)+' e si ferma da sola.';
+    if(!g.options.length){ a.forEach(([t,k])=>g.add(new Option(t,k))); g.onchange=()=>{ if(id==='sDur'){ dur=+g.value; datiUsa('readwrite',s=>{ s.put(dur,'ecgDur'); }).catch(()=>{}); } else rip=+g.value; scelte(); }; }
+    for(const o of g.options) o.disabled=id==='sRip'?+o.value>0&&+o.value<=dur:+o.value===86400; g.value=v; }
+  E('sFrase').textContent=rip?'Registra '+dTesto(dur)+' ogni '+rip/60+' minuti, finché tocchi Termina. '+(righe(dur)<=RIGHE_FOGLIO?'In un foglio '+(RIGHE_FOGLIO/righe(dur)<2?'ne entra 1.':'ne entrano '+Math.floor(RIGHE_FOGLIO/righe(dur))+'.'):'Ogni tracciato occupa più di un foglio.'):'Dopo '+dTesto(dur)+' lampeggia Termina: la registrazione continua finché non lo tocchi.'+(dur>=210?' La misura HRV di 3 minuti finisce in tempo ed entra nel PDF.':' La misura HRV lavora in sottofondo: non serve aspettarla.');
 }
 E('pdf').onclick=()=>passo(utente?2:1);
+/* si registra solo con la fascia collegata e l'ECG in arrivo */
+function attivi(){ const si=collegata&&haECG; for(const i of ['subito','pdf','avvia','sForza','fNuovo']) if(E(i).disabled===si) E(i).disabled=!si;
+  const t=!collegata?'Si attiva con la fascia collegata':!haECG?'Attendo l\'ECG dalla fascia…':utente?'Parte subito, tracciato originale, '+dTesto(dur):'La prima volta chiede nome e data di nascita'; if(E('subitoT').textContent!==t) E('subitoT').textContent=t; }
+E('subito').onclick=()=>{ if(!utente){ passo(1); return; } const k=rip; rip=0; avviaReg(true); rip=k; };
 E('sVedi').onclick=()=>passo(4); E('sColl').onclick=async()=>{ await collega(false); passo2(); };
-function passo2(){ const c=collegata; E('avvia').hidden=E('sForza').hidden=!c; E('sColl').hidden=c; E('sVedi').hidden=!pronto; E('sErr').textContent=c?'':'Fascia non collegata: ricollegala da qui.'; }
+function passo2(){ const c=collegata; E('sColl').hidden=c; attivi(); E('sVedi').hidden=!pronto; E('sErr').textContent=c?'':'Fascia non collegata: ricollegala da qui.'; }
 document.querySelectorAll('.chiudi').forEach(b=>b.onclick=()=>passo(0));
 E('uMod').onclick=()=>passo(1); E('fNuovo').onclick=()=>passo(2);
 E('uOk').onclick=()=>{
   const u={nome:E('uNome').value.trim().replace(/\s+/g,' '), nascita:E('uNascita').value, sesso:E('uSesso').value};
   const er=!u.nome?'Scrivi il nome':!/^\d{4}-\d\d-\d\d$/.test(u.nascita)||u.nascita>giorno(Date.now())?'Controlla la data di nascita':!u.sesso?'Scegli il sesso':'';
-  E('uErr').textContent=er; if(er) return; utente=u; try{ localStorage.setItem(CHIAVE_UTENTE,JSON.stringify(u)); }catch(e){} passo(2);
+  E('uErr').textContent=er; if(er) return; utente=u; try{ localStorage.setItem(CHIAVE_UTENTE,JSON.stringify(u)); }catch(e){} datiUsa('readwrite',s=>{ s.put(u,'utente'); }).catch(()=>{}); passo(2);
 };
 const nuova=()=>({inizio:ora(), mv:[], rr:[], fc:[], dist:0});
 E('avvia').onclick=()=>avviaReg(false); E('sForza').onclick=()=>avviaReg(true);
@@ -468,35 +488,77 @@ E('rForza').onclick=()=>{ if(reg&&reg.fase==='attesa') partiReg(); };
 function partiReg(){ reg.fase='reg'; reg.corrente=nuova(); tempoReg(); }
 function avviaReg(forza){
   if(!collegata||!haECG){ E('sErr').textContent=collegata?'La fascia non invia l\'ECG':'Collega prima la fascia: chiudi e tocca «Collega fascia»'; return; }
-  reg={fase:forza||segnaleOk()?'reg':'attesa', da:ora(), dur, rip, fatte:[], corrente:nuova(), fascia:nome(), batteria:E('batteria').textContent}; E('rFatte').textContent='0'; E('domanda').hidden=true; passo(3); tempoReg();
+  reg={fase:forza||segnaleOk()?'reg':'attesa', da:ora(), dur, rip, fatte:[], corrente:nuova(), fascia:nome(), batteria:E('batteria').textContent}; E('rFatte').textContent='0'; E('domanda').hidden=true; passo(3); if(dur>=210&&!rip&&mis&&mis.finita) azzera(); tempoReg();
 }
+const EXTRA_MAX=900;
 function suReg(nuovi){
+  if(reg&&reg.fase==='reg'&&reg.buco){ const n=Math.round((ora()-reg.buco)/1000*ECG_HZ)-nuovi.length; reg.buco=0; if(n>0) for(let i=0;i<n;i++) reg.corrente.mv.push(null); }
   if(!reg||reg.fase!=='reg') return; const q=reg.corrente; for(const v of nuovi) q.mv.push(v===null?null:v/1000);
-  if(q.mv.length<reg.dur*ECG_HZ) return; q.mv.length=reg.dur*ECG_HZ; reg.fatte.push(q); if(reg.rip){ prepara(reg); salvaEcg(reg); } E('rFatte').textContent=reg.fatte.length;
+  if(q.mv.length<reg.dur*ECG_HZ) return;
+  if(!reg.rip){ reg.fine=true; if(q.mv.length>=(reg.dur+EXTRA_MAX)*ECG_HZ) finisciReg('Fermata da sola dopo 15 minuti in più.'); return; }
+  q.mv.length=reg.dur*ECG_HZ; reg.fatte.push(q); if(reg.rip){ prepara(reg); salvaEcg(reg); } E('rFatte').textContent=reg.fatte.length;
   if(reg.rip){ reg.fase='pausa'; reg.prossima=q.inizio+reg.rip*1000; const k=righe(reg.dur), n=reg.fatte.length; if(Math.floor(n*k/RIGHE_FOGLIO)>Math.floor((n-1)*k/RIGHE_FOGLIO)){ E('dTesto').textContent='Foglio pieno: '+n+(n===1?' tracciato registrato.':' tracciati registrati.'); E('domanda').hidden=false; E('domanda').scrollIntoView({block:'center'}); } } else finisciReg();
 }
 function tempoReg(){
   if(!reg) return;
+  const via=reg.senza?ora()-reg.senza:haECG&&collegata&&ora()-ultimoEcg>2500?ora()-ultimoEcg:0, T=E('termina');
+  T.classList.toggle('lampT',!!reg.fine||via>=5000); E('rFatteR').hidden=!reg.rip;
+  E('rHrv').textContent=mis&&!mis.finita?'HRV in sottofondo: mancano '+mm(DURATA-Math.min(DURATA,mis.attivo)):mis&&ultimaMisura?'HRV completa: RMSSD '+Math.round(ultimaMisura.rmssd)+' ms':'HRV in sottofondo: parte con il segnale pulito';
+  if(via){ E('rSegn').textContent='▲ FASCIA FC NON COLLEGATA'; E('rSegn').className='lamp'; E('rStato').textContent=via<5000?'Fascia FC al momento non collegata: si prega di attendere qualche secondo':'Provo a ricollegarla. Se non torna, tocca Termina.'; return; }
   if(reg.fase==='pausa'){ const m=reg.prossima-ora(); if(m<=0){ reg.fase='attesa'; reg.da=ora(); } else { E('rForza').hidden=true; E('rStato').textContent='In pausa: prossima registrazione tra'; E('rTempo').textContent=mm(m+999); return; } }
   /* con le ripetizioni, dopo 60 secondi parte comunque */
   if(reg.fase==='attesa'){ if(segnaleOk()||(reg.fatte.length&&ora()-reg.da>60000)) partiReg(); else { E('rForza').hidden=false; E('rStato').textContent='Attendo il segnale pulito, poi parto da sola'; E('rTempo').textContent=mm(reg.dur*1000); } return; }
-  E('rForza').hidden=true; E('rStato').textContent='Registro'; E('rTempo').textContent=mm((reg.dur-reg.corrente.mv.length/ECG_HZ)*1000+999);
+  E('rForza').hidden=true; const resta=reg.dur-reg.corrente.mv.length/ECG_HZ; E('rStato').textContent=reg.fine?'Tempo raggiunto: tocca Termina quando vuoi':'Registro'; E('rTempo').textContent=reg.fine?'+'+mm(-resta*1000):mm(resta*1000+999);
 }
 function finisciReg(avviso){
   const r=reg; reg=null; if(!r) return; segnaleUI(); if(r.fase==='reg'&&!r.fatte.includes(r.corrente)&&r.corrente.mv.length>=10*ECG_HZ) r.fatte.push(r.corrente);
   if(!r.fatte.length){ passo(2); E('sErr').textContent='Nessun tracciato: servono almeno 10 secondi di registrazione'; return; }
-  prepara(r); mostraEcg(r,avviso); salvaEcg(r);
+  prepara(r); if(collegata&&(!mis||!mis.finita)){ r.misura=null; attesaHrv=r; } mostraEcg(r,avviso); salvaEcg(r); if(sAuto){ scritture++; setTimeout(()=>{ suSport(r); scritture--; },50); } notaHrv();
 }
 E('termina').onclick=()=>finisciReg();
+let attesaHrv=null;
+function notaHrv(){ if(attesaHrv&&pronto===attesaHrv&&!E('p4').hidden) E('fMsg').textContent=mis&&mis.attivo?'HRV in sottofondo: mancano '+mm(DURATA-Math.min(DURATA,mis.attivo))+', poi entra nel PDF':'HRV in sottofondo: attende il segnale pulito'; }
+function hrvPronta(){ const r=attesaHrv; if(!r) return; attesaHrv=null; if(!ultimaMisura) return; r.misura={...ultimaMisura,rr:null,ecg:null}; r.pdf=null; r.pagine=null; salvaEcg(r); sportUsa('readonly',s=>s.getKey(r.id)).then(k=>{ if(sAuto||k!==undefined) suSport(r); }).catch(()=>{}); if(pronto===r) E('fMsg').textContent='HRV completa: ora è nel PDF. Se lo avevi già salvato, salvalo di nuovo.'; }
 function prepara(r){ r.misura=ultimaMisura?{...ultimaMisura,rr:null,ecg:null}:null; r.utente=utente; r.lo=lo(); r.hi=hi(); r.file=nomePdf(r); }
-function mostraEcg(r,avviso){ pronto=r; E('fNome').textContent=r.file; E('fConf').hidden=true; E('fRiga').textContent=(avviso?avviso+' ':'')+dettaglio(r); E('fMsg').textContent=''; passo(4); }
+function mostraEcg(r,avviso){ pronto=r; E('fNome').textContent=r.file; E('fConf').hidden=true; E('fRiga').textContent=(avviso?avviso+' ':'')+dettaglio(r); E('fMsg').textContent=''; sportStato(r); vaiOk=''; E('fVaiMsg').textContent=''; passo(4); }
+
+/* ---------- Copia in 4mySports ---------- */
+let sAuto=false;
+function datiDb(){ return new Promise((ok,no)=>{ const q=indexedDB.open('4my_dati',1); q.onupgradeneeded=()=>q.result.createObjectStore('dati'); q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); }); }
+async function datiUsa(modo,f){ const db=await datiDb(); try{ return await new Promise((ok,no)=>{ const tx=db.transaction('dati',modo), q=f(tx.objectStore('dati')); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error); }); }finally{ db.close(); } }
+async function sportUsa(modo,f){ const db=await new Promise((ok,no)=>{ const q=indexedDB.open('4my_archivio',1); q.onupgradeneeded=()=>{ for(const s of ['corse','misure']) if(!q.result.objectStoreNames.contains(s)) q.result.createObjectStore(s,{keyPath:'id'}); }; q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); });
+  try{ return await new Promise((ok,no)=>{ const tx=db.transaction('misure',modo), q=f(tx.objectStore('misure')); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error); }); }finally{ db.close(); } }
+function sportTasto(si){ E('fSport').textContent=si?'✓ Salvato su 4mySports':'Salva su 4mySports'; E('fSport').disabled=si; }
+async function sportStato(r){ sportTasto(false); if(!r.id) return; try{ const k=await sportUsa('readonly',s=>s.getKey(r.id)); if(pronto===r) sportTasto(k!==undefined); }catch(e){} }
+async function suSport(r){
+  scritture++; try{
+    let b=r.byte; if(!b){ const c={...r}; b=creaPdf(c); }
+    const fc=r.byte?[]:r.fatte.flatMap(q=>q.fc.map(v=>typeof v==='number'?v:v.fc)).filter(v=>v>0), m=r.misura;
+    const o={id:r.id,formato:'4my-ecg',inizio:new Date(r.byte?r.inizio:r.fatte[0].inizio).toISOString(),file:r.file,byte:b,durataSec:r.byte?null:r.fatte.reduce((s,q)=>s+q.mv.length/ECG_HZ,0),tracciati:r.byte?null:r.fatte.length,fcMedia:fc.length?fc.reduce((x,y)=>x+y,0)/fc.length:null,rmssd:m?m.rmssd:null,sdnn:m?m.sdnn:null};
+    await sportUsa('readwrite',s=>{ s.put(o); }); if(pronto===r) sportTasto(true); return true;
+  }catch(e){ if(pronto===r) E('fMsg').textContent='Non salvato su 4mySports: tocca Salva su 4mySports'; return false; }finally{ scritture--; }
+}
+let vaiOk='', scritture=0;
+E('fVai').querySelectorAll('button').forEach(b=>b.onclick=async()=>{ const u=b.dataset.u;
+  if(attesaHrv&&mis&&!mis.finita&&vaiOk!==u){ vaiOk=u; E('fVaiMsg').textContent='HRV non finita: se esci si ferma. Il tracciato resta salvato. Tocca di nuovo per uscire.'; return; }
+  for(let i=0;i<60&&scritture;i++) await new Promise(q=>setTimeout(q,50)); location.href=u; });
+E('fSport').onclick=()=>{ if(pronto) suSport(pronto); };
+const segnaAuto=()=>{ E('fAuto').checked=E('hAuto').checked=sAuto; };
+for(const id of ['fAuto','hAuto']) E(id).onchange=()=>{ sAuto=E(id).checked; segnaAuto(); datiUsa('readwrite',s=>{ s.put(sAuto,'ecgSport'); }).catch(()=>{ E('fMsg').textContent='Scelta non salvata'; messaggio('Scelta non salvata'); });
+  if(sAuto){ if(pronto&&id==='fAuto') suSport(pronto); if(ultimaMisura&&!salvata) salvaHrv(); } };
+datiUsa('readonly',s=>s.get('ecgSport')).then(v=>{ sAuto=v===true; segnaAuto(); }).catch(()=>{});
+
+/* nome, nascita e sesso anche nella memoria grande: quella piccola può essere piena */
+datiUsa('readonly',s=>s.get('ecgDur')).then(v=>{ if([10,30,60,210,300].includes(v)) dur=v; }).catch(()=>{});
+datiUsa('readonly',s=>s.get('utente')).then(v=>{ if(!utente&&v) utente=v; else if(utente&&!v) return datiUsa('readwrite',s=>{ s.put(utente,'utente'); }); }).catch(()=>{});
 
 /* ---------- Elenco degli ECG salvati nell'app ---------- */
 const dettaglio=r=>r.byte?'Aggiunto da File':r.rip?r.fatte.length+(r.fatte.length===1?' tracciato':' tracciati')+' da '+dTesto(r.dur)+', ogni '+r.rip/60+' minuti':dTesto(Math.round(r.fatte[0].mv.length/ECG_HZ));
 let eDb=null, eElenco=[];
 function ecgDb(){ return eDb||(eDb=new Promise((ok,no)=>{ const q=indexedDB.open('4my_ecg',1); q.onupgradeneeded=()=>q.result.createObjectStore('ecg',{keyPath:'id'}); q.onsuccess=()=>ok(q.result); q.onerror=()=>{ eDb=null; no(q.error); }; })); }
 async function ecgUsa(modo,f){ const db=await ecgDb(); return new Promise((ok,no)=>{ const tx=db.transaction('ecg',modo), q=f(tx.objectStore('ecg')); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error||new Error('non salvato')); }); }
-async function salvaEcg(r){
+async function salvaEcg(r){ scritture++; try{ return await scriviEcg(r); }finally{ scritture--; } }
+async function scriviEcg(r){
   const id=r.byte?r.file:'ecg-'+r.fatte[0].inizio; r.id=id;
   const o=r.byte?{id,file:r.file,inizio:r.inizio,byte:r.byte}:{id,file:r.file,inizio:r.fatte[0].inizio,dur:r.dur,rip:r.rip,fascia:r.fascia,batteria:r.batteria,utente:r.utente,lo:r.lo,hi:r.hi,misura:r.misura,fatte:r.fatte.map(q=>({inizio:q.inizio,mv:q.mv,rr:q.rr,fc:q.fc,dist:q.dist}))};
   try{ await ecgUsa('readwrite',s=>{ s.put(o); }); if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); await elencaEcg(); return true; }
@@ -505,11 +567,11 @@ async function salvaEcg(r){
 async function elencaEcg(){
   const L=E('eLista'); try{ eElenco=(await ecgUsa('readonly',s=>s.getAll())).sort((a,b)=>b.inizio-a.inizio); }catch(e){ E('eMsg').textContent='Elenco non disponibile in questo browser'; return; }
   E('eQuanti').textContent=eElenco.length||''; L.textContent=''; if(!eElenco.length){ const d=document.createElement('div'); d.style.padding='12px'; d.textContent='Nessun ECG. Quelli nuovi compaiono qui da soli.'; L.append(d); }
-  for(const o of eElenco){ const b=document.createElement('button'), t=document.createElement('b'), n=document.createElement('span'); t.textContent=new Date(o.inizio).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+', '+oraMin(o.inizio)+(o.byte?'':o.rip?' · '+o.fatte.length+' tracciati':' · '+dTesto(Math.round(o.fatte[0].mv.length/ECG_HZ))); n.textContent=o.file; b.append(t,n); b.onclick=()=>mostraEcg(o); L.append(b); }
+  for(const o of eElenco){ const b=document.createElement('button'); b.textContent=(o===eElenco[0]?'Ultimo: ':'')+new Date(o.inizio).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+', '+oraMin(o.inizio)+(o.byte?' · da File':o.rip?' · '+o.fatte.length+' tracciati':' · '+dCorto(Math.round(o.fatte[0].mv.length/ECG_HZ))); b.setAttribute('aria-label',o.file); b.onclick=()=>mostraEcg(o); L.append(b); }
 }
 function leggiPdf(b,nome){ /* solo i PDF creati da 4myHeart */
   let t=''; for(let i=0;i<b.length;i+=8192) t+=String.fromCharCode(...b.subarray(i,i+8192));
-  const m=/^ECG-.*?(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(?:[^\d][^.]*)?\.pdf$/i.exec(nome), mis=[...t.matchAll(/\/MediaBox\[0 0 (\S+) ([^\]]+)\]/g)], cont=[...t.matchAll(/\nstream\n([\s\S]*?)\nendstream/g)], K=25.4/72;
+  let m=/^ECG-.*?(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(?:[^\d][^.]*)?\.pdf$/i.exec(nome); const n=/^(\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)-ECG-.*\.pdf$/i.exec(nome); if(n) m=[0,'20'+n[1],...n.slice(2)]; const mis=[...t.matchAll(/\/MediaBox\[0 0 (\S+) ([^\]]+)\]/g)], cont=[...t.matchAll(/\nstream\n([\s\S]*?)\nendstream/g)], K=25.4/72;
   if(!m||!mis.length||mis.length!==cont.length) throw new Error('non è un ECG di 4myHeart'); return {inizio:new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime(),pagine:cont.map((q,i)=>({w:mis[i][1]*K,h:mis[i][2]*K,c:q[1].split('\n')}))};
 }
 E('eAgg').onclick=()=>{ E('eFile').value=''; E('eFile').click(); };
@@ -519,8 +581,8 @@ E('fEli').onclick=()=>{ E('fConf').hidden=false; E('fConf').scrollIntoView({bloc
 E('fSi').onclick=async()=>{ try{ await ecgUsa('readwrite',s=>{ s.delete(pronto.id); }); pronto=null; await elencaEcg(); passo(0); E('eMsg').textContent='ECG eliminato'; }catch(e){ E('fMsg').textContent='Non eliminato'; } };
 E('dSi').onclick=()=>{ E('domanda').hidden=true; };
 E('dNo').onclick=()=>{ if(reg&&reg.fase==='reg') reg.fase='fine'; finisciReg(); };
-function regInterrotta(){ if(reg) finisciReg('Fascia scollegata.'); }
-const nomePdf=r=>{ const t=r.fatte[0].inizio; return 'ECG-'+r.utente.nome.replace(/[^\p{L}\d]+/gu,'_')+'-'+r.utente.nascita+'-'+r.utente.sesso+'-'+giorno(t)+'-'+oraMin(t).replace(':','')+'.pdf'; };
+function regInterrotta(){ if(reg) finisciReg('Fascia scollegata.'); attesaHrv=null; }
+const nomePdf=r=>{ const t=r.fatte[0].inizio; return giorno(t).slice(2)+'-'+oraMin(t).replace(':','')+'-ECG-'+r.utente.nome.replace(/[^\p{L}\d]+/gu,'_')+'.pdf'; };
 
 /* ---------- Stime PR, QRS, QT sul battito medio ---------- */
 function mediana(a){ const b=[...a].sort((x,y)=>x-y); return b.length?b[b.length>>1]:0; }
@@ -590,13 +652,14 @@ function creaPdf(r){
     const testa=p=>{ T(10,14,chi,15,true,'l','#000000',250); T(287,14,'Pagina '+p+' di '+tot,10,false,'r'); if(DEMO) T(10,20.5,SIM,11,true,'l','#B00020'); T(287,20.5,NOMED,11,true,'r'); linea([[10,23],[287,23]],0.35); };
     pag(297,210); testa(1); box(10,27,135,80,'Numeri dell\'ECG');
     [['Frequenza media',a?a.fc+' bpm':'--','misurato'],['FC minima - massima',a?a.min+' - '+a.max+' bpm':'--','misurato'],['RR medio',a?a.rr+' ms':'--','misurato'],['PR',ms(s.pr),'stima'],['QRS',ms(s.qrs),'stima'],['QT',ms(s.qt),'stima'],['QTc (Bazett)',ms(s.qtc),'stima'],['Asse P, QRS, T','non misurabile','1 derivazione']].forEach((v,i)=>{ const y=42+i*8; T(14,y,v[0],12); T(100,y,v[1],13,true,'r'); T(141,y,v[2],10.5,false,'r'); if(i<7) linea([[14,y+2.6],[141,y+2.6]],0.1,'#999999'); });
-    box(152,27,135,80,'HRV, misura di 3 minuti'); const m=r.misura;
+    box(152,27,135,80,'HRV, misura di 3 minuti'+(r.misura?', ore '+oraMin(r.misura.inizio):'')); const m=r.misura;
     const br=(y,t,v,un,k,L)=>{ T(156,y,t,12); T(283,y,v.toLocaleString('it-IT')+' '+un,13,true,'r'); const w=127/k.length; k.forEach((z,i)=>rett(156+i*w,y+5,w-0.6,4,z)); let i=0; while(i<k.length-1&&v>=L[i+1]) i++; const x=156+w*(i+Math.min(1,(v-L[i])/(L[i+1]-L[i]))); c.push('0 0 0 rg '+P(x,y+5)+' m '+P(x-2,y+2)+' l '+P(x+2,y+2)+' l f'); L.slice(1,-1).forEach((z,j)=>T(156+(j+1)*w,y+13,z,10,false,'c')); };
     if(m){ br(43,'RMSSD',Math.round(m.rmssd),'ms',K5,P5); br(64,'SDNN',Math.round(m.sdnn),'ms',K3,[0,32,93,150]); br(85,'RR scartati',m.rrScartatiPerc,'%',['#3DDC67','#FF6060'],[0,SOGLIA_SCARTI,10]); if(m.hrvPocoAffidabile) T(156,104.5,'HRV POCO AFFIDABILE: troppi RR scartati.',12,true,'l','#B00020'); } else T(156,45,'Misura di 3 minuti non completata.',12);
     box(10,112,135,60,'Frequenza cardiaca e zone'); T(14,126,'FC a riposo '+r.lo+' bpm   ·   FC max '+r.hi+' bpm   ·   Riserva '+(r.hi-r.lo)+' bpm',11.5);
     const l=p=>Math.round(r.lo+(r.hi-r.lo)*p/100), F=['sotto '+l(60),l(60)+'-'+l(70),l(70)+'-'+l(80),l(80)+'-'+l(90),'da '+l(90)]; F.forEach((t,i)=>{ const x=14+i*25.4; rett(x,131,24.6,10,COLORI[i]); T(x+12.3,137.8,'Z'+(i+1),13,true,'c','#FFFFFF'); T(x+12.3,147,t,11,false,'c'); });
     const zn=a?'Z'+(a.fc<l(60)?1:a.fc<l(70)?2:a.fc<l(80)?3:a.fc<l(90)?4:5):'--'; T(14,157,'Battiti nel tracciato: '+(a?a.battiti:'--')+'   ·   Zona durante l\'ECG: '+zn+'   ·   Disturbato: '+q.dist+' s',11.5,false,'l','#000000',127);
-    if(q.dist) T(10,193,'Segnale disturbato per '+q.dist+' secondi: PR, QRS, QT e QTc sono meno affidabili.',11,true,'l','#B00020');
+    const perso=Math.round(q.mv.filter(v=>v===null).length/ECG_HZ);
+    if(q.dist||perso) T(10,193,(perso?'Fascia scollegata per '+perso+' secondi: in quel punto il tracciato è vuoto. ':'')+(q.dist?'Segnale disturbato per '+q.dist+' secondi: PR, QRS, QT e QTc sono meno affidabili.':''),perso&&q.dist?9.5:11,true,'l','#B00020');
     T(14,166,'Fascia: '+r.fascia+'   ·   Batteria '+r.batteria+'   ·   '+ECG_HZ+' campioni al secondo',11.5,false,'l','#000000',127);
     box(152,112,135,60,'RR, battito per battito (ms)'); const z=q.rr.map(v=>v.rr); if(z.length>1){ let mi=Math.floor(Math.min(...z)/10)*10, ma=Math.ceil(Math.max(...z)/10)*10; if(ma-mi<100){ const k=(ma+mi)/2; mi=k-50; ma=k+50; } const Y=v=>164-(v-mi)/(ma-mi)*36; for(const v of [mi,(mi+ma)/2,ma]){ T(156,Y(v)+1.3,Math.round(v),10); linea([[168,Y(v)],[283,Y(v)]],0.1,'#999999'); } linea(z.map((v,i)=>[169+i*113/(z.length-1),Y(v)]),0.45,'#B36B00'); }
     T(10,181,'Misurato: valore ricavato dai battiti inviati dalla fascia. Stima: valore calcolato dall\'app sul tracciato, da controllare con il righello da pagina 2.',10.5);
@@ -696,18 +759,29 @@ function pulisci(){
   E('collega').textContent='Collega fascia'; E('batteria').textContent='--'; E('rr').textContent='--'; statoEcg('○ Fermo'); E('rSegn').textContent=''; segnaleUI(); trasmette(); mostraFC(); graficoRR(); tela('cEcg');
   if(blocco){ blocco.release().catch(()=>{}); blocco=null; }
 }
-function persa(dev){
-  if(dev!==fascia) return; regInterrotta(); const tieni=mis&&mis.finita&&ultimaMisura; pulisci(); fascia=null; stato('Non collegata');
+function persa(dev,voluta){
+  if(dev!==fascia) return;
+  if(!voluta&&collegata){ if(reg&&reg.fase==='reg') reg.buco=ultimoEcg||ora(); if(reg) reg.senza=ora(); if(mis) mis.stacco=true; pulisci(); stato('Fascia non collegata: attendere qualche secondo…','no'); if(!E('p2').hidden) passo2(); ritenta(dev); return; }
+  regInterrotta(); const tieni=mis&&mis.finita&&ultimaMisura; pulisci(); fascia=null; stato('Non collegata');
   if(!E('p2').hidden) passo2();
   if(!tieni){ const aMeta=!!mis; azzera(); messaggio(aMeta?'Fascia scollegata: misura interrotta':'Collega la fascia per iniziare'); }
+}
+async function ritenta(dev){ /* prova finché si registra, altrimenti per un minuto */
+  const da=ora(), g=giro;
+  while(fascia===dev&&!collegata&&g===giro&&(reg||ora()-da<60000)){
+    try{ await Promise.race([aggancia(dev,true),new Promise((_,no)=>setTimeout(()=>no(new Error('tempo')),8000))]); if(collegata) return; }catch(e){}
+    if(fascia!==dev||collegata) return; if(giro!==g) return ritenta(dev);
+    await new Promise(q=>setTimeout(q,1000));
+  }
+  if(fascia===dev&&!collegata) persa(dev,true);
 }
 async function schermoAcceso(){ try{ if(collegata&&navigator.wakeLock&&!blocco){ blocco=await navigator.wakeLock.request('screen'); blocco.addEventListener('release',()=>{ blocco=null; }); } }catch(e){} }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ caricaFC(); schermoAcceso(); } });
 async function scollega(){
   const dev=fascia; if(!dev) return;
   if(ctrlPMD&&haECG) try{ await Promise.race([scrivi(ctrlPMD,new Uint8Array([3,0])),new Promise(r=>setTimeout(r,800))]); }catch(e){}
-  try{ dev.gatt.disconnect(); }catch(e){}
-  persa(dev);
+  collegata=false; try{ dev.gatt.disconnect(); }catch(e){}
+  persa(dev,true);
 }
 async function collega(tutte){
   if(!navigator.bluetooth){ stato('Bluetooth non disponibile: apri la pagina in Bluefy','no'); return; }
@@ -715,24 +789,23 @@ async function collega(tutte){
   try{ dev=await navigator.bluetooth.requestDevice(tutte?{acceptAllDevices:true,optionalServices:opz}:{filters:[{services:['heart_rate']}],optionalServices:opz}); }
   catch(e){ if(!collegata) stato('Nessuna fascia scelta'); return; }
   if(fascia) await scollega();
-  pulisci(); azzera(); const g=giro; fascia=dev; stato('Collegamento…','gi'); E('collega').disabled=E('altre').disabled=true;
-  try{
-    dev.addEventListener('gattserverdisconnected',()=>{ if(g===giro) persa(dev); });
-    const server=await dev.gatt.connect();
-    const hr=await (await server.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
-    hr.addEventListener('characteristicvaluechanged',ev=>{ if(g===giro) suBattito(ev); });
-    await hr.startNotifications(); if(g!==giro) return;
-    collegata=true; E('collega').textContent='Scollega fascia'; stato('✓ '+nome()+' collegata','ok'); trasmette(); messaggio('In attesa dei battiti');
-    setTimeout(()=>{ if(g===giro&&!haRR) messaggio('Non arrivano gli RR: senza RR niente HRV'); },15000);
-    schermoAcceso();
-    try{
-      const b=await (await server.getPrimaryService('battery_service')).getCharacteristic('battery_level');
-      const v=await b.readValue(); if(g===giro) E('batteria').textContent=v.getUint8(0)+'%';
-    }catch(e){}
-    if(g===giro) await avviaEcg(server,g);
-  }catch(e){
-    if(g===giro){ try{ dev.gatt.disconnect(); }catch(x){} pulisci(); fascia=null; stato('Collegamento non riuscito: riprova','no'); messaggio('Collega la fascia per iniziare'); }
-  }finally{ E('collega').disabled=E('altre').disabled=false; }
+  pulisci(); azzera(); fascia=dev; stato('Collegamento…','gi'); E('collega').disabled=E('altre').disabled=true;
+  try{ await aggancia(dev,false); }
+  catch(e){ if(fascia===dev&&!collegata){ try{ dev.gatt.disconnect(); }catch(x){} pulisci(); fascia=null; stato('Collegamento non riuscito: riprova','no'); messaggio('Collega la fascia per iniziare'); } }
+  finally{ E('collega').disabled=E('altre').disabled=false; }
+}
+async function aggancia(dev,dinuovo){
+  const g=giro, vivo=()=>g===giro&&fascia===dev;
+  if(!dev.ascolta4my){ dev.ascolta4my=true; dev.addEventListener('gattserverdisconnected',()=>{ if(collegata) persa(dev); }); }
+  const server=await dev.gatt.connect();
+  const hr=await (await server.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+  hr.addEventListener('characteristicvaluechanged',ev=>{ if(vivo()&&collegata) suBattito(ev); });
+  await hr.startNotifications(); if(!vivo()||collegata) return;
+  collegata=true; if(reg) reg.senza=0; E('collega').textContent='Scollega fascia'; stato('✓ '+nome()+' collegata','ok'); trasmette(); if(!dinuovo) messaggio('In attesa dei battiti'); if(!E('p2').hidden) passo2();
+  setTimeout(()=>{ if(vivo()&&!haRR) messaggio('Non arrivano gli RR: senza RR niente HRV'); },15000);
+  schermoAcceso();
+  try{ const b=await (await server.getPrimaryService('battery_service')).getCharacteristic('battery_level'); const v=await b.readValue(); if(vivo()) E('batteria').textContent=v.getUint8(0)+'%'; }catch(e){}
+  if(vivo()) await avviaEcg(server,g);
 }
 E('collega').onclick=()=>collegata?scollega():collega(false);
 E('altre').onclick=()=>collega(true);

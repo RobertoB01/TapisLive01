@@ -24,6 +24,8 @@ button:active{background:#333}button[aria-pressed=true]{background:#3a3a3a;color
 .b{border:2px solid #fff;border-radius:14px;padding:8px 12px;margin-top:8px}.due .b{margin-top:0}
 #msg{min-height:24px;margin-top:8px;color:#6BFF8E}#msg.no{color:#FF8080}
 canvas{width:100%;height:170px;display:block}
+.att{min-height:0;border-radius:12px;padding:7px 10px;margin-top:7px}.att b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.att .riga{display:flex;justify-content:space-between;gap:8px;font-size:14px;white-space:nowrap}.att .da{font-size:14px}.att .val{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px}.att .n{font-size:18px;white-space:nowrap}.att .e{font-size:13px;white-space:nowrap}
+#msg:empty{min-height:0;margin-top:0}
 </style>
 </head>
 <body><main>
@@ -40,14 +42,16 @@ canvas{width:100%;height:170px;display:block}
 </div>
 <div id="scheda" hidden>
   <button id="torna">‹ Torna all'elenco</button>
-  <div id="sTit" style="font-size:21px;font-weight:700;margin-top:12px"></div><div id="sData"></div><div id="sDa" class="da"></div>
+  <div id="sTit" style="font-size:21px;font-weight:700;margin-top:12px"></div><div id="sData"></div><div id="sDa" class="da"></div><div id="sFile" style="overflow-wrap:anywhere"></div>
   <div class="due" id="sNum" style="margin-top:10px"></div>
   <div id="sGraf"></div>
+  <button id="sPdf" style="margin-top:12px" hidden>Apri PDF</button>
   <div class="due" style="margin-top:12px"><button id="sCond">Condividi JSON</button><button id="sEli">Elimina</button></div>
   <div id="sCon" class="b" style="border-color:#FF8080" hidden><div id="sConT"></div><div class="due" style="margin-top:8px"><button id="sConSi">Elimina</button><button id="sConNo">Annulla</button></div></div>
   <div id="sMsg" role="status" style="min-height:24px;margin-top:8px"></div>
 </div>
-<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.1</div>
+<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.2</div>
+<div id="vista" role="dialog" aria-modal="true" aria-label="PDF dell'ECG" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="due" style="margin:8px 0"><button data-z="1">Pagina intera</button><button data-z="3">Ingrandisci</button></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
 </main>
 <script>
 'use strict';
@@ -63,6 +67,7 @@ async function usa(s,modo,f){ const db=await archivio(); try{ return await new P
 /* ---------- elenco ---------- */
 const num=v=>typeof v==='number'&&isFinite(v)?v:null;
 function vista(o,s){
+  if(o.formato==='4my-ecg') return {o,s,tipo:'cuore',ecg:true,inizio:Date.parse(o.inizio)||0,nome:'ECG',da:'4myHeart',dur:num(o.durataSec)};
   if(s==='misure') return {o,s,tipo:'cuore',inizio:Date.parse(o.inizio)||0,nome:'Misura HRV',da:'4myHeart',dur:num(o.durataSec)};
   const r=o.riepilogo||{}; return {o,s,tipo:'corsa',inizio:num(o.inizio_ms)||Date.parse(o.inizio)||0,nome:(o.nickname?o.nickname+' · ':'')+(o.titolo||'Corsa'),da:o.origine||o.app||'file',dur:num(r.durata_s),km:num(r.distanza_km),vm:num(r.velocita_media_kmh),fc:num(r.fc_media_bpm)};
 }
@@ -80,17 +85,21 @@ function mostra(){
   E('filtri').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filtro));
   const l=E('lista'), v=tutte.filter(a=>!filtro||a.tipo===filtro); l.textContent='';
   if(!v.length){ el(l,'b',tutte.length?'Nessuna attività di questo tipo.':'Salva una corsa da Tapis live, una misura da 4myHeart o carica un file.').style.marginTop='10px'; return; }
-  for(const a of v){ const b=el(l,'att',undefined,'button'); el(b,'',a.nome,'b'); el(b,'e',quando(a.inizio)); el(b,'da','Da: '+a.da); const g=el(b,'due'); g.style.marginTop='6px';
-    if(a.tipo==='cuore'){ dato(g,'RMSSD',nf(num(a.o.rmssd),0),'ms','#5CD6FF'); dato(g,'FC media',nf(num(a.o.fcMedia),0),'bpm','#FF8080'); }
-    else { dato(g,'Distanza',nf(a.km,2),'km'); dato(g,'Durata',tempo(a.dur)); dato(g,'Velocità media',nf(a.vm,1),'km/h','#5CD6FF'); dato(g,'FC media',nf(a.fc,0),'bpm','#FF8080'); }
+  for(const a of v){ const b=el(l,'att',undefined,'button'); el(b,'',a.nome,'b'); const h=el(b,'riga'); el(h,'',quando(a.inizio),'span'); el(h,'da',a.da,'span'); const g=el(b,'val');
+    if(a.ecg){ if(a.dur!==null){ dato(g,'Durata',tempo(a.dur)); dato(g,'FC media',nf(num(a.o.fcMedia),0),'bpm','#FF8080'); } else el(b,'e',a.o.file); }
+    else if(a.tipo==='cuore'){ dato(g,'RMSSD',nf(num(a.o.rmssd),0),'ms','#5CD6FF'); dato(g,'FC media',nf(num(a.o.fcMedia),0),'bpm','#FF8080'); }
+    else { dato(g,'Distanza',nf(a.km,2),'km'); dato(g,'Durata',tempo(a.dur)); dato(g,'Vel. media',nf(a.vm,1),'km/h','#5CD6FF'); dato(g,'FC media',nf(a.fc,0),'bpm','#FF8080'); }
     b.onclick=()=>apri(a); }
 }
 function apri(a){
   aperta=a; E('elenco').hidden=true; E('scheda').hidden=false; scrollTo(0,0); E('sTit').textContent=a.nome; E('sData').textContent=quando(a.inizio); E('sDa').textContent='Da: '+a.da; E('sMsg').textContent=''; E('sCon').hidden=true;
   const n=E('sNum'), o=a.o, r=o.riepilogo||{}; n.textContent=''; const c=(e,v,u,k)=>{ if(v!=='--') dato(n,e,v,u,k).className='b'; };
-  if(a.tipo==='cuore'){ c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); c('SDNN',nf(num(o.sdnn),0),'ms','#5CD6FF'); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('Battiti',nf(num(o.battiti),0)); c('RR scartati',nf(num(o.rrScartatiPerc),1),'%'); c('Durata',tempo(a.dur)); }
+  E('sPdf').hidden=!a.ecg; E('sCond').textContent=a.ecg?'Condividi PDF':'Condividi JSON'; E('sFile').textContent=a.ecg?o.file:'';
+  if(a.ecg){ c('Durata',tempo(a.dur)); c('Tracciati',nf(num(o.tracciati),0)); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); c('SDNN',nf(num(o.sdnn),0),'ms','#5CD6FF'); }
+  else if(a.tipo==='cuore'){ c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); c('SDNN',nf(num(o.sdnn),0),'ms','#5CD6FF'); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('Battiti',nf(num(o.battiti),0)); c('RR scartati',nf(num(o.rrScartatiPerc),1),'%'); c('Durata',tempo(a.dur)); }
   else { c('Distanza',nf(a.km,2),'km'); c('Durata',tempo(a.dur)); c('Velocità media',nf(a.vm,1),'km/h','#5CD6FF'); c('Velocità max',nf(num(r.velocita_max_kmh),1),'km/h','#5CD6FF'); c('FC media',nf(a.fc,0),'bpm','#FF8080'); c('FC max',nf(num(r.fc_max_bpm),0),'bpm','#FF8080'); c('Ascesa totale',nf(num(r.ascesa_totale_m),0),'m'); c('HRV (RMSSD)',nf(num(r.hrv_rmssd_ms),0),'ms','#5CD6FF'); }
   const g=E('sGraf'), d=o.dati||{}; g.textContent='';
+  if(a.ecg) return;
   if(a.tipo==='cuore'){ const q=(o.rr||[]).filter(v=>!v.sospetto); grafico(g,'RR (ms)',q.map(v=>v.t/1000),q.map(v=>v.rr),'#FFD54A'); }
   else { grafico(g,'Frequenza cardiaca (bpm)',d.t,d.fc,'#FF8080'); grafico(g,'Velocità (km/h)',d.t,d.velocita,'#5CD6FF'); }
 }
@@ -176,13 +185,39 @@ function menu(v){ E('menu').hidden=!v; E('carica').textContent='Carica file '+(v
 E('carica').onclick=()=>menu(E('menu').hidden); E('file').onchange=()=>{ const f=[...E('file').files]; if(f.length) ricevi(f); };
 E('filtri').querySelectorAll('button').forEach(b=>b.onclick=()=>{ filtro=b.dataset.f; mostra(); });
 E('torna').onclick=()=>{ E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; carica(); };
-E('sEli').onclick=()=>{ E('sConT').textContent='Eliminare questa attività da 4mySports? Non si può annullare.'+(aperta.da==='Tapis live'?' L\'elenco Attività di Tapis live non cambia.':''); E('sCon').hidden=false; };
+E('sEli').onclick=()=>{ E('sConT').textContent='Eliminare questa attività da 4mySports? Non si può annullare.'+(aperta.da==='Tapis live'?' L\'elenco Attività di Tapis live non cambia.':aperta.ecg?' L\'elenco di 4myHeart non cambia.':''); E('sCon').hidden=false; };
 E('sConNo').onclick=()=>{ E('sCon').hidden=true; };
 E('sConSi').onclick=async()=>{ try{ await usa(aperta.s,'readwrite',s=>{ s.delete(aperta.o.id); }); E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; await carica(); msg('Attività eliminata'); }catch(e){ E('sMsg').textContent='Non eliminata'; } };
 E('sCond').onclick=async()=>{
+  if(aperta.ecg){ const f=new File([aperta.o.byte],aperta.o.file,{type:'application/pdf'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; } } const u=URL.createObjectURL(f), a=el(document.body,'',undefined,'a'); a.href=u; a.download=f.name; a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); return; }
   const d=new Date(aperta.inizio), p=n=>String(n).padStart(2,'0'), n='4mySports-'+(d.getFullYear()%100)+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json', t=JSON.stringify(aperta.o);
   for(const m of ['application/json','text/plain']){ const f=new File([t],n,{type:m}); if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; break; } } }
   const u=URL.createObjectURL(new Blob([t],{type:'application/json'})), a=el(document.body,'',undefined,'a'); a.href=u; a.download=n; a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); };
+/* ---------- PDF degli ECG ---------- */
+function leggiPdf(b,nome){ /* solo i PDF creati da 4myHeart */
+  let t=''; for(let i=0;i<b.length;i+=8192) t+=String.fromCharCode(...b.subarray(i,i+8192));
+  let m=/^ECG-.*?(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(?:[^\d][^.]*)?\.pdf$/i.exec(nome); const n=/^(\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)-ECG-.*\.pdf$/i.exec(nome); if(n) m=[0,'20'+n[1],...n.slice(2)]; const mis=[...t.matchAll(/\/MediaBox\[0 0 (\S+) ([^\]]+)\]/g)], cont=[...t.matchAll(/\nstream\n([\s\S]*?)\nendstream/g)], K=25.4/72;
+  if(!m||!mis.length||mis.length!==cont.length) throw new Error('non è un ECG di 4myHeart'); return {inizio:new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime(),pagine:cont.map((q,i)=>({w:mis[i][1]*K,h:mis[i][2]*K,c:q[1].split('\n')}))};
+}
+function mostraPagine(pp){
+  const q=E('vPag'); q.textContent=''; E('vNome').textContent=aperta.o.file; E('vista').hidden=false; E('vista').scrollTop=0;
+  pp.forEach((p,i)=>{
+    const MM=72/25.4, k=1800/(p.w*MM), c=document.createElement('canvas'); c.width=1800; c.height=Math.round(p.h*MM*k); c.style.cssText='width:100%;background:#fff;margin-bottom:10px'; c.setAttribute('role','img'); c.setAttribute('aria-label','Pagina '+(i+1)); q.append(c);
+    const x=c.getContext('2d'), H=c.height, X=v=>v*k, Y=v=>H-v*k, col=a=>'rgb('+a.map(v=>Math.round(v*255)).join(',')+')'; x.fillStyle='#fff'; x.fillRect(0,0,c.width,H);
+    for(const o of p.c){
+      const t=/^BT \/([RB]) (\S+) Tf (\S+) (\S+) (\S+) rg (\S+) (\S+) Td \((.*)\) Tj ET$/.exec(o);
+      if(t){ x.font=(t[1]==='B'?'bold ':'')+(t[2]*k)+'px Helvetica, Arial, sans-serif'; x.fillStyle=col([+t[3],+t[4],+t[5]]); x.fillText(t[8].replace(/\\(.)/g,'$1'),X(+t[6]),Y(+t[7])); continue; }
+      let s=[]; x.beginPath();
+      for(const w of o.split(' ')){ if(w!==''&&!isNaN(w)){ s.push(+w); continue; }
+        if(w==='RG') x.strokeStyle=col(s); else if(w==='rg') x.fillStyle=col(s); else if(w==='w') x.lineWidth=s[0]*k; else if(w==='j') x.lineJoin='round'; else if(w==='m') x.moveTo(X(s[0]),Y(s[1])); else if(w==='l') x.lineTo(X(s[0]),Y(s[1])); else if(w==='re') x.rect(X(s[0]),Y(s[1]+s[3]),s[2]*k,s[3]*k); else if(w==='f') x.fill(); else if(w==='S') x.stroke();
+        s=[]; }
+    }
+  }); zoomPagine(1);
+}
+function zoomPagine(z){ E('vPag').style.width=z*100+'%'; E('vZoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===z)); }
+E('vZoom').querySelectorAll('button').forEach(b=>b.onclick=()=>zoomPagine(+b.dataset.z)); E('vChiudi').onclick=()=>{ E('vista').hidden=true; E('vPag').textContent=''; };
+
+E('sPdf').onclick=()=>{ try{ mostraPagine(leggiPdf(aperta.o.byte,aperta.o.file).pagine); }catch(e){ E('sMsg').textContent='PDF non leggibile: '+e.message; } };
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!aperta&&E('doppio').hidden&&!E('carica').disabled) carica(); });
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 carica();

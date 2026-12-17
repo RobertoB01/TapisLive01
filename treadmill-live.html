@@ -97,11 +97,14 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 #rcv .cell{min-width:0}
 #tm,#ds{font-size:clamp(26px,min(9.8vw,5.8vh),64px)!important}
 #ds+.unit{font-size:clamp(14px,2.6vh,22px)!important}
+.nav4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}.nav4 a{display:flex;align-items:center;justify-content:center;min-height:46px;border:2px solid #8a8a8a;border-radius:10px;background:#1c1c1c;color:#fff;text-decoration:none;font-size:19px;font-weight:600}
+@media print{.nav4{display:none}}
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v19e</h1>
+<h1 id="ttl">Tapis live · v19f</h1>
 <div id="top">
+<nav class="nav4" aria-label="Altre app"><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a></nav>
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi. Il nome comprende anche data, ora, tipo di corsa e distanza.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
   <div class="grid" style="gap:8px;margin:6px 0">
     <div class="cell"><label class="lab" for="sx">Sesso</label><select id="sx" class="sel"></select></div>
@@ -166,6 +169,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 
 <div id="res" class="hide">
   <h1>Riepilogo</h1>
+  <nav class="nav4" aria-label="Altre app"><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a></nav>
   <div><span class="nb" style="margin-top:4px">N. 1</span></div>
   <div class="lab" id="rdate"></div>
   <div id="rnk" style="margin-bottom:6px"><span id="rnkn" style="display:inline-block;font-size:17px;font-weight:700;border:2px solid #fff;border-radius:8px;padding:4px 10px"></span></div>
@@ -1079,7 +1083,7 @@ function hrvJ(h){return h?{rmssd_ms:h.rm===null?null:Math.round(h.rm*10)/10,rr_t
 function rrJ(R){var RF=R.rr;if(!RF)return null;return {descrizione:"intervalli RR in ms con il momento in secondi dall'Avvia, la fase (corsa, pausa, recupero) e sospetto 1 se scartato dal filtro (scarto oltre il 20% dalla mediana dei vicini)",t_s:RF.at.map(function(x){return x===null||!runStart?null:Math.round((x-runStart)/100)/10}),ms:RF.v,fase:RF.ph,sospetto:RF.bad.map(function(b){return b?1:0})}}
 function jsonRun(){
   var R=lastR||{},r2=function(x,n){return x===null||x===undefined?null:Math.round(x*n)/n};
-  var o={app:"Tapis live",versione:"v19e",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
+  var o={app:"Tapis live",versione:"v19f",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
     impostazioni:{sesso:SX,fc_riposo_bpm:parseInt($("rs").value)||null,fc_max_bpm:parseInt($("mx").value)||null,critical_power_w:parseInt($("cp").value)||null,peso_kg:$("kg").value||null},
     riepilogo:{durata_s:r2(R.dur,1),distanza_km:r2(R.dist,1000),velocita_media_kmh:r2(R.vm,100),velocita_max_kmh:r2(R.vx,100),fc_media_bpm:r2(R.fcMed,10),fc_max_bpm:r2(R.fcMax,1),ascesa_totale_m:r2(R.salita,10),salita_totale_km:r2(R.salKm,1000),trimp:r2(R.trimp,10),hrv_rmssd_ms:r2(R.rmssd,10)},
     fascia:{nome:devName||null,rr_ricevuti:!!R.hasRR},

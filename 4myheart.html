@@ -43,12 +43,19 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
 @media (prefers-reduced-motion:reduce){.lamp{animation:none}}
 .dist{border-color:#FFA033;border-width:4px}
 #anello.spento path{opacity:.35}#anello.spento polygon{display:none}
+#eLista{height:204px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:2px solid #8a8a8a;border-radius:10px;margin-top:6px}
+#eLista button{display:block;height:68px;min-height:0;border:0;border-bottom:1px solid #8a8a8a;border-radius:0;text-align:left;padding:6px 10px;overflow:hidden}
+#eLista b{display:block;font-size:18px;white-space:nowrap}#eLista span{display:block;font-size:14px;color:#5CD6FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .ok{color:#6BFF8E}.no{color:#FF8080}.gi{color:#FFD54A}.az{color:#5CD6FF}
 </style>
 </head>
 <body>
 <main>
 <h1>4myHeart</h1>
+<section class="b" style="margin:0 0 8px"><div class="riga"><span>I tuoi ECG</span><span id="eQuanti"></span></div>
+  <div id="eLista" tabindex="0" aria-label="Elenco degli ECG, dal più recente"></div>
+  <button id="eAgg" style="margin-top:8px">Aggiungi ECG da File</button><input type="file" id="eFile" accept=".pdf,application/pdf" multiple hidden>
+  <div id="eMsg" role="status"></div></section>
 <nav class="nav" id="nav" aria-label="Altre app"><a href="treadmill-live.html">Tapis live</a><a href="4mysports.html">4mySports</a></nav>
 
 <section class="b">
@@ -105,7 +112,7 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
 
 <div class="g"><button id="salva" disabled>Salva in archivio</button><button id="condividi" disabled>Condividi</button></div>
 <div id="msg" role="status" style="margin-top:6px;min-height:22px;text-align:center">Collega la fascia per iniziare</div>
-<div style="font-size:13px;margin-top:14px">4myHeart non è uno strumento medico e non lo sostituisce. Versione 2.3</div>
+<div style="font-size:13px;margin-top:14px">4myHeart non è uno strumento medico e non lo sostituisce. Versione 2.4</div>
 </main>
 
 <div id="vista" role="dialog" aria-modal="true" aria-label="PDF dell'ECG" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="g" style="margin:8px 0"><button data-z="1">Pagina intera</button><button data-z="3">Ingrandisci</button></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
@@ -134,7 +141,9 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
     <div id="fRiga" class="az" style="margin-top:6px"></div>
     <div class="g"><button id="fSalva">Salva</button><button id="fStampa">Stampa</button><button id="fCond">Condividi</button><button id="fApri">Apri PDF</button></div>
     <div id="fMsg" role="status" style="min-height:26px;margin-top:8px"></div>
-    <button id="fNuovo">Nuovo ECG</button><button class="chiudi">Chiudi</button></div>
+    <button id="fNuovo">Nuovo ECG</button><button id="fEli">Elimina dall'elenco</button>
+    <div id="fConf" style="border:2px solid #FF8080;border-radius:10px;padding:8px 12px;margin-top:10px" hidden>Eliminare questo ECG dall'app? Non si può annullare. I PDF già salvati altrove restano.<div class="g"><button id="fSi">Sì, elimina</button><button id="fNo">Annulla</button></div></div>
+    <button class="chiudi">Chiudi</button></div>
 </div></div>
 
 <script>
@@ -463,7 +472,7 @@ function avviaReg(forza){
 }
 function suReg(nuovi){
   if(!reg||reg.fase!=='reg') return; const q=reg.corrente; for(const v of nuovi) q.mv.push(v===null?null:v/1000);
-  if(q.mv.length<reg.dur*ECG_HZ) return; q.mv.length=reg.dur*ECG_HZ; reg.fatte.push(q); E('rFatte').textContent=reg.fatte.length;
+  if(q.mv.length<reg.dur*ECG_HZ) return; q.mv.length=reg.dur*ECG_HZ; reg.fatte.push(q); if(reg.rip){ prepara(reg); salvaEcg(reg); } E('rFatte').textContent=reg.fatte.length;
   if(reg.rip){ reg.fase='pausa'; reg.prossima=q.inizio+reg.rip*1000; const k=righe(reg.dur), n=reg.fatte.length; if(Math.floor(n*k/RIGHE_FOGLIO)>Math.floor((n-1)*k/RIGHE_FOGLIO)){ E('dTesto').textContent='Foglio pieno: '+n+(n===1?' tracciato registrato.':' tracciati registrati.'); E('domanda').hidden=false; E('domanda').scrollIntoView({block:'center'}); } } else finisciReg();
 }
 function tempoReg(){
@@ -476,10 +485,38 @@ function tempoReg(){
 function finisciReg(avviso){
   const r=reg; reg=null; if(!r) return; segnaleUI(); if(r.fase==='reg'&&!r.fatte.includes(r.corrente)&&r.corrente.mv.length>=10*ECG_HZ) r.fatte.push(r.corrente);
   if(!r.fatte.length){ passo(2); E('sErr').textContent='Nessun tracciato: servono almeno 10 secondi di registrazione'; return; }
-  r.misura=ultimaMisura; r.utente=utente; r.lo=lo(); r.hi=hi(); pronto=r; r.file=nomePdf(r); E('fNome').textContent=r.file;
-  E('fRiga').textContent=(avviso?avviso+' ':'')+(r.fatte.length===1?'1 tracciato registrato':r.fatte.length+' tracciati registrati'); E('fMsg').textContent=''; passo(4);
+  prepara(r); mostraEcg(r,avviso); salvaEcg(r);
 }
 E('termina').onclick=()=>finisciReg();
+function prepara(r){ r.misura=ultimaMisura?{...ultimaMisura,rr:null,ecg:null}:null; r.utente=utente; r.lo=lo(); r.hi=hi(); r.file=nomePdf(r); }
+function mostraEcg(r,avviso){ pronto=r; E('fNome').textContent=r.file; E('fConf').hidden=true; E('fRiga').textContent=(avviso?avviso+' ':'')+dettaglio(r); E('fMsg').textContent=''; passo(4); }
+
+/* ---------- Elenco degli ECG salvati nell'app ---------- */
+const dettaglio=r=>r.byte?'Aggiunto da File':r.rip?r.fatte.length+(r.fatte.length===1?' tracciato':' tracciati')+' da '+dTesto(r.dur)+', ogni '+r.rip/60+' minuti':dTesto(Math.round(r.fatte[0].mv.length/ECG_HZ));
+let eDb=null, eElenco=[];
+function ecgDb(){ return eDb||(eDb=new Promise((ok,no)=>{ const q=indexedDB.open('4my_ecg',1); q.onupgradeneeded=()=>q.result.createObjectStore('ecg',{keyPath:'id'}); q.onsuccess=()=>ok(q.result); q.onerror=()=>{ eDb=null; no(q.error); }; })); }
+async function ecgUsa(modo,f){ const db=await ecgDb(); return new Promise((ok,no)=>{ const tx=db.transaction('ecg',modo), q=f(tx.objectStore('ecg')); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error||new Error('non salvato')); }); }
+async function salvaEcg(r){
+  const id=r.byte?r.file:'ecg-'+r.fatte[0].inizio; r.id=id;
+  const o=r.byte?{id,file:r.file,inizio:r.inizio,byte:r.byte}:{id,file:r.file,inizio:r.fatte[0].inizio,dur:r.dur,rip:r.rip,fascia:r.fascia,batteria:r.batteria,utente:r.utente,lo:r.lo,hi:r.hi,misura:r.misura,fatte:r.fatte.map(q=>({inizio:q.inizio,mv:q.mv,rr:q.rr,fc:q.fc,dist:q.dist}))};
+  try{ await ecgUsa('readwrite',s=>{ s.put(o); }); if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); await elencaEcg(); return true; }
+  catch(e){ E('fMsg').textContent='ECG non salvato nell\'elenco: usa Salva per tenere il PDF'; return false; }
+}
+async function elencaEcg(){
+  const L=E('eLista'); try{ eElenco=(await ecgUsa('readonly',s=>s.getAll())).sort((a,b)=>b.inizio-a.inizio); }catch(e){ E('eMsg').textContent='Elenco non disponibile in questo browser'; return; }
+  E('eQuanti').textContent=eElenco.length||''; L.textContent=''; if(!eElenco.length){ const d=document.createElement('div'); d.style.padding='12px'; d.textContent='Nessun ECG. Quelli nuovi compaiono qui da soli.'; L.append(d); }
+  for(const o of eElenco){ const b=document.createElement('button'), t=document.createElement('b'), n=document.createElement('span'); t.textContent=new Date(o.inizio).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+', '+oraMin(o.inizio)+(o.byte?'':o.rip?' · '+o.fatte.length+' tracciati':' · '+dTesto(Math.round(o.fatte[0].mv.length/ECG_HZ))); n.textContent=o.file; b.append(t,n); b.onclick=()=>mostraEcg(o); L.append(b); }
+}
+function leggiPdf(b,nome){ /* solo i PDF creati da 4myHeart */
+  let t=''; for(let i=0;i<b.length;i+=8192) t+=String.fromCharCode(...b.subarray(i,i+8192));
+  const m=/^ECG-.*?(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(?:[^\d][^.]*)?\.pdf$/i.exec(nome), mis=[...t.matchAll(/\/MediaBox\[0 0 (\S+) ([^\]]+)\]/g)], cont=[...t.matchAll(/\nstream\n([\s\S]*?)\nendstream/g)], K=25.4/72;
+  if(!m||!mis.length||mis.length!==cont.length) throw new Error('non è un ECG di 4myHeart'); return {inizio:new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime(),pagine:cont.map((q,i)=>({w:mis[i][1]*K,h:mis[i][2]*K,c:q[1].split('\n')}))};
+}
+E('eAgg').onclick=()=>{ E('eFile').value=''; E('eFile').click(); };
+E('eFile').onchange=async()=>{ let si=0,gia=0; const er=[]; for(const f of [...E('eFile').files]){ try{ if(eElenco.some(o=>o.file===f.name)){ gia++; continue; } const b=new Uint8Array(await f.arrayBuffer()), p=leggiPdf(b,f.name); if(await salvaEcg({byte:b,file:f.name,inizio:p.inizio})) si++; else er.push(f.name+': non salvato'); }catch(e){ er.push(f.name+': '+e.message); } }
+  E('eMsg').textContent=[si?(si===1?'1 ECG aggiunto':si+' ECG aggiunti'):'',gia?gia+' già in elenco':'',...er].filter(Boolean).join('. '); };
+E('fEli').onclick=()=>{ E('fConf').hidden=false; E('fConf').scrollIntoView({block:'center'}); }; E('fNo').onclick=()=>{ E('fConf').hidden=true; };
+E('fSi').onclick=async()=>{ try{ await ecgUsa('readwrite',s=>{ s.delete(pronto.id); }); pronto=null; await elencaEcg(); passo(0); E('eMsg').textContent='ECG eliminato'; }catch(e){ E('fMsg').textContent='Non eliminato'; } };
 E('dSi').onclick=()=>{ E('domanda').hidden=true; };
 E('dNo').onclick=()=>{ if(reg&&reg.fase==='reg') reg.fase='fine'; finisciReg(); };
 function regInterrotta(){ if(reg) finisciReg('Fascia scollegata.'); }
@@ -591,7 +628,7 @@ function creaPdf(r){
   const x=f.length; f+='xref\n0 '+(pos.length+1)+'\n0000000000 65535 f \n'+pos.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<</Size '+(pos.length+1)+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF';
   const b=new Uint8Array(f.length); for(let i=0;i<f.length;i++) b[i]=f.charCodeAt(i); return b;
 }
-function filePdf(){ if(!pronto.pdf) pronto.pdf=new File([creaPdf(pronto)],pronto.file,{type:'application/pdf'}); return pronto.pdf; }
+function filePdf(){ if(pronto.byte&&!pronto.pdf){ pronto.pdf=new File([pronto.byte],pronto.file,{type:'application/pdf'}); pronto.pagine=leggiPdf(pronto.byte,pronto.file).pagine; } if(!pronto.pdf) pronto.pdf=new File([creaPdf(pronto)],pronto.file,{type:'application/pdf'}); return pronto.pdf; }
 async function usaPdf(testo){
   if(!pronto) return; let f; try{ f=filePdf(); }catch(e){ E('fMsg').textContent='PDF non creato: '+e.message; return; }
   if(navigator.canShare&&navigator.canShare({files:[f]})){ E('fMsg').textContent=testo; try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; } }
@@ -701,7 +738,7 @@ E('collega').onclick=()=>collegata?scollega():collega(false);
 E('altre').onclick=()=>collega(true);
 
 addEventListener('resize',()=>{ graficoRR(); graficoEcg(); });
-caricaFC(); requestAnimationFrame(ciclo);
+caricaFC(); elencaEcg(); requestAnimationFrame(ciclo);
 </script>
 </body>
 </html>

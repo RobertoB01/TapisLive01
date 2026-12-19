@@ -50,7 +50,7 @@ canvas{width:100%;height:170px;display:block}
   <div id="sCon" class="b" style="border-color:#FF8080" hidden><div id="sConT"></div><div class="due" style="margin-top:8px"><button id="sConSi">Elimina</button><button id="sConNo">Annulla</button></div></div>
   <div id="sMsg" role="status" style="min-height:24px;margin-top:8px"></div>
 </div>
-<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.2</div>
+<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.3</div>
 <div id="vista" role="dialog" aria-modal="true" aria-label="PDF dell'ECG" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="due" style="margin:8px 0"><button data-z="1">Pagina intera</button><button data-z="3">Ingrandisci</button></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
 </main>
 <script>
@@ -97,7 +97,7 @@ function apri(a){
   E('sPdf').hidden=!a.ecg; E('sCond').textContent=a.ecg?'Condividi PDF':'Condividi JSON'; E('sFile').textContent=a.ecg?o.file:'';
   if(a.ecg){ c('Durata',tempo(a.dur)); c('Tracciati',nf(num(o.tracciati),0)); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); c('SDNN',nf(num(o.sdnn),0),'ms','#5CD6FF'); }
   else if(a.tipo==='cuore'){ c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); c('SDNN',nf(num(o.sdnn),0),'ms','#5CD6FF'); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('Battiti',nf(num(o.battiti),0)); c('RR scartati',nf(num(o.rrScartatiPerc),1),'%'); c('Durata',tempo(a.dur)); }
-  else { c('Distanza',nf(a.km,2),'km'); c('Durata',tempo(a.dur)); c('Velocità media',nf(a.vm,1),'km/h','#5CD6FF'); c('Velocità max',nf(num(r.velocita_max_kmh),1),'km/h','#5CD6FF'); c('FC media',nf(a.fc,0),'bpm','#FF8080'); c('FC max',nf(num(r.fc_max_bpm),0),'bpm','#FF8080'); c('Ascesa totale',nf(num(r.ascesa_totale_m),0),'m'); c('HRV (RMSSD)',nf(num(r.hrv_rmssd_ms),0),'ms','#5CD6FF'); }
+  else { c('Distanza',nf(a.km,2),'km'); c('Durata',tempo(a.dur)); c('Velocità media',nf(a.vm,1),'km/h','#5CD6FF'); c('Velocità max',nf(num(r.velocita_max_kmh),1),'km/h','#5CD6FF'); c('FC media',nf(a.fc,0),'bpm','#FF8080'); c('FC max',nf(num(r.fc_max_bpm),0),'bpm','#FF8080'); c('Ascesa totale',nf(num(r.ascesa_totale_m),0),'m'); c('HRV (RMSSD)',nf(num(r.hrv_rmssd_ms),0),'ms','#5CD6FF'); if(Array.isArray(o.ecg)&&o.ecg.length){ c('ECG registrati',nf(o.ecg.length,0)); c('Dove vederli','4myHeart'); } }
   const g=E('sGraf'), d=o.dati||{}; g.textContent='';
   if(a.ecg) return;
   if(a.tipo==='cuore'){ const q=(o.rr||[]).filter(v=>!v.sospetto); grafico(g,'RR (ms)',q.map(v=>v.t/1000),q.map(v=>v.rr),'#FFD54A'); }

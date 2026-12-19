@@ -56,7 +56,7 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
 </head>
 <body>
 <main>
-<h1>4myHeart<svg aria-hidden="true" viewBox="0 0 44 24" style="height:.9em;width:auto;vertical-align:-0.08em;margin:0 .3em"><polyline points="1,15 10,15 13,12 16,15 19,15 21,18 24,2 27,22 29,15 33,15 36,11 39,15 43,15" fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>2.6</h1>
+<h1>4myHeart<svg aria-hidden="true" viewBox="0 0 44 24" style="height:.9em;width:auto;vertical-align:-0.08em;margin:0 .3em"><polyline points="1,15 10,15 13,12 16,15 19,15 21,18 24,2 27,22 29,15 33,15 36,11 39,15 43,15" fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>2.7</h1>
 <section class="b" style="margin:0 0 8px"><div class="riga"><span>I tuoi ECG</span><span id="eQuanti"></span></div>
   <div id="eLista" tabindex="0" role="group" aria-label="Elenco degli ECG, dal più recente"></div>
   <button id="eAgg" style="margin-top:6px;min-height:42px;font-size:17px">Aggiungi ECG da File</button><input type="file" id="eFile" accept=".pdf,application/pdf" multiple hidden>
@@ -70,6 +70,11 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
   <div class="riga" style="font-size:15px;white-space:nowrap;margin-top:2px"><span>Batteria: <span id="batteria">--</span></span><span>Trasmette: <span id="trasmette">--</span></span></div>
   <div class="g" style="margin-top:8px;align-items:stretch"><button id="subito" style="min-height:56px;font-size:22px;font-weight:700" disabled>Registra</button><div class="s"><select id="qDur" aria-label="Durata della registrazione al volo" style="height:56px;font-size:22px"></select><span aria-hidden="true" style="top:50%;transform:translateY(-50%)">▼</span></div></div>
   <div id="subitoT" style="font-size:15px;margin-top:4px"></div>
+</section>
+<section class="b">
+  <div>Tapis (facoltativo)</div>
+  <div class="g" style="margin-top:6px"><button id="tapisB">Aggiungi tapis</button><button id="tapisX" disabled>Scollega</button></div>
+  <div id="tapisS" role="status" style="margin-top:6px;font-size:16px">Non collegato. Serve per registrare l'ECG mentre cammini o corri: velocità e inclinazione finiscono sopra ogni tracciato.</div>
 </section>
 
 <div class="g">
@@ -493,7 +498,22 @@ E('uOk').onclick=()=>{
   const er=!u.nome?'Scrivi il nome':!/^\d{4}-\d\d-\d\d$/.test(u.nascita)||u.nascita>giorno(Date.now())?'Controlla la data di nascita':!u.sesso?'Scegli il sesso':'';
   E('uErr').textContent=er; if(er) return; utente=u; try{ localStorage.setItem(CHIAVE_UTENTE,JSON.stringify(u)); }catch(e){} datiUsa('readwrite',s=>{ s.put(u,'utente'); }).catch(()=>{}); passo(2);
 };
-const nuova=()=>({inizio:ora(), mv:[], rr:[], fc:[], dist:0, ds:[]});
+const nuova=()=>({inizio:ora(), mv:[], rr:[], fc:[], dist:0, ds:[], tapis:tapOn()?{fase:'ECG',t:0,lap:0,hr:fc||null,sp:tmSp,inc:tmInc,w:null,s0:tmSp,s1:tmSp}:null});
+/* ---------- Tapis via FTMS (facoltativo) ---------- */
+let tmDev=null, tmSp=null, tmInc=null, tmAt=0;
+const tapOn=()=>tmDev&&ora()-tmAt<4000&&tmSp!==null;
+function suTapis(e){ const v=e.target.value, f=v.getUint16(0,true); let o=2; if(!(f&1)){ tmSp=Math.round(v.getUint16(o,true)/10)/10; o+=2; } if(f&2) o+=2; if(f&4) o+=3; if((f&8)&&o+4<=v.byteLength){ const ii=v.getInt16(o,true); tmInc=ii===0x7FFF?null:ii/10; } tmAt=ora(); }
+E('tapisB').onclick=async()=>{ if(!navigator.bluetooth){ E('tapisS').textContent='Bluetooth non disponibile in questo browser.'; return; } const FM='00001826-0000-1000-8000-00805f9b34fb', TD='00002acd-0000-1000-8000-00805f9b34fb';
+  try{ E('tapisS').textContent='Cerco il tapis…'; const d=await navigator.bluetooth.requestDevice({filters:[{services:[FM]}]}); E('tapisS').textContent='Mi collego…'; d.addEventListener('gattserverdisconnected',()=>{ tmDev=null; E('tapisX').disabled=true; E('tapisS').textContent='Tapis scollegato.'; });
+    const sv=await d.gatt.connect(), c=await (await sv.getPrimaryService(FM)).getCharacteristic(TD); c.addEventListener('characteristicvaluechanged',suTapis); await c.startNotifications(); tmDev=d; E('tapisX').disabled=false; E('tapisS').textContent='✓ Tapis collegato: '+(d.name||'FTMS');
+  }catch(e){ E('tapisS').textContent='Tapis non collegato: '+((e&&e.message)||e); } };
+E('tapisX').onclick=()=>{ try{ if(tmDev&&tmDev.gatt.connected) tmDev.gatt.disconnect(); }catch(e){} tmDev=null; E('tapisX').disabled=true; E('tapisS').textContent='Non collegato.'; };
+setInterval(()=>{ if(!tmDev) return; if(tapOn()) E('tapisS').textContent='✓ Tapis: '+tmSp.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+' km/h · '+(tmInc===null?'--':tmInc.toLocaleString('it-IT',{maximumFractionDigits:1}))+'%';
+  const q=reg&&reg.fase==='reg'&&reg.corrente&&reg.corrente.tapis; if(q&&tmSp!==null){ q.s0=Math.min(q.s0,tmSp); q.s1=Math.max(q.s1,tmSp); } },1000);
+const tagTapis=q=>{ const t=q.tapis; if(!t) return ''; const nf1=v=>v===null||v===undefined?'--':Number(v).toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1});
+  return (t.fase&&t.fase!=='ECG'?t.fase+'  ·  min '+Math.floor((t.t||0)/60)+(t.lap?'  ·  Lap '+t.lap:'')+'  ·  ':'')+'FC '+(t.hr||'--')+' bpm  ·  '+nf1(t.sp)+' km/h  ·  '+nf1(t.inc)+'%'+(t.w?'  ·  '+t.w+' W':''); };
+const tagCorto=q=>{ const t=q.tapis, nf1=v=>v===null||v===undefined?'--':Number(v).toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1}); return (t.fase&&t.fase!=='ECG'?t.fase+' min '+Math.floor((t.t||0)/60)+(t.lap?' Lap '+t.lap:'')+'  ·  ':'')+nf1(t.sp)+' km/h  ·  '+nf1(t.inc)+'%'; };
+const notaMov=q=>q.tapis&&q.tapis.s1-q.tapis.s0>=1?'Cambio di velocità durante il tracciato ('+String(q.tapis.s0).replace('.',',')+' -> '+String(q.tapis.s1).replace('.',',')+' km/h): le irregolarità possono essere artefatti da movimento.':'';
 E('avvia').onclick=()=>avviaReg(false); E('sForza').onclick=()=>avviaReg(true);
 E('rForza').onclick=()=>{ if(reg&&reg.fase==='attesa') partiReg(); };
 function partiReg(){ reg.fase='reg'; reg.corrente=nuova(); tempoReg(); }
@@ -593,21 +613,21 @@ qScelta(); datiUsa('readonly',s=>s.get('ecgDur')).then(v=>{ if([10,30,60,210,300
 datiUsa('readonly',s=>s.get('utente')).then(v=>{ if(!utente&&v) utente=v; else if(utente&&!v) return datiUsa('readwrite',s=>{ s.put(utente,'utente'); }); }).catch(()=>{});
 
 /* ---------- Elenco degli ECG salvati nell'app ---------- */
-const dettaglio=r=>r.byte?'Aggiunto da File':r.rip?r.fatte.length+(r.fatte.length===1?' tracciato':' tracciati')+' da '+dTesto(r.dur)+', ogni '+r.rip/60+' minuti':dTesto(Math.round(r.fatte[0].mv.length/ECG_HZ));
+const dettaglio=r=>r.byte?'Aggiunto da File':r.tapis?r.fatte.length+(r.fatte.length===1?' ECG':' ECG')+' da Tapis live':r.rip?r.fatte.length+(r.fatte.length===1?' tracciato':' tracciati')+' da '+dTesto(r.dur)+', ogni '+r.rip/60+' minuti':dTesto(Math.round(r.fatte[0].mv.length/ECG_HZ));
 let eDb=null, eElenco=[];
 function ecgDb(){ return eDb||(eDb=new Promise((ok,no)=>{ const q=indexedDB.open('4my_ecg',1); q.onupgradeneeded=()=>q.result.createObjectStore('ecg',{keyPath:'id'}); q.onsuccess=()=>ok(q.result); q.onerror=()=>{ eDb=null; no(q.error); }; })); }
 async function ecgUsa(modo,f){ const db=await ecgDb(); return new Promise((ok,no)=>{ const tx=db.transaction('ecg',modo), q=f(tx.objectStore('ecg')); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error||new Error('non salvato')); }); }
 async function salvaEcg(r){ scritture++; try{ return await scriviEcg(r); }finally{ scritture--; } }
 async function scriviEcg(r){
   const id=r.byte?r.file:'ecg-'+r.fatte[0].inizio; r.id=id;
-  const o=r.byte?{id,file:r.file,inizio:r.inizio,byte:r.byte}:{id,file:r.file,inizio:r.fatte[0].inizio,dur:r.dur,rip:r.rip,fascia:r.fascia,batteria:r.batteria,utente:r.utente,lo:r.lo,hi:r.hi,misura:r.misura,fatte:r.fatte.map(q=>({inizio:q.inizio,mv:q.mv,rr:q.rr,fc:q.fc,dist:q.dist}))};
+  const o=r.byte?{id,file:r.file,inizio:r.inizio,byte:r.byte}:{id,file:r.file,inizio:r.fatte[0].inizio,dur:r.dur,rip:r.rip,fascia:r.fascia,batteria:r.batteria,utente:r.utente,lo:r.lo,hi:r.hi,misura:r.misura,fatte:r.fatte.map(q=>({inizio:q.inizio,mv:q.mv,rr:q.rr,fc:q.fc,dist:q.dist,ds:q.ds,tapis:q.tapis||null}))};
   try{ await ecgUsa('readwrite',s=>{ s.put(o); }); if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); await elencaEcg(); return true; }
   catch(e){ E('fMsg').textContent='ECG non salvato nell\'elenco: usa Salva per tenere il PDF'; return false; }
 }
 async function elencaEcg(){
   const L=E('eLista'); try{ eElenco=(await ecgUsa('readonly',s=>s.getAll())).sort((a,b)=>b.inizio-a.inizio); }catch(e){ E('eMsg').textContent='Elenco non disponibile in questo browser'; return; }
   E('eQuanti').textContent=eElenco.length||''; L.textContent=''; if(!eElenco.length){ const d=document.createElement('div'); d.style.padding='12px'; d.textContent='Nessun ECG. Quelli nuovi compaiono qui da soli.'; L.append(d); }
-  for(const o of eElenco){ const b=document.createElement('button'); b.textContent=(o===eElenco[0]?'Ultimo: ':'')+new Date(o.inizio).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+', '+oraMin(o.inizio)+(o.byte?' · da File':o.rip?' · '+o.fatte.length+' tracciati':' · '+dCorto(Math.round(o.fatte[0].mv.length/ECG_HZ))); b.setAttribute('aria-label',o.file); b.onclick=()=>mostraEcg(o); L.append(b); }
+  for(const o of eElenco){ const b=document.createElement('button'); b.textContent=(o===eElenco[0]?'Ultimo: ':'')+new Date(o.inizio).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+', '+oraMin(o.inizio)+(o.byte?' · da File':o.tapis?' · da Tapis live · '+o.fatte.length+' ECG':o.rip?' · '+o.fatte.length+' tracciati':' · '+dCorto(Math.round(o.fatte[0].mv.length/ECG_HZ))); b.setAttribute('aria-label',o.file); b.onclick=()=>mostraEcg(o); L.append(b); }
 }
 function leggiPdf(b,nome){ /* solo i PDF creati da 4myHeart */
   let t=''; for(let i=0;i<b.length;i+=8192) t+=String.fromCharCode(...b.subarray(i,i+8192));
@@ -711,11 +731,11 @@ function creaPdf(r){
   const griglia=(x,y,w,h)=>{ for(const [st,l,k] of [[1,0.08,'#F3B9B9'],[5,0.2,'#E07B7B']]){ const q=[]; for(let i=0;i<=w+1e-6;i+=st) q.push(P(x+i,y)+' m '+P(x+i,y+h)+' l'); for(let i=0;i<=h+1e-6;i+=st) q.push(P(x,y+i)+' m '+P(x+w,y+i)+' l'); c.push(rgb(k)+' RG '+n(l*MM)+' w '+q.join(' ')+' S'); } };
   const traccia=(d,x,y,vel,amp,col='#000000')=>{ const m=mediana(d.filter(v=>v!==null)); let q=[]; d.forEach((v,i)=>{ if(v===null){ linea(q,0.25,col); q=[]; } else q.push([x+i/ECG_HZ*vel,y-(v-m)*amp]); }); linea(q,0.25,col); };
   const righello=(x,y)=>{ linea([[x,y],[x+50,y]],0.3); for(let i=0;i<=5;i++) linea([[x+i*10,y-(i%5?1:2)],[x+i*10,y+1]],0.3); T(x-3,y+1,'Controllo: 50 mm',10,false,'r'); };
-  const u=r.utente, t0=r.fatte[0].inizio, chi=u.nome+'  ·  '+(u.sesso==='F'?'nata':'nato')+' il '+gma(u.nascita)+'  ·  '+u.sesso+'  ·  ECG del '+gma(giorno(t0))+', ore '+oraMin(t0);
+  const u=r.utente, t0=r.fatte[0].inizio, chi=u.nome+'  ·  '+(u.nascita?(u.sesso==='F'?'nata':'nato')+' il '+gma(u.nascita)+'  ·  ':'')+u.sesso+'  ·  ECG del '+gma(giorno(t0))+', ore '+oraMin(t0);
   const NOMED=frasiSensore(r.fascia)+' Non sostituisce l\'ECG del medico.', SIM='SIMULAZIONE, DATI INVENTATI';
   const num=q=>{ marca(q.rr); const gm=mediana(q.rr.map(v=>v.rr)), ok=q.rr.filter(v=>!v.sospetto&&v.rr>=Math.max(300,gm*0.6)&&v.rr<=Math.min(2000,gm*1.8)).map(v=>v.rr), m=ok.reduce((a,b)=>a+b,0)/ok.length, f=ok.map(v=>60000/v), k=conti(q.rr); return ok.length?{fc:Math.round(60000/m),min:Math.round(Math.min(...f)),max:Math.round(Math.max(...f)),rr:Math.round(m),battiti:q.rr.length,rmssd:k.rmssd}:null; };
   const ms=v=>v===null||v===undefined?'non calcolabile':v+' ms';
-  if(!r.rip){
+  if(!r.rip&&!(r.tapis&&r.fatte.length>1)){
     const q=r.fatte[0], s=stimeEcg(q.mv), a=num(q), tot=1+Math.ceil(q.mv.length/ECG_HZ/60-1e-6);
     const testa=p=>{ T(10,14,chi,15,true,'l','#000000',250); T(287,14,'Pagina '+p+' di '+tot,10,false,'r'); if(DEMO) T(10,20.5,SIM,11,true,'l','#B00020'); T(287,20.5,NOMED,11,true,'r'); linea([[10,23],[287,23]],0.35); };
     pag(297,210); testa(1); box(10,27,135,80,'Numeri dell\'ECG');
@@ -732,6 +752,7 @@ function creaPdf(r){
     if(q.dist||perso) T(10,193,(perso?'Fascia scollegata per '+perso+' secondi: in quel punto il tracciato è vuoto. ':'')+(q.dist?'Artefatti per '+q.dist+' secondi: PR, QRS, QT e QTc sono meno affidabili.':''),perso&&q.dist?9.5:11,true,'l','#B00020');
     T(14,166,'Fascia: '+r.fascia+'   ·   Batteria '+r.batteria+'   ·   '+ECG_HZ+' campioni al secondo',11.5,false,'l','#000000',127);
     box(152,112,135,60,'RR, battito per battito (ms)'); const z0=unisci(q.rr.map(v=>v.rr)), gz=mediana(z0), z=z0.map(v=>Math.max(gz*0.5,Math.min(gz*1.6,v))); if(z.length>1){ let mi=Math.floor(Math.min(...z)/10)*10, ma=Math.ceil(Math.max(...z)/10)*10; if(ma-mi<100){ const k=(ma+mi)/2; mi=k-50; ma=k+50; } const Y=v=>164-(v-mi)/(ma-mi)*36; for(const v of [mi,(mi+ma)/2,ma]){ T(156,Y(v)+1.3,Math.round(v),10); linea([[168,Y(v)],[283,Y(v)]],0.1,'#999999'); } linea(z.map((v,i)=>[169+i*113/(z.length-1),Y(v)]),0.45,'#B36B00'); }
+    if(q.tapis){ T(10,176.5,tagTapis(q)+(notaMov(q)?'   ·   '+notaMov(q):''),10.5,true,'l',notaMov(q)?'#B35900':'#000000',277); }
     T(10,181,'Misurato: valore ricavato dai battiti inviati dalla fascia. Stima: valore calcolato dall\'app sul tracciato, da controllare con il righello da pagina 2.',10.5);
     T(10,187,'I colori dell\'HRV sono un riferimento generale per adulti a riposo, non una diagnosi.',10.5);
     const FA=frasiAnom(q), y0=q.dist||perso?199:193; if(FA.f.length) T(10,y0,FA.f.join('   ·   '),11,true,'l','#000000',277);
@@ -743,14 +764,21 @@ function creaPdf(r){
         for(const [L,col] of [[FA.A.anom,'#000000'],[FA.A.art,'#888888']]) for(const tm of L) if(tm>=s0&&tm<s0+10){ const x=27+(tm-s0)*25; c.push(rgb(col)+' rg '+P(x,y-13.5)+' m '+P(x-1.6,y-16.5)+' l '+P(x+1.6,y-16.5)+' l f'); } T(20,y-5,s0+'-'+(s0+10),11,true,'r'); T(20,y-0.5,'sec',10,false,'r'); }
       T(10,201,'25 mm/s  ·  10 mm/mV  ·  1 derivazione bipolare toracica con fascia  ·  '+Math.round(q.mv.length/ECG_HZ)+' secondi in tutto  ·  originale, senza filtri',11,true,'l','#000000',182); T(10,206,'Non corrisponde a D1-D3, aVR-aVF, V1-V6. Non indica il ritmo, nemmeno quando è sinusale. Stampa al 100%, senza «Adatta alla pagina».',10.5,false,'l','#000000',182); righello(227,203); }
   } else {
-    const PF=RIGHE_FOGLIO, st=[]; r.fatte.forEach((q,i)=>{ const a=num(q), s=stimeEcg(q.mv); for(let k=0;k*30*ECG_HZ<q.mv.length;k++) st.push({n:i+1,k,q,a,s,d:q.mv.slice(k*30*ECG_HZ,(k+1)*30*ECG_HZ+1)}); });
+    const PF=RIGHE_FOGLIO, st=[]; let cop=null; r.fatte.forEach((q,i)=>{ const a=num(q), s=stimeEcg(q.mv);
+      if(r.tapis&&q.mv.length<=11*ECG_HZ){ const it={n:i+1,k:0,q,a,s,d:q.mv}; if(cop&&cop.due.length<2){ cop.due.push(it); } else { cop={n:i+1,due:[it]}; st.push(cop); } return; } cop=null;
+      for(let k=0;k*30*ECG_HZ<q.mv.length;k++) st.push({n:i+1,k,q,a,s,d:q.mv.slice(k*30*ECG_HZ,(k+1)*30*ECG_HZ+1)}); });
     const tot=Math.ceil(st.length/PF), XT=100;
     for(let p=0;p<tot;p++){ const g=st.slice(p*PF,(p+1)*PF); pag(297,210);
       T(10,12,chi,15,true,'l','#000000',250); T(287,12,'Pagina '+(p+1)+' di '+tot,10,false,'r'); if(DEMO) T(10,18,SIM,11,true,'l','#B00020'); T(287,18,NOMED,11,true,'r'); linea([[10,20],[287,20]],0.35);
-      T(10,25.5,r.dur+' secondi ogni '+r.rip/60+' minuti  ·  Tracciati '+g[0].n+'-'+g[g.length-1].n+' di '+r.fatte.length+'  ·  '+PF+' righe per foglio, 30 secondi per riga  ·  Fascia: '+r.fascia+'  ·  Batteria '+r.batteria+'  ·  FC a riposo '+r.lo+', max '+r.hi+' bpm',10.5,false,'l','#000000',277);
+      T(10,25.5,r.tapis?'Da Tapis live  ·  Tracciati '+g[0].n+'-'+(g[g.length-1].due?g[g.length-1].due[g[g.length-1].due.length-1].n:g[g.length-1].n)+' di '+r.fatte.length+'  ·  '+PF+' righe per foglio, 30 secondi per riga  ·  Fascia: '+r.fascia+'  ·  FC a riposo '+r.lo+', max '+r.hi+' bpm  ·  Accanto al numero: fase, velocità e inclinazione; in arancione se la velocità cambia (possibili artefatti da movimento)':r.dur+' secondi ogni '+r.rip/60+' minuti  ·  Tracciati '+g[0].n+'-'+g[g.length-1].n+' di '+r.fatte.length+'  ·  '+PF+' righe per foglio, 30 secondi per riga  ·  Fascia: '+r.fascia+'  ·  Batteria '+r.batteria+'  ·  FC a riposo '+r.lo+', max '+r.hi+' bpm',10.5,false,'l','#000000',277);
       T(10,31.5,'ATTENZIONE, tempo ridotto: 6,25 mm/s invece di 25. Quadretto da 5 mm = 0,8 secondi. Altezza normale: 10 mm/mV.',11.5,true,'l','#000000',277);
-      g.forEach((v,i)=>{ const y=34.5+i*26.8, a=v.a, e=v.s, k=(w,u)=>w===null||w===undefined?'--':w+(u||''), c2=a?conti(v.q.rr):{};
-        T(10,y+4.5,v.n+'.  ore '+oraMin(v.q.inizio)+(v.q.mv.length>30*ECG_HZ+1?'  ('+(v.k*30)+'-'+(v.k*30+30)+' s)':''),13,true);
+      g.forEach((v,i)=>{ const y=34.5+i*26.8;
+        if(v.due){ griglia(XT,y,187.5,25); v.due.forEach((w,j)=>{ const yy=y+(j?13:0), aa=w.a, X0=XT+j*93.75;
+            T(10,yy+4.5,w.n+'.  '+tagCorto(w.q),11.5,true,'l',notaMov(w.q)?'#B35900':'#000000',87);
+            T(10,yy+9.8,'FC media '+(aa&&aa.fc?aa.fc+' bpm':(w.q.tapis&&w.q.tapis.hr?w.q.tapis.hr+' bpm':'--'))+'   ·   RR medio '+(aa&&aa.rr?aa.rr+' ms':'--')+'   ·   '+Math.round(w.q.mv.length/ECG_HZ)+' s',9.5,false,'l','#000000',87);
+            traccia(w.d,X0,y+16,6.25,10); T(X0+1,y+3.6,w.n+'.',9,true); }); linea([[XT+93.75-15.6,y],[XT+93.75-15.6,y+25]],0.3,'#888888'); return; }
+        const a=v.a, e=v.s, k=(w,u)=>w===null||w===undefined?'--':w+(u||''), c2=a?conti(v.q.rr):{};
+        T(10,y+4.5,v.n+'.  '+(v.q.tapis?tagCorto(v.q):'ore '+oraMin(v.q.inizio))+(v.q.mv.length>30*ECG_HZ+1?'  ('+(v.k*30)+'-'+(v.k*30+30)+' s)':''),13,true,'l',notaMov(v.q)?'#B35900':'#000000',87);
         const V=[['FC media',k(a&&a.fc,' bpm')],['FC min-max',a?a.min+'-'+a.max:'--'],['RR medio',k(a&&a.rr,' ms')],['RMSSD',a&&a.rmssd!==null?Math.round(a.rmssd)+' ms':'--'],['SDNN',a&&c2.sdnn!==null?Math.round(c2.sdnn)+' ms':'--'],['Battiti',k(a&&a.battiti)],
           ['PR',k(e.pr,' ms')],['QRS',k(e.qrs,' ms')],['QT',k(e.qt,' ms')],['QTc',k(e.qtc,' ms')],['Scartati',a?c2.scartatiPerc.toLocaleString('it-IT')+' %':'--'],['Artefatti',v.q.dist+' s']];
         [0,1,2,3,4,5,6,7,8,9,10,11].forEach(n=>{ const q=V[n], x=n<4?10:n<8?41.5:70, w=n<4?29.5:n<8?26.5:27, yy=y+10.3+(n%4)*4.7; T(x,yy,q[0],9); T(x+w,yy,q[1],10,true,'r'); linea([[x,yy+1.2],[x+w,yy+1.2]],0.08,'#AAAAAA'); });

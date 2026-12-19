@@ -56,9 +56,11 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
 </head>
 <body>
 <main>
-<h1>4myHeart<svg aria-hidden="true" viewBox="0 0 44 24" style="height:.9em;width:auto;vertical-align:-0.08em;margin:0 .3em"><polyline points="1,15 10,15 13,12 16,15 19,15 21,18 24,2 27,22 29,15 33,15 36,11 39,15 43,15" fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>2.7</h1>
+<h1>4myHeart<svg aria-hidden="true" viewBox="0 0 44 24" style="height:.9em;width:auto;vertical-align:-0.08em;margin:0 .3em"><polyline points="1,15 10,15 13,12 16,15 19,15 21,18 24,2 27,22 29,15 33,15 36,11 39,15 43,15" fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>2.9</h1>
 <section class="b" style="margin:0 0 8px"><div class="riga"><span>I tuoi ECG</span><span id="eQuanti"></span></div>
   <div id="eLista" tabindex="0" role="group" aria-label="Elenco degli ECG, dal più recente"></div>
+  <div class="riga" style="margin-top:8px;align-items:center"><label for="gSel">Altezza delle onde nel PDF</label><select id="gSel" style="font-size:17px;padding:6px 8px;background:#000;color:#fff;border:2px solid #8a8a8a;border-radius:10px"><option value="10">10 mm/mV</option><option value="20">×2 · 20 mm/mV</option></select></div>
+  <div style="border:2px solid #fff;border-radius:12px;padding:10px 12px;margin-top:10px"><div style="font-weight:700">Dropbox</div><div class="g" style="margin-top:6px"><button type="button" id="dbxB">Collega Dropbox</button><button type="button" id="dbxX" disabled>Scollega</button></div><div id="dbxS" role="status" style="font-size:15px;margin-top:6px"></div></div>
   <button id="eAgg" style="margin-top:6px;min-height:42px;font-size:17px">Aggiungi ECG da File</button><input type="file" id="eFile" accept=".pdf,application/pdf" multiple hidden>
   <div id="eMsg" role="status"></div></section>
 <nav class="nav" id="nav" aria-label="Altre app"><a href="treadmill-live.html">Tapis live</a><a href="4mysports.html">4mySports</a></nav>
@@ -89,7 +91,7 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
 </div>
 
 <section class="b" id="ecgBox">
-  <div class="riga"><span>ECG</span><span id="ecgStato">○ Fermo</span></div>
+  <div class="riga"><span>ECG</span><span id="ecgStato">○ Fermo</span></div><div id="ecgAmp" style="font-size:16px;font-weight:700;text-align:right"></div>
   <canvas id="cEcg" style="height:145px" role="img" aria-label="Tracciato ECG"></canvas>
   <div class="g" style="margin:4px 0"><button id="vF" aria-pressed="false">Filtrato</button><button id="vO" aria-pressed="true">Originale</button></div>
 </section>
@@ -153,7 +155,7 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
     <button id="avvia">Avvia con segnale pulito</button><button id="sForza">Registra lo stesso</button><button id="sColl" hidden>Collega fascia</button><button id="sVedi" hidden>Rivedi l'ultimo ECG</button><button class="chiudi">Chiudi</button></div>
   <div id="p3" hidden><div class="ti">3. Registrazione in corso</div>
     <div id="domanda" role="alertdialog" aria-label="Foglio pieno" style="border:2px solid #FFD54A;border-radius:14px;padding:12px;margin-bottom:12px" hidden><div id="dTesto" class="gi"></div><div style="font-size:20px;font-weight:700;margin-top:4px">Continuare sulla pagina successiva?</div><div class="g"><button id="dSi">Sì, continua</button><button id="dNo">No, termina</button></div><div style="font-size:15px;margin-top:8px">Se non rispondi, la registrazione continua.</div></div>
-    <div id="rSegn"></div><div id="rStato" role="status"></div><div class="g" style="gap:8px;margin:6px 0"><div class="b" style="margin:0"><div>Tempo</div><div id="rTempo" style="white-space:nowrap;font-size:clamp(28px,10vw,44px);font-weight:700;line-height:1.1"></div></div>
+    <div id="rSegn"></div><div id="rAmp" style="font-size:16px;font-weight:700"></div><div id="rStato" role="status"></div><div class="g" style="gap:8px;margin:6px 0"><div class="b" style="margin:0"><div>Tempo</div><div id="rTempo" style="white-space:nowrap;font-size:clamp(28px,10vw,44px);font-weight:700;line-height:1.1"></div></div>
       <div class="b" style="margin:0"><div>FC attuale</div><div style="white-space:nowrap"><span id="rFC" style="font-size:clamp(28px,10vw,44px);font-weight:700;line-height:1.1;color:#FF8080">--</span> bpm</div></div></div>
     <canvas id="cEcg2" style="height:130px" role="img" aria-label="Tracciato ECG"></canvas>
     <div id="rHrv" class="az"></div><div id="rFatteR">Registrazioni fatte: <span id="rFatte">0</span></div>
@@ -246,6 +248,7 @@ function graficoRR(){
   x.strokeStyle='#FFD54A'; x.lineWidth=2.5; x.lineJoin='round'; x.beginPath();
   rrV.forEach((v,i)=>{ const X=46+i*(w-52)/39; i?x.lineTo(X,y(v)):x.moveTo(X,y(v)); }); x.stroke();
 }
+const guadagno=()=>{ try{ return localStorage.getItem('ecgGain')==='20'?20:10; }catch(e){ return 10; } };
 function graficoEcg(id){
   const [x,w,h]=tela(id||'cEcg'), N=ECG_HZ*4;
   const fine=Math.floor(ecgTesta)-(ecgLetti-ecg.length), dati=(filtrato?ecgF:ecg).slice(Math.max(0,fine-N),Math.max(0,fine));
@@ -253,8 +256,11 @@ function graficoEcg(id){
   const mx=[],mn=[]; for(let i=0;i<dati.length;i+=ECG_HZ){ let p=-Infinity,q=Infinity; for(let j=i;j<Math.min(dati.length,i+ECG_HZ);j++){ const v=dati[j]; if(v===null) continue; if(v>p)p=v; if(v<q)q=v; } if(p>-Infinity){ mx.push(p); mn.push(q); } } if(!mx.length) return;
   const sm=v=>[...v].sort((u,z)=>u-z)[Math.floor((v.length-1)/2)]; let a=sm(mn),b=sm(mx); const pad=(b-a)*0.12; a-=pad; b+=pad;
   const m=(a+b)/2; if(b-a<600){ a=m-300; b=m+300; }
+  { const amp=(sm(mx)-sm(mn))/1000, ok=amp>=0.5, tx=haECG?'QRS '+amp.toFixed(1).replace('.',',')+' mV'+(ok?'':' · segnale basso: bagna o sposta la fascia'):'';
+    for(const k of ['ecgAmp','rAmp']){ const e=E(k); if(e&&e.textContent!==tx){ e.textContent=tx; e.style.color=ok?'#6BFF8E':'#FFA033'; } } }
   x.save(); x.beginPath(); x.rect(0,18,w,h-18); x.clip();
-  const alto=26, basso=h-8; x.strokeStyle='#6BFF8E'; x.lineWidth=2; x.lineJoin='round'; x.beginPath(); let su=false;
+  const alto=26, basso=h-8;
+  { const Y=v=>basso-(v-a)/(b-a)*(basso-alto), y0=Y(m-500), y1=Y(m+500); x.strokeStyle='#ffffff'; x.lineWidth=2; x.beginPath(); x.moveTo(2,y0); x.lineTo(6,y0); x.lineTo(6,y1); x.lineTo(12,y1); x.lineTo(12,y0); x.lineTo(16,y0); x.stroke(); const ty=Math.max(30,Math.min(h-10,y1+12)); x.font='bold 12px system-ui,sans-serif'; x.fillStyle='#000'; x.fillRect(16,ty-11,34,14); x.fillStyle='#ffffff'; x.fillText('1 mV',18,ty); } x.strokeStyle='#6BFF8E'; x.lineWidth=2; x.lineJoin='round'; x.beginPath(); let su=false;
   dati.forEach((v,i)=>{ if(v===null){ su=false; return; } const X=i*w/(N-1), Y=basso-(v-a)/(b-a)*(basso-alto); su?x.lineTo(X,Y):x.moveTo(X,Y); su=true; }); x.stroke(); x.restore();
 }
 let ultimo=0;
@@ -618,10 +624,11 @@ let eDb=null, eElenco=[];
 function ecgDb(){ return eDb||(eDb=new Promise((ok,no)=>{ const q=indexedDB.open('4my_ecg',1); q.onupgradeneeded=()=>q.result.createObjectStore('ecg',{keyPath:'id'}); q.onsuccess=()=>ok(q.result); q.onerror=()=>{ eDb=null; no(q.error); }; })); }
 async function ecgUsa(modo,f){ const db=await ecgDb(); return new Promise((ok,no)=>{ const tx=db.transaction('ecg',modo), q=f(tx.objectStore('ecg')); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error||new Error('non salvato')); }); }
 async function salvaEcg(r){ scritture++; try{ return await scriviEcg(r); }finally{ scritture--; } }
+(()=>{ const g=E('gSel'); if(!g) return; g.value=String(guadagno()); g.onchange=()=>{ try{ localStorage.setItem('ecgGain',g.value); }catch(e){} }; })();
 async function scriviEcg(r){
   const id=r.byte?r.file:'ecg-'+r.fatte[0].inizio; r.id=id;
   const o=r.byte?{id,file:r.file,inizio:r.inizio,byte:r.byte}:{id,file:r.file,inizio:r.fatte[0].inizio,dur:r.dur,rip:r.rip,fascia:r.fascia,batteria:r.batteria,utente:r.utente,lo:r.lo,hi:r.hi,misura:r.misura,fatte:r.fatte.map(q=>({inizio:q.inizio,mv:q.mv,rr:q.rr,fc:q.fc,dist:q.dist,ds:q.ds,tapis:q.tapis||null}))};
-  try{ await ecgUsa('readwrite',s=>{ s.put(o); }); if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); await elencaEcg(); return true; }
+  try{ await ecgUsa('readwrite',s=>{ s.put(o); }); if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); await elencaEcg(); if(!r.byte) dbx4H(r); return true; }
   catch(e){ E('fMsg').textContent='ECG non salvato nell\'elenco: usa Salva per tenere il PDF'; return false; }
 }
 async function elencaEcg(){
@@ -758,11 +765,11 @@ function creaPdf(r){
     const FA=frasiAnom(q), y0=q.dist||perso?199:193; if(FA.f.length) T(10,y0,FA.f.join('   ·   '),11,true,'l','#000000',277);
     if(FA.f.length||(q.ds&&q.ds.length)) T(10,y0+(FA.f.length?5.5:0),'Sopra le strisce: triangolo nero = battito anomalo, grigio = picco isolato, linea nera = sequenza rapida, arancione = artefatti. Calcolo automatico: non è una diagnosi.',9.5);
     for(let p=2;p<=tot;p++){ pag(297,210); testa(p); griglia(22,27,255,168); const da=(p-2)*60, righe=Math.ceil(Math.min(60,q.mv.length/ECG_HZ-da)/10-1e-6);
-      for(let k=0;k<righe;k++){ const y=27+k*28+18, s0=da+k*10; linea([[22,y],[22,y-10],[26,y-10],[26,y]],0.3); c.push('q '+P(22,y+10)+' '+n(255*MM)+' '+n(28*MM)+' re W n'); traccia(q.mv.slice(s0*ECG_HZ,(s0+10)*ECG_HZ+1),27,y,25,10); c.push('Q');
+      for(let k=0;k<righe;k++){ const y=27+k*28+18, s0=da+k*10; const G=guadagno(); linea([[22,y],[22,y-G],[26,y-G],[26,y]],0.3); c.push('q '+P(22,y+10)+' '+n(255*MM)+' '+n(28*MM)+' re W n'); traccia(q.mv.slice(s0*ECG_HZ,(s0+10)*ECG_HZ+1),27,y,25,G); c.push('Q');
         for(const sd of (q.ds||[])) if(sd>=s0&&sd<s0+10){ const x0=27+(sd-s0)*25; c.push('q '+P(x0,y+10)+' '+n(25*MM)+' '+n(28*MM)+' re W n'); traccia(q.mv.slice(s0*ECG_HZ,(s0+10)*ECG_HZ+1),27,y,25,10,'#E67E00'); c.push('Q'); linea([[x0,y-12.5],[x0+25,y-12.5]],0.8,'#E67E00'); }
         for(const sq of FA.A.seq) if(sq.b>=s0&&sq.a<s0+10){ const xa=27+(Math.max(sq.a,s0)-s0)*25, xb=27+(Math.min(sq.b,s0+10)-s0)*25; linea([[xa,y-15],[xb,y-15]],0.8,'#000000'); }
-        for(const [L,col] of [[FA.A.anom,'#000000'],[FA.A.art,'#888888']]) for(const tm of L) if(tm>=s0&&tm<s0+10){ const x=27+(tm-s0)*25; c.push(rgb(col)+' rg '+P(x,y-13.5)+' m '+P(x-1.6,y-16.5)+' l '+P(x+1.6,y-16.5)+' l f'); } T(20,y-5,s0+'-'+(s0+10),11,true,'r'); T(20,y-0.5,'sec',10,false,'r'); }
-      T(10,201,'25 mm/s  ·  10 mm/mV  ·  1 derivazione bipolare toracica con fascia  ·  '+Math.round(q.mv.length/ECG_HZ)+' secondi in tutto  ·  originale, senza filtri',11,true,'l','#000000',182); T(10,206,'Non corrisponde a D1-D3, aVR-aVF, V1-V6. Non indica il ritmo, nemmeno quando è sinusale. Stampa al 100%, senza «Adatta alla pagina».',10.5,false,'l','#000000',182); righello(227,203); }
+        for(const [L,col] of [[FA.A.anom,'#000000'],[FA.A.art,'#888888']]) for(const tm of L) if(tm>=s0&&tm<s0+10){ const x=27+(tm-s0)*25; c.push(rgb(col)+' rg '+P(x,y-13.5)+' m '+P(x-1.6,y-16.5)+' l '+P(x+1.6,y-16.5)+' l f'); } T(20,y-5,s0+'-'+(s0+10),11,true,'r'); T(20,y-0.5,'sec',10,false,'r'); if(G===20) T(20,y+4.5,'×2',11,true,'r','#B00020'); }
+      T(10,201,'25 mm/s  ·  '+(guadagno()===20?'20 mm/mV (×2, onde ingrandite)':'10 mm/mV')+'  ·  1 derivazione bipolare toracica con fascia  ·  '+Math.round(q.mv.length/ECG_HZ)+' secondi in tutto  ·  originale, senza filtri',11,true,'l','#000000',182); T(10,206,'Non corrisponde a D1-D3, aVR-aVF, V1-V6. Non indica il ritmo, nemmeno quando è sinusale. Stampa al 100%, senza «Adatta alla pagina».',10.5,false,'l','#000000',182); righello(227,203); }
   } else {
     const PF=RIGHE_FOGLIO, st=[]; let cop=null; r.fatte.forEach((q,i)=>{ const a=num(q), s=stimeEcg(q.mv);
       if(r.tapis&&q.mv.length<=11*ECG_HZ){ const it={n:i+1,k:0,q,a,s,d:q.mv}; if(cop&&cop.due.length<2){ cop.due.push(it); } else { cop={n:i+1,due:[it]}; st.push(cop); } return; } cop=null;
@@ -771,18 +778,18 @@ function creaPdf(r){
     for(let p=0;p<tot;p++){ const g=st.slice(p*PF,(p+1)*PF); pag(297,210);
       T(10,12,chi,15,true,'l','#000000',250); T(287,12,'Pagina '+(p+1)+' di '+tot,10,false,'r'); if(DEMO) T(10,18,SIM,11,true,'l','#B00020'); T(287,18,NOMED,11,true,'r'); linea([[10,20],[287,20]],0.35);
       T(10,25.5,r.tapis?'Da Tapis live  ·  Tracciati '+g[0].n+'-'+(g[g.length-1].due?g[g.length-1].due[g[g.length-1].due.length-1].n:g[g.length-1].n)+' di '+r.fatte.length+'  ·  '+PF+' righe per foglio, 30 secondi per riga  ·  Fascia: '+r.fascia+'  ·  FC a riposo '+r.lo+', max '+r.hi+' bpm  ·  Accanto al numero: fase, velocità e inclinazione; in arancione se la velocità cambia (possibili artefatti da movimento)':r.dur+' secondi ogni '+r.rip/60+' minuti  ·  Tracciati '+g[0].n+'-'+g[g.length-1].n+' di '+r.fatte.length+'  ·  '+PF+' righe per foglio, 30 secondi per riga  ·  Fascia: '+r.fascia+'  ·  Batteria '+r.batteria+'  ·  FC a riposo '+r.lo+', max '+r.hi+' bpm',10.5,false,'l','#000000',277);
-      T(10,31.5,'ATTENZIONE, tempo ridotto: 6,25 mm/s invece di 25. Quadretto da 5 mm = 0,8 secondi. Altezza normale: 10 mm/mV.',11.5,true,'l','#000000',277);
+      T(10,31.5,'ATTENZIONE, tempo ridotto: 6,25 mm/s invece di 25. Quadretto da 5 mm = 0,8 secondi. '+(guadagno()===20?'Altezza ×2: 20 mm/mV (onde ingrandite).':'Altezza normale: 10 mm/mV.'),11.5,true,'l','#000000',277);
       g.forEach((v,i)=>{ const y=34.5+i*26.8;
         if(v.due){ griglia(XT,y,187.5,25); v.due.forEach((w,j)=>{ const yy=y+(j?13:0), aa=w.a, X0=XT+j*93.75;
             T(10,yy+4.5,w.n+'.  '+tagCorto(w.q),11.5,true,'l',notaMov(w.q)?'#B35900':'#000000',87);
             T(10,yy+9.8,'FC media '+(aa&&aa.fc?aa.fc+' bpm':(w.q.tapis&&w.q.tapis.hr?w.q.tapis.hr+' bpm':'--'))+'   ·   RR medio '+(aa&&aa.rr?aa.rr+' ms':'--')+'   ·   '+Math.round(w.q.mv.length/ECG_HZ)+' s',9.5,false,'l','#000000',87);
-            traccia(w.d,X0,y+16,6.25,10); T(X0+1,y+3.6,w.n+'.',9,true); }); linea([[XT+93.75-15.6,y],[XT+93.75-15.6,y+25]],0.3,'#888888'); return; }
+            c.push('q '+P(X0,y+25)+' '+n(62.5*MM)+' '+n(25*MM)+' re W n'); traccia(w.d,X0,y+16,6.25,guadagno()); c.push('Q'); T(X0+1,y+3.6,w.n+'.',9,true); }); linea([[XT+93.75-15.6,y],[XT+93.75-15.6,y+25]],0.3,'#888888'); return; }
         const a=v.a, e=v.s, k=(w,u)=>w===null||w===undefined?'--':w+(u||''), c2=a?conti(v.q.rr):{};
         T(10,y+4.5,v.n+'.  '+(v.q.tapis?tagCorto(v.q):'ore '+oraMin(v.q.inizio))+(v.q.mv.length>30*ECG_HZ+1?'  ('+(v.k*30)+'-'+(v.k*30+30)+' s)':''),13,true,'l',notaMov(v.q)?'#B35900':'#000000',87);
         const V=[['FC media',k(a&&a.fc,' bpm')],['FC min-max',a?a.min+'-'+a.max:'--'],['RR medio',k(a&&a.rr,' ms')],['RMSSD',a&&a.rmssd!==null?Math.round(a.rmssd)+' ms':'--'],['SDNN',a&&c2.sdnn!==null?Math.round(c2.sdnn)+' ms':'--'],['Battiti',k(a&&a.battiti)],
           ['PR',k(e.pr,' ms')],['QRS',k(e.qrs,' ms')],['QT',k(e.qt,' ms')],['QTc',k(e.qtc,' ms')],['Scartati',a?c2.scartatiPerc.toLocaleString('it-IT')+' %':'--'],['Artefatti',v.q.dist+' s']];
         [0,1,2,3,4,5,6,7,8,9,10,11].forEach(n=>{ const q=V[n], x=n<4?10:n<8?41.5:70, w=n<4?29.5:n<8?26.5:27, yy=y+10.3+(n%4)*4.7; T(x,yy,q[0],9); T(x+w,yy,q[1],10,true,'r'); linea([[x,yy+1.2],[x+w,yy+1.2]],0.08,'#AAAAAA'); });
-        griglia(XT,y,187.5,25); traccia(v.d,XT,y+16,6.25,10); });
+        griglia(XT,y,187.5,25); c.push('q '+P(XT,y+25)+' '+n(187.5*MM)+' '+n(25*MM)+' re W n'); traccia(v.d,XT,y+16,6.25,guadagno()); c.push('Q'); });
       T(10,198.5,'PR, QRS, QT e QTc sono stime dell\'app: su questa scala il righello misura bene il ritmo, non questi intervalli.',10.5);
       T(10,204,'Stampare al 100% (dimensioni reali), senza «Adatta alla pagina».  1 derivazione (fascia toracica), '+ECG_HZ+' campioni al secondo.',10.5,false,'l','#000000',180); righello(236,203); }
   }
@@ -915,6 +922,43 @@ E('altre').onclick=()=>collega(true);
 
 addEventListener('resize',()=>{ graficoRR(); graficoEcg(); });
 caricaFC(); elencaEcg(); requestAnimationFrame(ciclo);
+/* ================= Dropbox (cartella dell'app "4my-Roberto"): collegamento PKCE e salvataggio automatico ================= */
+var DBX_KEY="kl8znl8fnj3kiju";
+function dbxDati(){ try{ return JSON.parse(localStorage.getItem("dbx")||"null") }catch(e){ return null } }
+function dbxStato(t){ var e=document.getElementById("dbxS"); if(e) e.textContent=t }
+function dbxUI(){ var d=dbxDati(),b=document.getElementById("dbxB"),x=document.getElementById("dbxX"); if(!b) return;
+  b.textContent=d?"Dropbox collegato":"Collega Dropbox"; b.disabled=!!d; if(x) x.disabled=!d;
+  if(!document.getElementById("dbxS").dataset.msg) dbxStato(d?"✓ Salvo in automatico in Dropbox › App › 4my-Roberto":"Non collegato: i file restano sul telefono.") }
+function dbxB64(u){ var s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"") }
+function dbxRitorno(){ return location.origin+location.pathname }
+async function dbxCollega(){ try{ var r=new Uint8Array(48);crypto.getRandomValues(r);var v=dbxB64(r),h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
+    sessionStorage.setItem("dbxV",v); localStorage.setItem("dbxV",v);
+    location.href="https://www.dropbox.com/oauth2/authorize?client_id="+DBX_KEY+"&response_type=code&token_access_type=offline&code_challenge_method=S256&code_challenge="+dbxB64(h)+"&redirect_uri="+encodeURIComponent(dbxRitorno());
+  }catch(e){ dbxStato("Non riesco ad aprire Dropbox: "+(e.message||e)) } }
+async function dbxCodice(){ var q=new URLSearchParams(location.search),c=q.get("code"),er=q.get("error"); if(!c&&!er) return;
+  history.replaceState(null,"",dbxRitorno());
+  if(er){ dbxStato("Dropbox: collegamento annullato."); return }
+  var v=sessionStorage.getItem("dbxV")||localStorage.getItem("dbxV"); if(!v){ dbxStato("Dropbox: riprova a collegare."); return }
+  try{ var p=new URLSearchParams({code:c,grant_type:"authorization_code",client_id:DBX_KEY,code_verifier:v,redirect_uri:dbxRitorno()});
+    var r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",body:p}),j=await r.json();
+    if(!r.ok||!j.refresh_token) throw new Error(j.error_description||j.error||("errore "+r.status));
+    localStorage.setItem("dbx",JSON.stringify({rt:j.refresh_token,at:j.access_token,sc:Date.now()+(j.expires_in||14400)*1000-60000})); localStorage.removeItem("dbxV");
+    dbxStato("✓ Dropbox collegato: salvo in automatico in Dropbox › App › 4my-Roberto"); document.getElementById("dbxS").dataset.msg="1"; dbxUI();
+  }catch(e){ dbxStato("Dropbox non collegato: "+(e.message||e)) } }
+async function dbxToken(){ var d=dbxDati(); if(!d) return null; if(d.at&&Date.now()<d.sc) return d.at;
+  var r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",body:new URLSearchParams({grant_type:"refresh_token",refresh_token:d.rt,client_id:DBX_KEY})}),j=await r.json();
+  if(!r.ok){ if(j&&j.error==="invalid_grant"){ localStorage.removeItem("dbx"); dbxUI() } throw new Error(j.error_description||j.error||("errore "+r.status)) }
+  d.at=j.access_token; d.sc=Date.now()+(j.expires_in||14400)*1000-60000; localStorage.setItem("dbx",JSON.stringify(d)); return d.at }
+function dbxArg(o){ return JSON.stringify(o).replace(/[\u007f-\uffff]/g,function(c){return "\\u"+("000"+c.charCodeAt(0).toString(16)).slice(-4)}) }
+async function dbxSalva(path,dati,tipo){ var t=await dbxToken(); if(!t) return false; var body=typeof dati==="string"?new Blob([dati],{type:tipo||"text/plain"}):new Blob([dati],{type:"application/octet-stream"});
+  var r=await fetch("https://content.dropboxapi.com/2/files/upload",{method:"POST",headers:{"Authorization":"Bearer "+t,"Dropbox-API-Arg":dbxArg({path:path,mode:"overwrite",mute:true}),"Content-Type":"application/octet-stream"},body:body});
+  if(!r.ok){ var tx="";try{tx=await r.text()}catch(e){} throw new Error("Dropbox "+r.status+" "+tx.slice(0,80)) } return true }
+function dbxMese(ms){ var d=new Date(ms),p=function(n){return ("0"+n).slice(-2)}; return d.getFullYear()+"-"+p(d.getMonth()+1) }
+function dbxScollega(){ try{ localStorage.removeItem("dbx") }catch(e){} var s=document.getElementById("dbxS"); if(s) delete s.dataset.msg; dbxUI() }
+(function(){ var b=document.getElementById("dbxB"),x=document.getElementById("dbxX"); if(b) b.onclick=dbxCollega; if(x) x.onclick=dbxScollega; dbxUI(); dbxCodice() })();
+
+async function dbx4H(r){ if(!dbxDati()) return; const s=E('dbxS'); try{ const nm=(r.utente&&r.utente.nome)?nomePdf(r):'ECG-'+r.fatte[0].inizio+'.pdf'; await dbxSalva('/ECG/'+dbxMese(r.fatte[0].inizio)+'/'+nm,creaPdf(r)); s.dataset.msg='1'; s.textContent='✓ Ultimo ECG salvato su Dropbox: '+nm; }
+  catch(e){ s.dataset.msg='1'; s.textContent='Dropbox: ECG non salvato ('+(e.message||e)+')'; } }
 </script>
 </body>
 </html>

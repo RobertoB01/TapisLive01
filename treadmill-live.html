@@ -111,7 +111,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v23</h1>
+<h1 id="ttl">Tapis live · v24</h1>
 <div id="top">
 <nav class="nav4" aria-label="Altre app"><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a></nav>
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi. Il nome comprende anche data, ora, tipo di corsa e distanza.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
@@ -141,6 +141,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <div id="ecgr" style="border:3px solid #6BFF8E;border-radius:12px;padding:12px;margin-top:12px">
   <label style="display:flex;align-items:center;gap:12px;font-size:18px;line-height:1.3;color:#fff"><style>#ecgS{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:32px;margin:0;border:2px solid #fff;border-radius:6px;background:#000;color:#6BFF8E;display:flex;align-items:center;justify-content:center}#ecgS:checked::before{content:"\2713";font:700 26px/1 sans-serif}</style><input type="checkbox" id="ecgS"><span>Registra ECG in sottofondo durante la corsa<br><small style="color:#bbb;font-size:15px">Solo con Polar H10. La corsa, le zone e il riepilogo restano come ora. In attivazione e recupero: 10" ogni 2'30".</small></span></label>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><div><label class="lab" for="ecgD" style="font-size:15px">Durata</label><select id="ecgD" class="sel"></select></div><div><label class="lab" for="ecgR" style="font-size:15px">Ogni</label><select id="ecgR" class="sel"></select></div></div></div>
+  <div id="dbxBox" style="border:2px solid #fff;border-radius:12px;padding:10px 12px;margin-top:12px"><div style="font-weight:700;font-size:18px;color:#fff">Dropbox</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px"><button type="button" id="dbxB">Collega Dropbox</button><button type="button" id="dbxX" disabled>Scollega</button></div><div id="dbxS" role="status" style="font-size:15px;margin-top:6px;color:#fff;line-height:1.3"></div></div>
   <label id="accl" style="display:flex;align-items:center;gap:12px;margin-top:12px;font-size:18px;line-height:1.3;border:2px solid #fff;border-radius:12px;padding:12px"><input type="checkbox" id="acc" style="width:30px;height:30px;flex:none;accent-color:#fff"><span>Ho letto Info e istruzioni e accetto i calcoli, gli algoritmi e le formule dell'app.</span></label>
   <div id="accn" class="lab" style="font-size:15px;margin:4px 0 0">Per premere Continua serve la spunta. Si ricorda sul telefono.</div>
   <button id="infob" class="sec" style="width:100%;margin-top:10px">Info e istruzioni</button>
@@ -205,10 +206,10 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <textarea id="unote" rows="4" maxlength="800" aria-label="Il tuo commento personale" placeholder="Scrivi qui un tuo commento su questa corsa"></textarea>
   <div class="lab" style="font-size:13px;margin:4px 0 8px">Compare nel PDF e nel file JSON di questa corsa. Solo tu puoi cancellarlo. Non passa alle corse successive.</div>
   <div class="row brow" style="flex-wrap:nowrap;margin:10px 0"><button id="bsh">Condividi</button><button id="bdl" class="sec">Scarica &#9662;</button></div>
-  <div id="mdl" class="hide mn"><button id="djson">JSON</button><button id="dfit">FIT</button><button id="dcsv">CSV</button><button id="dtcx">TCX</button><button id="dpdf">PDF</button></div>
+  <div id="mdl" class="hide mn"><button id="djson">JSON</button><button id="dfit">FIT</button><button id="dcsv">CSV</button><button id="dtcx">TCX</button><button id="dpdf">PDF</button><button id="ddbx">Dropbox</button></div>
   <div class="row brow" style="margin:0 0 10px"><button id="b4s" class="sec" style="border:2px solid #fff">Salva su 4mySports</button></div>
   <label id="a4r"><input type="checkbox" id="a4s" checked><span>Salva sempre in automatico su 4mySports</span></label>
-  <div id="m4s" role="status" style="font-size:19px;font-weight:600;margin:0 0 10px"></div>
+  <div id="m4s" role="status" style="font-size:19px;font-weight:600;margin:0 0 10px"></div><div id="dbxR" role="status" style="font-size:17px;font-weight:600;margin:0 0 10px"></div>
   <p><button id="again">Nuova corsa</button></p>
 </div>
 
@@ -546,7 +547,7 @@ function stop(){
   try{if(tmDev&&tmDev.gatt.connected)tmDev.gatt.disconnect()}catch(e){}tmOn=false;
   $("live").classList.add("hide");$("stop").classList.add("hide");$("pause").classList.add("hide");$("startb").classList.add("hide");$("lap").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
   msg("");
-  runNick=nickV();summary();saveRun();updNick();$("m4s").textContent="";a4Va();setTimeout(fcMaxProposta,600);
+  runNick=nickV();summary();saveRun();updNick();$("m4s").textContent="";a4Va();setTimeout(fcMaxProposta,600);setTimeout(function(){dbxCorsa(false)},1500);
 }
 
 function nf(v,d){return v.toFixed(d).replace(".",",")}
@@ -1264,7 +1265,7 @@ function hrvJ(h){return h?{rmssd_ms:h.rm===null?null:Math.round(h.rm*10)/10,rr_t
 function rrJ(R){var RF=R.rr;if(!RF)return null;return {descrizione:"intervalli RR in ms con il momento in secondi dall'Avvia, la fase (corsa, pausa, recupero) e sospetto 1 se scartato dal filtro (scarto oltre il 20% dalla mediana dei vicini)",t_s:RF.at.map(function(x){return x===null||!runStart?null:Math.round((x-runStart)/100)/10}),ms:RF.v,fase:RF.ph,sospetto:RF.bad.map(function(b){return b?1:0})}}
 function jsonRun(){
   var R=lastR||{},r2=function(x,n){return x===null||x===undefined?null:Math.round(x*n)/n};
-  var o={app:"Tapis live",versione:"v23",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
+  var o={app:"Tapis live",versione:"v24",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
     impostazioni:{sesso:SX,fc_riposo_bpm:parseInt($("rs").value)||null,fc_max_bpm:parseInt($("mx").value)||null,critical_power_w:parseInt($("cp").value)||null,peso_kg:$("kg").value||null},
     riepilogo:{durata_s:r2(R.dur,1),distanza_km:r2(R.dist,1000),velocita_media_kmh:r2(R.vm,100),velocita_max_kmh:r2(R.vx,100),fc_media_bpm:r2(R.fcMed,10),fc_max_bpm:r2(R.fcMax,1),ascesa_totale_m:r2(R.salita,10),salita_totale_km:r2(R.salKm,1000),trimp:r2(R.trimp,10),hrv_rmssd_ms:r2(R.rmssd,10)},
     fascia:{nome:devName||null,rr_ricevuti:!!R.hasRR},
@@ -1418,6 +1419,46 @@ function ecgHtml(){ if(!ecgL.length)return ""; var h='<div><span class="nb">N. 1
 function ecgDisegnaRiep(){ ecgL.forEach(function(q,k){ecgTraccia("ecgS"+k,q.mv,ecgArt(q.mv))}) }
 (function(){ fillS("ecgD",[["10",'10"'],["20",'20"'],["30",'30"'],["60","1'"]],"10","ecgD"); fillS("ecgR",[["120","2'"],["180","3'"],["300","5'"],["600","10'"]],"180","ecgR");
   var e=$("ecgS");try{e.checked=localStorage.getItem("ecgS")==="1"}catch(x){} e.onchange=function(){try{localStorage.setItem("ecgS",e.checked?"1":"0")}catch(x){}} })();
+/* ================= Dropbox (cartella dell'app "4my-Roberto"): collegamento PKCE e salvataggio automatico ================= */
+var DBX_KEY="kl8znl8fnj3kiju";
+function dbxDati(){ try{ return JSON.parse(localStorage.getItem("dbx")||"null") }catch(e){ return null } }
+function dbxStato(t){ var e=document.getElementById("dbxS"); if(e) e.textContent=t }
+function dbxUI(){ var d=dbxDati(),b=document.getElementById("dbxB"),x=document.getElementById("dbxX"); if(!b) return;
+  b.textContent=d?"Dropbox collegato":"Collega Dropbox"; b.disabled=!!d; if(x) x.disabled=!d;
+  if(!document.getElementById("dbxS").dataset.msg) dbxStato(d?"✓ Salvo in automatico in Dropbox › App › 4my-Roberto":"Non collegato: i file restano sul telefono.") }
+function dbxB64(u){ var s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"") }
+function dbxRitorno(){ return location.origin+location.pathname }
+async function dbxCollega(){ try{ var r=new Uint8Array(48);crypto.getRandomValues(r);var v=dbxB64(r),h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
+    sessionStorage.setItem("dbxV",v); localStorage.setItem("dbxV",v);
+    location.href="https://www.dropbox.com/oauth2/authorize?client_id="+DBX_KEY+"&response_type=code&token_access_type=offline&code_challenge_method=S256&code_challenge="+dbxB64(h)+"&redirect_uri="+encodeURIComponent(dbxRitorno());
+  }catch(e){ dbxStato("Non riesco ad aprire Dropbox: "+(e.message||e)) } }
+async function dbxCodice(){ var q=new URLSearchParams(location.search),c=q.get("code"),er=q.get("error"); if(!c&&!er) return;
+  history.replaceState(null,"",dbxRitorno());
+  if(er){ dbxStato("Dropbox: collegamento annullato."); return }
+  var v=sessionStorage.getItem("dbxV")||localStorage.getItem("dbxV"); if(!v){ dbxStato("Dropbox: riprova a collegare."); return }
+  try{ var p=new URLSearchParams({code:c,grant_type:"authorization_code",client_id:DBX_KEY,code_verifier:v,redirect_uri:dbxRitorno()});
+    var r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",body:p}),j=await r.json();
+    if(!r.ok||!j.refresh_token) throw new Error(j.error_description||j.error||("errore "+r.status));
+    localStorage.setItem("dbx",JSON.stringify({rt:j.refresh_token,at:j.access_token,sc:Date.now()+(j.expires_in||14400)*1000-60000})); localStorage.removeItem("dbxV");
+    dbxStato("✓ Dropbox collegato: salvo in automatico in Dropbox › App › 4my-Roberto"); document.getElementById("dbxS").dataset.msg="1"; dbxUI();
+  }catch(e){ dbxStato("Dropbox non collegato: "+(e.message||e)) } }
+async function dbxToken(){ var d=dbxDati(); if(!d) return null; if(d.at&&Date.now()<d.sc) return d.at;
+  var r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",body:new URLSearchParams({grant_type:"refresh_token",refresh_token:d.rt,client_id:DBX_KEY})}),j=await r.json();
+  if(!r.ok){ if(j&&j.error==="invalid_grant"){ localStorage.removeItem("dbx"); dbxUI() } throw new Error(j.error_description||j.error||("errore "+r.status)) }
+  d.at=j.access_token; d.sc=Date.now()+(j.expires_in||14400)*1000-60000; localStorage.setItem("dbx",JSON.stringify(d)); return d.at }
+function dbxArg(o){ return JSON.stringify(o).replace(/[\u007f-\uffff]/g,function(c){return "\\u"+("000"+c.charCodeAt(0).toString(16)).slice(-4)}) }
+async function dbxSalva(path,dati,tipo){ var t=await dbxToken(); if(!t) return false; var body=typeof dati==="string"?new Blob([dati],{type:tipo||"text/plain"}):new Blob([dati],{type:"application/octet-stream"});
+  var r=await fetch("https://content.dropboxapi.com/2/files/upload",{method:"POST",headers:{"Authorization":"Bearer "+t,"Dropbox-API-Arg":dbxArg({path:path,mode:"overwrite",mute:true}),"Content-Type":"application/octet-stream"},body:body});
+  if(!r.ok){ var tx="";try{tx=await r.text()}catch(e){} throw new Error("Dropbox "+r.status+" "+tx.slice(0,80)) } return true }
+function dbxMese(ms){ var d=new Date(ms),p=function(n){return ("0"+n).slice(-2)}; return d.getFullYear()+"-"+p(d.getMonth()+1) }
+function dbxScollega(){ try{ localStorage.removeItem("dbx") }catch(e){} var s=document.getElementById("dbxS"); if(s) delete s.dataset.msg; dbxUI() }
+(function(){ var b=document.getElementById("dbxB"),x=document.getElementById("dbxX"); if(b) b.onclick=dbxCollega; if(x) x.onclick=dbxScollega; dbxUI(); dbxCodice() })();
+
+async function dbxCorsa(aMano){ var e=$("dbxR"); if(!dbxDati()){ if(aMano&&e) e.textContent="Dropbox non collegato: collegalo dalla pagina iniziale."; return }
+  if(!lastR||data.length<2) return; var b=fname(),m="/Corse/"+dbxMese(runStart||Date.now())+"/"; if(e) e.textContent="Salvo su Dropbox…";
+  try{ await dbxSalva(m+b+".pdf",pdfRecap()); await dbxSalva(m+b+".fit",fitRun()); await dbxSalva(m+b+".json",jsonRun(),"application/json"); if(e) e.textContent="✓ Salvata su Dropbox (PDF, FIT, JSON) in "+m.slice(1,-1) }
+  catch(x){ if(e) e.textContent="Dropbox: non salvata ("+(x.message||x)+"). Riprova da Scarica › Dropbox." } }
+$("ddbx").onclick=function(){closeMn();dbxCorsa(true)};
 </script>
 </body>
 </html>

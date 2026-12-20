@@ -111,7 +111,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v24</h1>
+<h1 id="ttl">Tapis live · v25</h1>
 <div id="top">
 <nav class="nav4" aria-label="Altre app"><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a></nav>
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi. Il nome comprende anche data, ora, tipo di corsa e distanza.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
@@ -1265,7 +1265,7 @@ function hrvJ(h){return h?{rmssd_ms:h.rm===null?null:Math.round(h.rm*10)/10,rr_t
 function rrJ(R){var RF=R.rr;if(!RF)return null;return {descrizione:"intervalli RR in ms con il momento in secondi dall'Avvia, la fase (corsa, pausa, recupero) e sospetto 1 se scartato dal filtro (scarto oltre il 20% dalla mediana dei vicini)",t_s:RF.at.map(function(x){return x===null||!runStart?null:Math.round((x-runStart)/100)/10}),ms:RF.v,fase:RF.ph,sospetto:RF.bad.map(function(b){return b?1:0})}}
 function jsonRun(){
   var R=lastR||{},r2=function(x,n){return x===null||x===undefined?null:Math.round(x*n)/n};
-  var o={app:"Tapis live",versione:"v24",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
+  var o={app:"Tapis live",versione:"v25",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
     impostazioni:{sesso:SX,fc_riposo_bpm:parseInt($("rs").value)||null,fc_max_bpm:parseInt($("mx").value)||null,critical_power_w:parseInt($("cp").value)||null,peso_kg:$("kg").value||null},
     riepilogo:{durata_s:r2(R.dur,1),distanza_km:r2(R.dist,1000),velocita_media_kmh:r2(R.vm,100),velocita_max_kmh:r2(R.vx,100),fc_media_bpm:r2(R.fcMed,10),fc_max_bpm:r2(R.fcMax,1),ascesa_totale_m:r2(R.salita,10),salita_totale_km:r2(R.salKm,1000),trimp:r2(R.trimp,10),hrv_rmssd_ms:r2(R.rmssd,10)},
     fascia:{nome:devName||null,rr_ricevuti:!!R.hasRR},
@@ -1450,12 +1450,12 @@ function dbxArg(o){ return JSON.stringify(o).replace(/[\u007f-\uffff]/g,function
 async function dbxSalva(path,dati,tipo){ var t=await dbxToken(); if(!t) return false; var body=typeof dati==="string"?new Blob([dati],{type:tipo||"text/plain"}):new Blob([dati],{type:"application/octet-stream"});
   var r=await fetch("https://content.dropboxapi.com/2/files/upload",{method:"POST",headers:{"Authorization":"Bearer "+t,"Dropbox-API-Arg":dbxArg({path:path,mode:"overwrite",mute:true}),"Content-Type":"application/octet-stream"},body:body});
   if(!r.ok){ var tx="";try{tx=await r.text()}catch(e){} throw new Error("Dropbox "+r.status+" "+tx.slice(0,80)) } return true }
-function dbxMese(ms){ var d=new Date(ms),p=function(n){return ("0"+n).slice(-2)}; return d.getFullYear()+"-"+p(d.getMonth()+1) }
+function dbxMese(ms){ var d=new Date(ms),p=function(n){return ("0"+n).slice(-2)}; return d.getFullYear()+"/"+p(d.getMonth()+1) }
 function dbxScollega(){ try{ localStorage.removeItem("dbx") }catch(e){} var s=document.getElementById("dbxS"); if(s) delete s.dataset.msg; dbxUI() }
 (function(){ var b=document.getElementById("dbxB"),x=document.getElementById("dbxX"); if(b) b.onclick=dbxCollega; if(x) x.onclick=dbxScollega; dbxUI(); dbxCodice() })();
 
 async function dbxCorsa(aMano){ var e=$("dbxR"); if(!dbxDati()){ if(aMano&&e) e.textContent="Dropbox non collegato: collegalo dalla pagina iniziale."; return }
-  if(!lastR||data.length<2) return; var b=fname(),m="/Corse/"+dbxMese(runStart||Date.now())+"/"; if(e) e.textContent="Salvo su Dropbox…";
+  if(!lastR||data.length<2) return; var b=fname(),m="/Corse/"+dbxMese(runStart||Date.now())+"/Tapis/"; if(e) e.textContent="Salvo su Dropbox…";
   try{ await dbxSalva(m+b+".pdf",pdfRecap()); await dbxSalva(m+b+".fit",fitRun()); await dbxSalva(m+b+".json",jsonRun(),"application/json"); if(e) e.textContent="✓ Salvata su Dropbox (PDF, FIT, JSON) in "+m.slice(1,-1) }
   catch(x){ if(e) e.textContent="Dropbox: non salvata ("+(x.message||x)+"). Riprova da Scarica › Dropbox." } }
 $("ddbx").onclick=function(){closeMn();dbxCorsa(true)};

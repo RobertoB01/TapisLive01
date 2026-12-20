@@ -111,7 +111,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </style>
 </head>
 <body>
-<h1 id="ttl">Tapis live · v25</h1>
+<h1 id="ttl">Tapis live · v26</h1>
 <div id="top">
 <nav class="nav4" aria-label="Altre app"><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a></nav>
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi. Il nome comprende anche data, ora, tipo di corsa e distanza.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
@@ -205,9 +205,9 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <div><span class="nb">N. 9</span><span class="lab">Il tuo commento</span></div>
   <textarea id="unote" rows="4" maxlength="800" aria-label="Il tuo commento personale" placeholder="Scrivi qui un tuo commento su questa corsa"></textarea>
   <div class="lab" style="font-size:13px;margin:4px 0 8px">Compare nel PDF e nel file JSON di questa corsa. Solo tu puoi cancellarlo. Non passa alle corse successive.</div>
-  <div class="row brow" style="flex-wrap:nowrap;margin:10px 0"><button id="bsh">Condividi</button><button id="bdl" class="sec">Scarica &#9662;</button></div>
+  <div class="row brow" style="flex-wrap:nowrap;margin:10px 0"><button id="bdl" class="sec" style="flex:1 1 0;min-width:0">Scarica &#9662;</button><button id="b4s" class="sec" style="border:2px solid #fff;flex:1 1 0;min-width:0">Salva su 4mySports</button></div>
   <div id="mdl" class="hide mn"><button id="djson">JSON</button><button id="dfit">FIT</button><button id="dcsv">CSV</button><button id="dtcx">TCX</button><button id="dpdf">PDF</button><button id="ddbx">Dropbox</button></div>
-  <div class="row brow" style="margin:0 0 10px"><button id="b4s" class="sec" style="border:2px solid #fff">Salva su 4mySports</button></div>
+  
   <label id="a4r"><input type="checkbox" id="a4s" checked><span>Salva sempre in automatico su 4mySports</span></label>
   <div id="m4s" role="status" style="font-size:19px;font-weight:600;margin:0 0 10px"></div><div id="dbxR" role="status" style="font-size:17px;font-weight:600;margin:0 0 10px"></div>
   <p><button id="again">Nuova corsa</button></p>
@@ -1260,12 +1260,12 @@ function gcalRun(){var R=lastR,st=runStart||Date.now(),en=st+Math.round(R.dur*10
   window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent($("rtitle").textContent)+"&dates="+zt(st)+"/"+zt(en)+"&details="+encodeURIComponent(txtSummary().split("\n").slice(2).join("\n")),"_blank")}
 function tgl(id){["mdl"].forEach(function(k){if(k!==id)$(k).classList.add("hide")});var e=$(id);if(e.classList.contains("hide"))e.classList.remove("hide");else e.classList.add("hide")}
 function closeMn(){$("mdl").classList.add("hide")}
-$("bsh").onclick=shareRun;$("bdl").onclick=function(){tgl("mdl")};
+$("bdl").onclick=function(){tgl("mdl")};
 function hrvJ(h){return h?{rmssd_ms:h.rm===null?null:Math.round(h.rm*10)/10,rr_totali:h.n,rr_scartati:h.bad,scartati_pct:h.pct===null?null:Math.round(h.pct*10)/10,poco_affidabile:h.pct!==null&&h.pct>4}:null}
 function rrJ(R){var RF=R.rr;if(!RF)return null;return {descrizione:"intervalli RR in ms con il momento in secondi dall'Avvia, la fase (corsa, pausa, recupero) e sospetto 1 se scartato dal filtro (scarto oltre il 20% dalla mediana dei vicini)",t_s:RF.at.map(function(x){return x===null||!runStart?null:Math.round((x-runStart)/100)/10}),ms:RF.v,fase:RF.ph,sospetto:RF.bad.map(function(b){return b?1:0})}}
 function jsonRun(){
   var R=lastR||{},r2=function(x,n){return x===null||x===undefined?null:Math.round(x*n)/n};
-  var o={app:"Tapis live",versione:"v25",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
+  var o={app:"Tapis live",versione:"v26",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
     impostazioni:{sesso:SX,fc_riposo_bpm:parseInt($("rs").value)||null,fc_max_bpm:parseInt($("mx").value)||null,critical_power_w:parseInt($("cp").value)||null,peso_kg:$("kg").value||null},
     riepilogo:{durata_s:r2(R.dur,1),distanza_km:r2(R.dist,1000),velocita_media_kmh:r2(R.vm,100),velocita_max_kmh:r2(R.vx,100),fc_media_bpm:r2(R.fcMed,10),fc_max_bpm:r2(R.fcMax,1),ascesa_totale_m:r2(R.salita,10),salita_totale_km:r2(R.salKm,1000),trimp:r2(R.trimp,10),hrv_rmssd_ms:r2(R.rmssd,10)},
     fascia:{nome:devName||null,rr_ricevuti:!!R.hasRR},

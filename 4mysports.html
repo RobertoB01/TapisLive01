@@ -9,11 +9,11 @@
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#000;color:#fff;font:600 17px/1.3 -apple-system,system-ui,sans-serif;padding:10px 12px 50px}
 main{max-width:520px;margin:0 auto}h1{font-size:24px;text-align:center;margin:0 0 10px;color:#5CD6FF}
-button{background:#000;color:#fff;border:2px solid #fff;border-radius:10px;min-height:48px;font:600 18px -apple-system,system-ui,sans-serif;width:100%;padding:4px 8px}
+button{background:#222;color:#fff;border:2px solid #777;border-radius:10px;min-height:48px;font:600 18px -apple-system,system-ui,sans-serif;width:100%;padding:4px 8px}
 button:active{background:#333}button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[aria-pressed=true]::before{content:"\2713  "}
 .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}.nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border:2px solid #8a8a8a;border-radius:10px;background:#1c1c1c;color:#fff;text-decoration:none;font-size:18px;font-weight:600}
 [hidden]{display:none!important}
-.menu{border:2px solid #fff;border-radius:12px;margin-top:8px;overflow:hidden}
+.menu{border:2px solid #777;border-radius:12px;margin-top:8px;overflow:hidden}
 .menu button{border:0;border-bottom:1px solid #777;border-radius:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 14px}
 .menu button:last-child{border-bottom:0}.menu span{font-size:15px;text-align:right}
 .tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -26,90 +26,43 @@ button:active{background:#333}button[aria-pressed=true]{background:#3a3a3a;color
 canvas{width:100%;height:170px;display:block}
 .att{min-height:0;border-radius:12px;padding:7px 10px;margin-top:7px}.att b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.att .riga{display:flex;justify-content:space-between;gap:8px;font-size:14px;white-space:nowrap}.att .da{font-size:14px}.att .val{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px}.att .n{font-size:18px;white-space:nowrap}.att .e{font-size:13px;white-space:nowrap}
 #msg:empty{min-height:0;margin-top:0}
+.riq{border:2px solid #777;border-radius:12px;padding:10px;margin-top:10px}.rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rt{font-size:19px;font-weight:700}.rn{color:#bbb;font-size:15px}.rs{color:#ccc;font-size:13px;font-weight:500;margin:2px 0 2px}
+.riq .it{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#000;border:0;border-bottom:1px solid #444;border-radius:0;min-height:44px;font-size:16px;padding:6px 0}.riq .it:last-of-type{border-bottom:0}.riq .it span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tf{color:#bbb;font-size:14px;flex:none}
+.piu{background:#000;border:0;min-height:40px;color:#bbb;font-size:15px}.vuoto{color:#999;font-size:14px;padding:6px 0}
+.ck{display:block;text-align:left;margin-top:6px;font-size:16px}table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}th,td{text-align:left;padding:5px 3px;border-bottom:1px solid #444}th{color:#ccc}
+.b .e{font-size:14px;color:#ccc}
+@media print{body{background:#fff;padding:0}main>*:not(#vista){display:none!important}#vista{position:static!important;padding:0!important}#vChiudi,#vZoom,#vNome{display:none!important}#vPag{width:100%!important}#vPag canvas{page-break-after:always;margin:0!important}}
 </style>
 </head>
 <body><main>
-<h1>4mySports</h1>
+<h1>4mySports<svg aria-hidden="true" viewBox="0 0 92 30" style="height:.9em;width:auto;vertical-align:-0.1em;margin:0 .3em"><g fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="9" cy="9" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M4 15 L14 12 L22 15"/><path d="M1 22 q4 -3 8 0 t8 0 t8 0"/>
+<circle cx="35" cy="22" r="5"/><circle cx="53" cy="22" r="5"/><path d="M35 22 L41 14 L50 14 L53 22"/><path d="M41 14 L44 22 L50 14"/><circle cx="45" cy="7" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M44 10 L41 14"/>
+<circle cx="76" cy="4" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M75 8 L72 16 L78 20 L76 26"/><path d="M72 16 L66 21"/><path d="M74 10 L68 12"/><path d="M74 10 L80 13 L83 10"/></g></svg>1.6</h1>
 <nav class="nav" aria-label="Altre app"><a href="treadmill-live.html">Tapis live</a><a href="4myheart.html">4myHeart</a></nav>
 <div id="elenco">
-  <button id="carica" aria-expanded="false" aria-controls="menu">Carica file ▾</button>
-  <div class="menu" id="menu" hidden></div>
-  <input type="file" id="file" multiple hidden>
   <div id="msg" role="status"></div>
   <div id="doppio" class="b" style="border-color:#FFD54A" hidden><div id="dT"></div><div class="due" style="margin-top:8px"><button id="dSi">Aggiungi</button><button id="dNo">Salta</button></div></div>
-  <div class="tre" id="filtri"><button data-f="">Tutte</button><button data-f="corsa">Corse</button><button data-f="cuore">Cuore</button></div>
-  <div id="lista" aria-live="polite"></div>
+  <input type="file" id="file" multiple hidden>
+  <div id="riquadri" aria-live="polite"></div>
 </div>
 <div id="scheda" hidden>
-  <button id="torna">‹ Torna all'elenco</button>
-  <div id="sTit" style="font-size:21px;font-weight:700;margin-top:12px"></div><div id="sData"></div><div id="sDa" class="da"></div><div id="sFile" style="overflow-wrap:anywhere"></div>
+  <button id="torna">‹ Torna ai riquadri</button>
+  <div id="sTit" style="font-size:21px;font-weight:700;margin-top:12px"></div><div id="sData"></div><div id="sDa" class="da"></div><div id="sFile" style="overflow-wrap:anywhere;font-size:14px;color:#ccc"></div>
   <div class="due" id="sNum" style="margin-top:10px"></div>
+  <div id="sExtra"></div>
   <div id="sGraf"></div>
-  <button id="sPdf" style="margin-top:12px" hidden>Apri PDF</button>
-  <div class="due" style="margin-top:12px"><button id="sCond">Salva JSON</button><button id="sEli">Elimina</button></div>
+  <div id="sBtn"></div>
   <div id="sCon" class="b" style="border-color:#FF8080" hidden><div id="sConT"></div><div class="due" style="margin-top:8px"><button id="sConSi">Elimina</button><button id="sConNo">Annulla</button></div></div>
-  <div id="sMsg" role="status" style="min-height:24px;margin-top:8px"></div>
+  <div id="sMsg" role="status" style="min-height:24px;margin-top:8px;color:#6BFF8E"></div>
 </div>
-<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.4</div>
-<div id="vista" role="dialog" aria-modal="true" aria-label="PDF dell'ECG" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="due" style="margin:8px 0"><button data-z="1">Pagina intera</button><button data-z="3">Ingrandisci</button></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
+<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.6</div>
+<div id="vista" role="dialog" aria-modal="true" aria-label="PDF" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="due" style="margin:8px 0"><button data-z="1">Pagina intera</button><button data-z="3">Ingrandisci</button></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
 </main>
 <script>
 'use strict';
 const E=i=>document.getElementById(i);
 const el=(p,c,t,g)=>{ const e=document.createElement(g||'div'); if(c) e.className=c; if(t!==undefined) e.textContent=t; p.append(e); return e; };
-const TIPI=[['JSON','Tapis live, 4myHeart',1],['FIT','Orologio',1],['TCX','Attività con FC',1],['GPX','Percorso all\'aperto',1],['CSV','Tapis live',1],['ZIP','Più file insieme',1],['PDF','Prossima versione',0]];
-let tutte=[], filtro='', aperta=null;
-/* ---------- archivio comune ---------- */
-function archivio(){ return new Promise((ok,no)=>{ const r=indexedDB.open('4my_archivio',1);
-  r.onupgradeneeded=()=>{ for(const s of ['corse','misure']) if(!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s,{keyPath:'id'}); };
-  r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); r.onblocked=()=>no(new Error('archivio occupato')); }); }
-async function usa(s,modo,f){ const db=await archivio(); try{ return await new Promise((ok,no)=>{ const tx=db.transaction(s,modo), q=f(tx.objectStore(s)); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error); }); } finally{ db.close(); } }
-/* ---------- elenco ---------- */
-const num=v=>typeof v==='number'&&isFinite(v)?v:null;
-function vista(o,s){
-  if(o.formato==='4my-ecg') return {o,s,tipo:'cuore',ecg:true,inizio:Date.parse(o.inizio)||0,nome:'ECG',da:'4myHeart',dur:num(o.durataSec)};
-  if(s==='misure') return {o,s,tipo:'cuore',inizio:Date.parse(o.inizio)||0,nome:'Misura HRV',da:'4myHeart',dur:num(o.durataSec)};
-  const r=o.riepilogo||{}; return {o,s,tipo:'corsa',inizio:num(o.inizio_ms)||Date.parse(o.inizio)||0,nome:(o.nickname?o.nickname+' · ':'')+(o.titolo||'Corsa'),da:o.origine||o.app||'file',dur:num(r.durata_s),km:num(r.distanza_km),vm:num(r.velocita_media_kmh),fc:num(r.fc_media_bpm)};
-}
-const nf=(v,d)=>v===null||v===undefined?'--':v.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
-const tempo=s=>{ if(s===null) return '--'; s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), q=String(s%60).padStart(2,'0'); return h?h+':'+String(m).padStart(2,'0')+':'+q:m+':'+q; };
-const quando=t=>t?new Date(t).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Data non presente';
-function msg(t,no){ E('msg').textContent=t; E('msg').className=no?'no':''; }
-async function carica(){
-  try{ const a=await usa('corse','readonly',s=>s.getAll()), b=await usa('misure','readonly',s=>s.getAll()); tutte=[...a.map(o=>vista(o,'corse')),...b.map(o=>vista(o,'misure'))].sort((x,y)=>y.inizio-x.inizio); }
-  catch(e){ msg('Archivio non disponibile in questo browser',true); }
-  mostra();
-}
-function dato(p,e,v,u,c){ const d=el(p); el(d,'e',e); const n=el(d,'n',v); if(c) n.style.color=c; if(u&&v!=='--') el(n,'e',' '+u,'span'); return d; }
-function mostra(){
-  E('filtri').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filtro));
-  const l=E('lista'), v=tutte.filter(a=>!filtro||a.tipo===filtro); l.textContent='';
-  if(!v.length){ el(l,'b',tutte.length?'Nessuna attività di questo tipo.':'Salva una corsa da Tapis live, una misura da 4myHeart o carica un file.').style.marginTop='10px'; return; }
-  for(const a of v){ const b=el(l,'att',undefined,'button'); el(b,'',a.nome,'b'); const h=el(b,'riga'); el(h,'',quando(a.inizio),'span'); el(h,'da',a.da,'span'); const g=el(b,'val');
-    if(a.ecg){ if(a.dur!==null){ dato(g,'Durata',tempo(a.dur)); dato(g,'FC media',nf(num(a.o.fcMedia),0),'bpm','#FF8080'); } else el(b,'e',a.o.file); }
-    else if(a.tipo==='cuore'){ dato(g,'RMSSD',nf(num(a.o.rmssd),0),'ms','#5CD6FF'); dato(g,'FC media',nf(num(a.o.fcMedia),0),'bpm','#FF8080'); }
-    else { dato(g,'Distanza',nf(a.km,2),'km'); dato(g,'Durata',tempo(a.dur)); dato(g,'Vel. media',nf(a.vm,1),'km/h','#5CD6FF'); dato(g,'FC media',nf(a.fc,0),'bpm','#FF8080'); }
-    b.onclick=()=>apri(a); }
-}
-function apri(a){
-  aperta=a; E('elenco').hidden=true; E('scheda').hidden=false; scrollTo(0,0); E('sTit').textContent=a.nome; E('sData').textContent=quando(a.inizio); E('sDa').textContent='Da: '+a.da; E('sMsg').textContent=''; E('sCon').hidden=true;
-  const n=E('sNum'), o=a.o, r=o.riepilogo||{}; n.textContent=''; const c=(e,v,u,k)=>{ if(v!=='--') dato(n,e,v,u,k).className='b'; };
-  E('sPdf').hidden=!a.ecg; E('sCond').textContent=a.ecg?'Salva PDF':'Salva JSON'; E('sFile').textContent=a.ecg?o.file:'';
-  if(a.ecg){ c('Durata',tempo(a.dur)); c('Tracciati',nf(num(o.tracciati),0)); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); c('SDNN',nf(num(o.sdnn),0),'ms','#5CD6FF'); }
-  else if(a.tipo==='cuore'){ c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); c('SDNN',nf(num(o.sdnn),0),'ms','#5CD6FF'); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('Battiti',nf(num(o.battiti),0)); c('RR scartati',nf(num(o.rrScartatiPerc),1),'%'); c('Durata',tempo(a.dur)); }
-  else { c('Distanza',nf(a.km,2),'km'); c('Durata',tempo(a.dur)); c('Velocità media',nf(a.vm,1),'km/h','#5CD6FF'); c('Velocità max',nf(num(r.velocita_max_kmh),1),'km/h','#5CD6FF'); c('FC media',nf(a.fc,0),'bpm','#FF8080'); c('FC max',nf(num(r.fc_max_bpm),0),'bpm','#FF8080'); c('Ascesa totale',nf(num(r.ascesa_totale_m),0),'m'); c('HRV (RMSSD)',nf(num(r.hrv_rmssd_ms),0),'ms','#5CD6FF'); if(Array.isArray(o.ecg)&&o.ecg.length){ c('ECG registrati',nf(o.ecg.length,0)); c('Dove vederli','4myHeart'); } }
-  const g=E('sGraf'), d=o.dati||{}; g.textContent='';
-  if(a.ecg) return;
-  if(a.tipo==='cuore'){ const q=(o.rr||[]).filter(v=>!v.sospetto); grafico(g,'RR (ms)',q.map(v=>v.t/1000),q.map(v=>v.rr),'#FFD54A'); }
-  else { grafico(g,'Frequenza cardiaca (bpm)',d.t,d.fc,'#FF8080'); grafico(g,'Velocità (km/h)',d.t,d.velocita,'#5CD6FF'); }
-}
-function grafico(p,tit,t,v,col){
-  if(!t||!v||v.filter(q=>num(q)!==null).length<2) return; const b=el(p,'b'); el(b,'',tit).style.color=col; const c=el(b,'',undefined,'canvas'); c.setAttribute('role','img'); c.setAttribute('aria-label','Grafico: '+tit);
-  const k=devicePixelRatio||1, w=c.clientWidth, h=170, x=c.getContext('2d'); c.width=w*k; c.height=h*k; x.scale(k,k); let a=Infinity,z=-Infinity; for(const q of v) if(num(q)!==null){ a=Math.min(a,q); z=Math.max(z,q); } if(z-a<2){ a-=1; z+=1; }
-  const t0=t[0], t1=t[t.length-1], X=q=>42+(q-t0)/Math.max(1,t1-t0)*(w-48), Y=q=>140-(q-a)/(z-a)*108; x.font='600 13px sans-serif'; x.fillStyle='#fff'; x.strokeStyle='#777';
-  for(const q of [a,(a+z)/2,z]){ x.fillText(nf(q,z-a<10?1:0),0,Y(q)+4); x.beginPath(); x.moveTo(40,Y(q)); x.lineTo(w,Y(q)); x.stroke(); } x.fillText('0:00',42,162); x.textAlign='right'; x.fillText(tempo(t1-t0),w,162);
-  x.strokeStyle=col; x.lineWidth=2; x.lineJoin='round'; x.beginPath(); let su=false; v.forEach((q,i)=>{ if(num(q)===null){ su=false; return; } su?x.lineTo(X(t[i]),Y(q)):x.moveTo(X(t[i]),Y(q)); su=true; }); x.stroke();
-}
 /* ---------- lettura dei file ---------- */
 const media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null, arr=(v,k)=>v===null||v===undefined?null:Math.round(v*k)/k, massimo=a=>a.length?a.reduce((x,y)=>Math.max(x,y)):null;
 function daPunti(p,origine,titolo,x){ /* p: {ms,fc,v km/h,d m,q m,la,lo} */
@@ -141,18 +94,6 @@ function leggiCsv(t){
   const m=/(\d\d)([a-z]{3})(\d\d) (\d\d)(\d\d)/.exec(h.Nome||''), it=v=>v===undefined||v===''?null:fl(v.replace(',','.')); if(!m||!MESI.includes(m[2])) throw new Error('manca la data');
   const t0=new Date(2000+ +m[1],MESI.indexOf(m[2]),+m[3],+m[4],+m[5]).getTime();
   return {s:'corse',o:daPunti(L.slice(i+1).filter(Boolean).map(q=>{ const c=q.split(';'); return {ms:t0+c[0]*1000,fc:it(c[1]),v:it(c[2]),d:it(c[3]),q:null}; }),'CSV',h.Titolo,{asc:it(h['Ascesa m'])})}; }
-function leggiFit(b){
-  const D=new DataView(b), hs=D.getUint8(0); if(b.byteLength<14||D.getUint32(8,true)!==0x5449462E) throw new Error('non è un file FIT');
-  const fine=Math.min(b.byteLength,hs+D.getUint32(4,true)), def={}, rec=[]; let i=hs, ses=null, ts=0, sp=null;
-  const val=(o,n,t,le)=>{ let v; switch(t&31){ case 0: case 2: case 10: case 13: v=D.getUint8(o); return v===255?null:v; case 1: v=D.getInt8(o); return v===127?null:v; case 3: if(n<2) return null; v=D.getInt16(o,le); return v===32767?null:v; case 4: case 11: if(n<2) return null; v=D.getUint16(o,le); return v===65535?null:v; case 5: if(n<4) return null; v=D.getInt32(o,le); return v===2147483647?null:v; case 6: case 12: if(n<4) return null; v=D.getUint32(o,le); return v===4294967295?null:v; } return null; };
-  while(i<fine){ const h=D.getUint8(i++);
-    if(!(h&0x80)&&(h&0x40)){ const le=D.getUint8(i+1)===0, g=D.getUint16(i+2,le), n=D.getUint8(i+4), f=[]; i+=5; for(let k=0;k<n;k++,i+=3) f.push([D.getUint8(i),D.getUint8(i+1),D.getUint8(i+2)]); let ex=0; if(h&0x20){ const m=D.getUint8(i++); for(let k=0;k<m;k++,i+=3) ex+=D.getUint8(i+1); } def[h&15]={le,g,f,ex}; continue; }
-    const d=def[h&0x80?(h>>5)&3:h&15]; if(!d) throw new Error('FIT danneggiato'); const v={}; for(const [n,z,t] of d.f){ if(i+z>b.byteLength) throw new Error('FIT incompleto'); v[n]=val(i,z,t,d.le); i+=z; } i+=d.ex;
-    if(v[253]) ts=v[253]; else if(h&0x80) ts+=((h&31)-(ts&31)+32)&31;
-    if(d.g===20){ const s=v[73]??v[6], q=v[78]??v[2]; rec.push({ms:(ts+631065600)*1000,fc:v[3]??null,v:s==null?null:s*.0036,d:v[5]==null?null:v[5]/100,q:q==null?null:q/5-500}); }
-    else if(d.g===18){ ses=ses||{dur:0,m:0,fc:v[16],fx:v[17],asc:v[22]}; ses.dur+=(v[8]||0)/1000; ses.m+=(v[9]||0)/100; if(sp===null) sp=v[5]; }
-  }
-  return {s:'corse',o:daPunti(rec,'FIT',({1:'Corsa',2:'Bici',5:'Nuoto',11:'Camminata',17:'Escursione'})[sp]||'Attività',ses||{})}; }
 async function leggiZip(b){
   const D=new DataView(b); let e=b.byteLength-22; while(e>=0&&D.getUint32(e,true)!==0x06054b50) e--; if(e<0) throw new Error('ZIP danneggiato'); const out=[]; let p=D.getUint32(e+16,true);
   for(let k=D.getUint16(e+10,true);k>0;k--){
@@ -162,63 +103,455 @@ async function leggiZip(b){
     if(m===0) r=q.slice().buffer; else if(m===8){ if(typeof DecompressionStream==='undefined') throw new Error('questo iPhone non apre gli ZIP: carica i file separati'); r=await new Response(new Blob([q]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); } else continue;
     out.push([nome.split('/').pop(),r]); }
   if(!out.length) throw new Error('nessun file leggibile dentro lo ZIP'); return out; }
-async function leggi(nome,b){
-  const x=(/\.([a-z0-9]+)$/i.exec(nome)||['',''])[1].toLowerCase(), t=()=>new TextDecoder().decode(b);
-  try{
-    if(x==='zip'){ const l=[]; for(const [n,q] of await leggiZip(b)) l.push(...await leggi(n,q)); return l; }
-    const f={json:()=>leggiJson(t()),fit:()=>leggiFit(b),tcx:()=>leggiTcx(t()),gpx:()=>leggiGpx(t()),csv:()=>leggiCsv(t())}[x];
-    if(!f) throw new Error(x==='pdf'?'i PDF arrivano nella prossima versione':'tipo di file non previsto'); return [{nome,...f()}];
-  }catch(e){ return [{nome,err:e instanceof SyntaxError||e instanceof RangeError?'file danneggiato':e.message}]; } }
-const chiedi=t=>new Promise(ok=>{ E('dT').textContent=t; E('doppio').hidden=false; E('doppio').scrollIntoView({block:'center'}); const f=v=>()=>{ E('doppio').hidden=true; ok(v); }; E('dSi').onclick=f(true); E('dNo').onclick=f(false); });
-async function ricevi(files){
-  let si=0,gia=0,sal=0; const er=[]; msg('Leggo…'); E('carica').disabled=true;
-  for(const f of files){ let l; try{ l=await leggi(f.name,await f.arrayBuffer()); }catch(e){ l=[{nome:f.name,err:'non leggibile'}]; }
-    for(const a of l){ if(a.err){ er.push(a.nome+': '+a.err); continue; } const v=vista(a.o,a.s); if(tutte.some(q=>q.o.id===a.o.id)){ gia++; continue; }
-      const s=a.s==='corse'&&tutte.find(q=>q.tipo==='corsa'&&Math.abs(q.inizio-v.inizio)<120000&&Math.abs((q.dur||0)-(v.dur||0))<Math.max(120,(v.dur||0)*.1));
-      if(s&&!await chiedi('«'+a.nome+'» sembra la stessa attività già presente ('+quando(s.inizio)+', da '+s.da+'). Aggiungo anche questa?')){ sal++; continue; }
-      try{ await usa(a.s,'readwrite',q=>q.put(a.o)); si++; tutte.push(v); }catch(e){ er.push(a.nome+': non salvata'); } } }
-  E('carica').disabled=false; await carica();
-  msg([si?(si===1?'1 attività aggiunta':si+' attività aggiunte'):'',gia?(gia===1?'1 già presente':gia+' già presenti'):'',sal?(sal===1?'1 saltata':sal+' saltate'):'',...er].filter(Boolean).join('. ')||'Nessun file',er.length>0&&!si);
+/* ---------- FIT: lettura ---------- */
+function leggiFitGrezzo(b){
+  const D=new DataView(b), hs=D.getUint8(0); if(b.byteLength<14||D.getUint32(8,true)!==0x5449462E) throw new Error('non è un file FIT');
+  const fine=Math.min(b.byteLength,hs+D.getUint32(4,true)), def={}, out={}; let i=hs, ts=0;
+  const val=(o,n,t,le)=>{ let v; switch(t&31){ case 0: case 2: case 10: case 13: v=D.getUint8(o); return v===255?null:v; case 1: v=D.getInt8(o); return v===127?null:v; case 3: if(n<2) return null; v=D.getInt16(o,le); return v===32767?null:v; case 4: case 11: if(n<2) return null; v=D.getUint16(o,le); return v===65535?null:v; case 5: if(n<4) return null; v=D.getInt32(o,le); return v===2147483647?null:v; case 6: case 12: if(n<4) return null; v=D.getUint32(o,le); return v===4294967295?null:v; } return null; };
+  while(i<fine){ const h=D.getUint8(i++);
+    if(!(h&0x80)&&(h&0x40)){ const le=D.getUint8(i+1)===0, g=D.getUint16(i+2,le), n=D.getUint8(i+4), f=[]; i+=5; for(let k=0;k<n;k++,i+=3) f.push([D.getUint8(i),D.getUint8(i+1),D.getUint8(i+2)]); let ex=0; if(h&0x20){ const m=D.getUint8(i++); for(let k=0;k<m;k++,i+=3) ex+=D.getUint8(i+1); } def[h&15]={le,g,f,ex}; continue; }
+    const d=def[h&0x80?(h>>5)&3:h&15]; if(!d) throw new Error('FIT danneggiato'); const v={}; for(const [n,z,t] of d.f){ if(i+z>b.byteLength) throw new Error('FIT incompleto'); v[n]=val(i,z,t,d.le); i+=z; } i+=d.ex;
+    if(v[253]) ts=v[253]; else if(h&0x80){ ts+=((h&31)-(ts&31)+32)&31; v[253]=ts; }
+    (out[d.g]=out[d.g]||[]).push(v);
+  }
+  return out;
 }
-for(const [n,d,si] of TIPI){ const b=el(E('menu'),'',n,'button'); el(b,'',d,'span'); b.onclick=()=>{ menu(false); if(!si){ msg('I PDF arrivano nella prossima versione: per ora usa JSON o FIT',true); return; } E('file').value=''; E('file').click(); }; }
-function menu(v){ E('menu').hidden=!v; E('carica').textContent='Carica file '+(v?'▴':'▾'); E('carica').setAttribute('aria-expanded',v); }
-E('carica').onclick=()=>menu(E('menu').hidden); E('file').onchange=()=>{ const f=[...E('file').files]; if(f.length) ricevi(f); };
-E('filtri').querySelectorAll('button').forEach(b=>b.onclick=()=>{ filtro=b.dataset.f; mostra(); });
-E('torna').onclick=()=>{ E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; carica(); };
-E('sEli').onclick=()=>{ E('sConT').textContent='Eliminare questa attività da 4mySports? Non si può annullare.'+(aperta.da==='Tapis live'?' L\'elenco Attività di Tapis live non cambia.':aperta.ecg?' L\'elenco di 4myHeart non cambia.':''); E('sCon').hidden=false; };
-E('sConNo').onclick=()=>{ E('sCon').hidden=true; };
-E('sConSi').onclick=async()=>{ try{ await usa(aperta.s,'readwrite',s=>{ s.delete(aperta.o.id); }); E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; await carica(); msg('Attività eliminata'); }catch(e){ E('sMsg').textContent='Non eliminata'; } };
-E('sCond').onclick=async()=>{
-  if(aperta.ecg){ const f=new File([aperta.o.byte],aperta.o.file,{type:'application/pdf'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; } } const u=URL.createObjectURL(f), a=el(document.body,'',undefined,'a'); a.href=u; a.download=f.name; a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); return; }
-  const d=new Date(aperta.inizio), p=n=>String(n).padStart(2,'0'), n='4mySports-'+(d.getFullYear()%100)+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json', t=JSON.stringify(aperta.o);
-  for(const m of ['application/json','text/plain']){ const f=new File([t],n,{type:m}); if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; break; } } }
-  const u=URL.createObjectURL(new Blob([t],{type:'application/json'})), a=el(document.body,'',undefined,'a'); a.href=u; a.download=n; a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); };
-/* ---------- PDF degli ECG ---------- */
-function leggiPdf(b,nome){ /* solo i PDF creati da 4myHeart */
-  let t=''; for(let i=0;i<b.length;i+=8192) t+=String.fromCharCode(...b.subarray(i,i+8192));
-  let m=/^ECG-.*?(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(?:[^\d][^.]*)?\.pdf$/i.exec(nome); const n=/^(\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)-ECG-.*\.pdf$/i.exec(nome); if(n) m=[0,'20'+n[1],...n.slice(2)]; const mis=[...t.matchAll(/\/MediaBox\[0 0 (\S+) ([^\]]+)\]/g)], cont=[...t.matchAll(/\nstream\n([\s\S]*?)\nendstream/g)], K=25.4/72;
-  if(!m||!mis.length||mis.length!==cont.length) throw new Error('non è un ECG di 4myHeart'); return {inizio:new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime(),pagine:cont.map((q,i)=>({w:mis[i][1]*K,h:mis[i][2]*K,c:q[1].split('\n')}))};
+const SPORT={1:'Corsa',2:'Bici',5:'Nuoto',11:'Camminata',17:'Escursione'};
+function leggiOrologio(b,nome){
+  const F=leggiFitGrezzo(b), R=F[20]||[], S=(F[18]||[])[0]||{}; if(R.length<10) throw new Error('nessun dato utile nel FIT');
+  const O=631065600, k={ts:[],hr:[],cad:[],vo:[],gct:[],vr:[],bal:[],sl:[],tmp:[],v:[],d:[]};
+  for(const r of R){ if(!r[253]) continue; k.ts.push(r[253]+O); k.hr.push(r[3]>0?r[3]:null);
+    k.cad.push(r[4]!=null&&r[4]>=30?Math.round((r[4]*2+(r[53]||0)/64)*10)/10:null); k.vo.push(r[39]!=null?r[39]/10:null); k.gct.push(r[41]!=null?r[41]/10:null);
+    k.vr.push(r[83]!=null?r[83]/100:null); k.bal.push(r[84]!=null?r[84]/100:null); k.sl.push(r[85]!=null?r[85]/10:null); k.tmp.push(r[13]);
+    const s=r[73]??r[6]; k.v.push(s==null?null:Math.round(s*.036)/10); k.d.push(r[5]==null?null:r[5]/100); }
+  const hr=k.hr.filter(v=>v), sp=SPORT[S[5]]||'Attività', tap=S[6]===1;
+  return {id:'orologio-'+k.ts[0], formato:'4my-orologio', file:nome, inizio_ms:k.ts[0]*1000, fine_ms:k.ts[k.ts.length-1]*1000, titolo:sp+(tap?' su tapis':''),
+    riepilogo:{durata_s:S[8]!=null?Math.round(S[8]/1000):k.ts.length, distanza_km:S[9]!=null?Math.round(S[9]/1000)/100:null, fc_media_bpm:S[16]||(hr.length?Math.round(hr.reduce((a,b)=>a+b)/hr.length):null), fc_max_bpm:S[17]||(hr.length?Math.max(...hr):null), trascorso_s:S[7]!=null?Math.round(S[7]/1000):null},
+    dati:k, byte:b};
 }
-function mostraPagine(pp){
-  const q=E('vPag'); q.textContent=''; E('vNome').textContent=aperta.o.file; E('vista').hidden=false; E('vista').scrollTop=0;
+/* ---------- FIT: scrittura ---------- */
+function fitCrc(u8,c){ const T=[0,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400]; c=c||0;
+  for(const b of u8){ let t=T[c&15]; c=(c>>4)&0x0FFF; c=c^t^T[b&15]; t=T[c&15]; c=(c>>4)&0x0FFF; c=c^t^T[(b>>4)&15]; } return c; }
+function FitW(){ this.b=[]; this.defs={}; }
+FitW.prototype.msg=function(loc,glob,fields){ /* fields: [num,tipo,valore] tipo: u8 s8 u16 s16 u32 s32 */
+  const Z={u8:[1,2,255],s8:[1,1,127],u16:[2,0x84,65535],s16:[2,0x83,32767],u32:[4,0x86,4294967295],s32:[4,0x85,2147483647]}, key=glob+':'+fields.map(f=>f[0]+f[1]).join(','), b=this.b;
+  if(this.defs[loc]!==key){ b.push(0x40|loc,0,0,glob&255,glob>>8,fields.length); for(const [n,t] of fields) b.push(n,Z[t][0],Z[t][1]); this.defs[loc]=key; }
+  b.push(loc);
+  for(const [n,t,v0] of fields){ const [sz,,inv]=Z[t]; let v=v0==null||!isFinite(v0)?inv:Math.round(v0); if(t[0]==='s'&&v<0) v+=2**(8*sz); for(let q=0;q<sz;q++) b.push(Math.floor(v/2**(8*q))&255); }
+};
+FitW.prototype.bytes=function(){ const n=this.b.length, h=[14,0x20,0x54,0x08,n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255,46,70,73,84]; const hc=fitCrc(h); h.push(hc&255,hc>>8);
+  const all=new Uint8Array(14+n+2); all.set(h,0); all.set(this.b,14); const c=fitCrc(all.subarray(0,14+n)); all[14+n]=c&255; all[15+n]=c>>8; return all; };
+function fitUnione(U){
+  const R=U.R, s=U.s, O=631065600, F=new FitW(), T=t=>t-O, ts0=s.ts[0], tsN=s.ts[s.ts.length-1];
+  F.msg(0,0,[[0,'u8',4],[1,'u16',255],[2,'u16',1],[3,'u32',4243007],[4,'u32',T(ts0)]]);
+  F.msg(1,21,[[253,'u32',T(ts0)],[0,'u8',0],[1,'u8',0]]);
+  U.laps.forEach((L,j)=>{
+    if(j>0) F.msg(1,21,[[253,'u32',T(s.ts[L.i0])],[0,'u8',0],[1,'u8',0]]);
+    for(let i=L.i0;i<L.i1;i++){ const c=s.cad[i];
+      F.msg(2,20,[[253,'u32',T(s.ts[i])],[3,'u8',s.hr[i]],[4,'u8',c==null?null:Math.floor(c/2)],[53,'u8',c==null?null:Math.round((c/2-Math.floor(c/2))*128)],[5,'u32',s.d[i]*100],[73,'u32',s.v[i]/.0036],[6,'u16',s.v[i]/.0036],[78,'u32',(s.alt[i]+500)*5],[2,'u16',(s.alt[i]+500)*5],[7,'u16',s.w[i]],[9,'s16',s.gr[i]*100],[39,'u16',s.vo[i]==null?null:s.vo[i]*10],[41,'u16',s.gct[i]==null?null:s.gct[i]*10],[83,'u16',s.vr[i]==null?null:s.vr[i]*100],[84,'u16',s.bal[i]==null?null:s.bal[i]*100],[85,'u16',s.sl[i]==null?null:s.sl[i]*10],[13,'s8',s.tmp[i]]]); }
+    F.msg(1,21,[[253,'u32',T(s.ts[L.i1-1])],[0,'u8',0],[1,'u8',4]]);
+  });
+  U.laps.forEach((L,j)=>{ const q=R.lap[j];
+    F.msg(3,19,[[253,'u32',T(s.ts[L.i1-1])],[254,'u16',j],[0,'u8',9],[1,'u8',1],[2,'u32',T(s.ts[L.i0])],[7,'u32',q.dur*1000],[8,'u32',q.dur*1000],[9,'u32',q.m*100],[13,'u16',q.vm/.0036],[14,'u16',q.vx/.0036],[15,'u8',q.fcM],[16,'u8',q.fcX],[17,'u8',q.cad==null?null:q.cad/2],[19,'u16',q.wm],[20,'u16',q.wx],[21,'u16',q.asc],[22,'u16',0],[25,'u8',1],[39,'u8',1]]); });
+  F.msg(4,18,[[253,'u32',T(tsN)],[254,'u16',0],[0,'u8',8],[1,'u8',1],[2,'u32',T(ts0)],[5,'u8',1],[6,'u8',1],[7,'u32',(tsN-ts0+1)*1000],[8,'u32',R.dur*1000],[9,'u32',R.m*100],[14,'u16',R.vm/.0036],[15,'u16',R.vx/.0036],[16,'u8',R.fcM],[17,'u8',R.fcX],[18,'u8',R.g.cadM==null?null:R.g.cadM/2],[20,'u16',R.wm],[21,'u16',R.wx],[22,'u16',R.asc],[23,'u16',0],[25,'u16',0],[26,'u16',U.laps.length],[89,'u16',R.g.voM==null?null:R.g.voM*10],[91,'u16',R.g.gctM==null?null:R.g.gctM*10],[132,'u16',R.g.vrM==null?null:R.g.vrM*100],[133,'u16',R.g.balM==null?null:R.g.balM*100],[134,'u16',R.g.slM==null?null:R.g.slM*10]]);
+  const tz=-new Date(ts0*1000).getTimezoneOffset()*60;
+  F.msg(5,34,[[253,'u32',T(tsN)],[0,'u32',R.dur*1000],[1,'u16',1],[2,'u8',0],[3,'u8',26],[4,'u8',1],[5,'u32',T(tsN)+tz]]);
+  return F.bytes();
+}
+/* ---------- unione Tapis live + orologio ---------- */
+const mediana=a=>{ const b=[...a].sort((x,y)=>x-y), n=b.length; return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2; };
+function filtroForte(ts,x){ /* toglie i picchi: salto oltre 6+2*dt bpm dall'ultimo buono, o oltre 25 dalla mediana degli ultimi 6 */
+  const out=[]; let ref=null, rt=0, acc=[], bad=null;
+  for(let i=0;i<x.length;i++){ const v=x[i]; if(!(v>0)){ out.push(null); continue; }
+    let ok=ref===null; if(!ok){ const dt=ts[i]-rt; ok=Math.abs(v-ref)<=6+2*dt&&Math.abs(v-mediana(acc.slice(-6)))<=25; }
+    if(!ok&&bad!==null&&ts[i]-bad>180){ ok=true; acc=[]; }
+    if(ok){ ref=v; rt=ts[i]; acc.push(v); bad=null; out.push(v); } else { if(bad===null) bad=ts[i]; out.push(null); } }
+  return out;
+}
+const Cr=i=>155.4*i**5-30.4*i**4-43.3*i**3+46.3*i*i+19.5*i+3.6, Cw=i=>280.5*i**5-58.7*i**4-76.8*i**3+51.9*i*i+19.6*i+2.5;
+function corseCombacianti(orol,corse){ /* corse di Tapis live che cadono nel tempo dell'orologio */
+  const a=orol.inizio_ms, b=orol.fine_ms;
+  return corse.filter(c=>{ const s=c.inizio_ms, d=(c.riepilogo&&c.riepilogo.durata_s||0)*1000, e=s+d, ov=Math.min(b,e)-Math.max(a,s); return d>0&&ov>Math.min(60000,d*.5); }).sort((x,y)=>x.inizio_ms-y.inizio_ms);
+}
+function unisci(orol,corse,escluse){
+  escluse=escluse||[]; const usa=corse.filter(c=>!escluse.includes(c.id)); if(!usa.length) throw new Error('nessuna corsa da unire');
+  const g=orol.dati, gi=new Map(); g.ts.forEach((t,i)=>gi.set(t,i));
+  const gh=filtroForte(g.ts,g.hr), at=(arr,t)=>{ for(const d of [0,-1,1,-2,2]){ const i=gi.get(t+d); if(i!==undefined&&arr[i]!=null) return arr[i]; } return null; };
+  const s={ts:[],hr:[],v:[],d:[],alt:[],w:[],gr:[],cad:[],vo:[],gct:[],vr:[],bal:[],sl:[],tmp:[],fonte:[]}, laps=[], c0=usa[0], imp=c0.impostazioni||{}, peso=parseFloat(imp.peso_kg)||70;
+  let d0=0, alt=0;
+  for(const c of usa){ const D=c.dati||{}, t0=Math.round(c.inizio_ms/1000), n=(D.t||[]).length, i0=s.ts.length, ts=D.t.map(t=>t0+t), fh=filtroForte(ts,D.fc||[]); let dp=0, dmax=0;
+    const cam=c.tipo==='camminata';
+    for(let k=0;k<n;k++){ const t=ts[k], v=num(D.velocita[k])||0, dd=num(D.distanza[k]), gr=num((D.pendenza||[])[k])||0, d=dd===null?dp:dd;
+      alt+=Math.max(0,d-dp)*gr/100; dp=d; dmax=Math.max(dmax,d);
+      const hg=at(gh,t); let h=fh[k], f='tapis'; if(h==null){ h=hg; f=hg==null?null:'orologio'; }
+      s.ts.push(t); s.hr.push(h); s.fonte.push(f); s.v.push(Math.round(v*100)/100); s.d.push(Math.round((d0+d)*10)/10); s.alt.push(Math.round(alt*10)/10); s.gr.push(gr);
+      s.w.push(v>0?Math.round(0.2626*(cam?Cw:Cr)(gr/100)*peso*v/3.6):0);
+      for(const q of ['cad','vo','gct','vr','bal','sl','tmp']) s[q].push(at(g[q],t)); }
+    d0+=dmax; laps.push({i0,i1:s.ts.length,id:c.id});
+  }
+  const U={id:'unione-'+orol.id.replace('orologio-',''), formato:'4my-unione', inizio_ms:s.ts[0]*1000, nick:c0.nickname||'', peso, fcMax:num(imp.fc_max_bpm)||190, fcRiposo:num(imp.fc_riposo_bpm)||60,
+    orologio:{id:orol.id, titolo:orol.titolo, km:orol.riepilogo.distanza_km, dur:orol.riepilogo.durata_s, fcM:orol.riepilogo.fc_media_bpm, fcX:orol.riepilogo.fc_max_bpm},
+    corse:corse.map(c=>({id:c.id,inizio_ms:c.inizio_ms,km:c.riepilogo.distanza_km,dur:c.riepilogo.durata_s,fcM:c.riepilogo.fc_media_bpm,fcX:c.riepilogo.fc_max_bpm,trimp:num(c.riepilogo.trimp),
+      hrv:c.hrv&&c.hrv.corsa?{r:c.hrv.corsa.rmssd_ms,n:c.hrv.corsa.rr_totali,p:c.hrv.corsa.scartati_pct,no:!!c.hrv.corsa.poco_affidabile}:null, fascia:c.fascia&&c.fascia.nome||'', rec:c.recupero?{fc0:c.recupero.fc_inizio_bpm,c1:c.recupero.calo_1min_bpm,c2:c.recupero.calo_2min_bpm,dur:c.recupero.durata_s}:null,
+      ecg:(c.ecg||[]).map(e=>({ms:e.inizio_ms,fase:e.fase,fc:e.fc_bpm,v:e.velocita_kmh,dur:e.durata_s})), comm:(c.commento_personale||'').trim()})),
+    escluse, laps, s};
+  const hv=new Array(s.ts.length).fill(null);
+  laps.forEach(L=>{ const c=usa.find(q=>q.id===L.id), rr=c.rr||{}, t=rr.t_s||[], ms=rr.ms||[], so=rr.sospetto||[], fa=rr.fase||[], n=L.i1-L.i0;
+    for(let k=60;k<=n;k+=10){ const v=[]; for(let j=0;j<t.length;j++) if(t[j]>=k-60&&t[j]<k&&!so[j]&&(!fa[j]||fa[j]==='corsa')) v.push(ms[j]);
+      if(v.length>=30){ let q=0; for(let j=1;j<v.length;j++) q+=(v[j]-v[j-1])**2; hv[L.i0+k-1]=Math.round(Math.sqrt(q/(v.length-1))*10)/10; } } });
+  U.hrvS=hv; U.R=riassunto(U); return U;
+}
+const med=a=>{ a=a.filter(v=>v!=null&&isFinite(v)); return a.length?a.reduce((x,y)=>x+y,0)/a.length:null; }, mx=a=>{ a=a.filter(v=>v!=null); return a.length?Math.max(...a):null; }, mn=a=>{ a=a.filter(v=>v!=null); return a.length?Math.min(...a):null; };
+function tenuta(a,k){ k=k||7; let b=null; for(let i=0;i+k<=a.length;i++){ let m=Infinity; for(let j=i;j<i+k;j++) m=Math.min(m,a[j]==null?-Infinity:a[j]); if(m>-Infinity&&(b===null||m>b)) b=m; } return b; }
+const r1=v=>v==null?null:Math.round(v*10)/10, r0=v=>v==null?null:Math.round(v);
+function deriva(hr){ const a=hr.slice(300).filter(v=>v>0); if(a.length<300) return null; const h=a.length>>1, x=med(a.slice(0,h)), y=med(a.slice(h)); return (y-x)/x*100; }
+function riassunto(U){
+  const s=U.s, n=s.ts.length, R={lap:[]}, ef=i=>s.v[i]>3&&s.hr[i]>0?s.v[i]/0.06/s.hr[i]:null;
+  U.laps.forEach((L,j)=>{ const sl=k=>s[k].slice(L.i0,L.i1), c=U.corse.find(q=>q.id===L.id)||{}, dur=c.dur||(L.i1-L.i0), m=s.d[L.i1-1]-(L.i0?s.d[L.i0-1]:0), hr=sl('hr'), e=[];
+    for(let i=L.i0;i<L.i1;i++) e.push(ef(i));
+    R.lap.push({inizio:s.ts[L.i0]*1000, dur, m:Math.round(m), km:Math.round(m/10)/100, vm:m/dur*3.6, vx:r1(tenuta(sl('v'))), fcM:r0(med(hr)), fcX:mx(hr), wm:r0(med(sl('w'))), wx:r0(tenuta(sl('w'))), asc:r0(s.alt[L.i1-1]-(L.i0?s.alt[L.i0-1]:0)),
+      cad:r0(med(sl('cad'))), der:deriva(hr), eff:med(e), hrv:c.hrv||null}); });
+  R.dur=R.lap.reduce((a,q)=>a+q.dur,0); R.m=Math.round(s.d[n-1]); R.km=Math.round(R.m/10)/100; R.vm=R.m/R.dur*3.6; R.vx=r1(mx(R.lap.map(q=>q.vx)));
+  R.trascorso=s.ts[n-1]-s.ts[0]+1; R.pause=R.trascorso-R.dur; R.fcM=r0(med(s.hr)); R.fcX=mx(s.hr); R.wm=r0(med(s.w)); R.wx=mx(R.lap.map(q=>q.wx)); R.asc=r0(s.alt[n-1]);
+  R.incM=r1(med(s.gr.filter((g,i)=>s.v[i]>0))); R.incX=r1(mx(s.gr)); R.battiti=Math.round(R.fcM*R.dur/60);
+  const dv=R.lap.map(q=>q.der).filter(v=>v!=null); R.derM=dv.length?med(dv):null; R.derX=dv.length?Math.max(...dv):null; R.derLap=R.lap.map((q,i)=>q.der!=null?i+1:0).filter(Boolean);
+  const e=[]; for(let i=0;i<n;i++) e.push(ef(i)); R.effM=med(e); const el=R.lap.map(q=>q.eff); R.effX=mx(el); R.effLap=el.indexOf(R.effX)+1;
+  const vo=[]; for(let i=0;i<n;i++){ const v=s.v[i], h=s.hr[i]; if(v>3&&h>0){ const m=v/0.06, o=0.2*m+0.9*m*(s.gr[i]||0)/100+3.5, p=(h-U.fcRiposo)/(U.fcMax-U.fcRiposo); if(p>=.4) vo.push((o-3.5)/p+3.5); } }
+  R.vo2=vo.length>60?r0(med(vo)):null;
+  const tr=U.corse.filter(c=>!U.escluse.includes(c.id)).map(c=>c.trimp).filter(v=>v!=null); R.trimp=tr.length?r0(tr.reduce((a,b)=>a+b)):null;
+  const hv=R.lap.map(q=>q.hrv).filter(h=>h&&h.r&&!h.no); R.hrv=hv.length?hv.reduce((a,h)=>a+h.r*h.n,0)/hv.reduce((a,h)=>a+h.n,0):null; R.hrvEsclusi=R.lap.map((q,i)=>q.hrv&&q.hrv.no?i+1:0).filter(Boolean);
+  R.zone=[0,0,0,0,0]; for(const h of s.hr) if(h>0){ const p=(h-U.fcRiposo)/(U.fcMax-U.fcRiposo); R.zone[p<.6?0:p<.7?1:p<.8?2:p<.9?3:4]++; }
+  R.zMax=R.zone.indexOf(Math.max(...R.zone))+1;
+  const ft=s.fonte.filter(Boolean); R.daOrologio=ft.filter(f=>f==='orologio').length; R.fcEsclusi=n-ft.length;
+  R.g={cadM:r0(med(s.cad)), cadX:mx(s.cad), slM:r0(med(s.sl)), voM:r1(med(s.vo)), gctM:r0(med(s.gct)), vrM:r1(med(s.vr)), balM:r1(med(s.bal)), tmpM:r1(med(s.tmp)), tmpN:mn(s.tmp), tmpX:mx(s.tmp)};
+  R.g.ci=s.cad.some(v=>v!=null)||s.vo.some(v=>v!=null);
+  R.pauseLap=U.laps.slice(1).map(L=>s.ts[L.i0]-s.ts[L.i0-1]);
+  return R;
+}
+/* ---------- PDF: scrittura (Helvetica, come Tapis live) ---------- */
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const BW=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+function Pdf(){ this.pp=[]; this.c=null; this.W=595.28; this.H=841.89; }
+const pf=v=>(Math.round(v*100)/100).toString(), pcol=c=>{ c=c.replace('#',''); return [0,2,4].map(i=>pf(parseInt(c.substr(i,2),16)/255)).join(' '); };
+const pAns=s=>s.replace(/[–—]/g,'-').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[^\x20-\xff]/g,'?');
+Pdf.prototype.pagina=function(){ this.c=[]; this.pp.push(this.c); };
+Pdf.prototype.larg=function(s,sz,b){ let w=0; for(const ch of pAns(s)){ const k=ch.charCodeAt(0); w+=(k>=32&&k<=126?(b?BW:HW)[k-32]:556); } return w*sz/1000; };
+Pdf.prototype.testo=function(x,y,s,sz,b,col,al){ s=pAns(String(s)); if(al==='r') x-=this.larg(s,sz,b); else if(al==='c') x-=this.larg(s,sz,b)/2;
+  this.c.push('BT /'+(b?'F2':'F1')+' '+pf(sz)+' Tf '+pcol(col||'#000000')+' rg '+pf(x)+' '+pf(this.H-y)+' Td ('+s.replace(/[\\()]/g,'\\$&')+') Tj ET'); };
+Pdf.prototype.rett=function(x,y,w,h,col){ this.c.push('q '+pcol(col)+' rg '+pf(x)+' '+pf(this.H-y-h)+' '+pf(w)+' '+pf(h)+' re f Q'); };
+Pdf.prototype.linea=function(x1,y1,x2,y2,col,lw){ this.c.push('q '+pcol(col||'#000000')+' RG '+pf(lw||1)+' w '+pf(x1)+' '+pf(this.H-y1)+' m '+pf(x2)+' '+pf(this.H-y2)+' l S Q'); };
+Pdf.prototype.tratteggio=function(x,y1,y2,col){ for(let y=y1;y<y2;y+=5) this.linea(x,y,x,Math.min(y+3,y2),col,.8); };
+Pdf.prototype.spezzata=function(pts,col,lw){ if(pts.length<2) return; pts=pts.filter((p,i)=>i===0||i===pts.length-1||Math.abs(p[1]-pts[i-1][1])>.01||Math.abs(p[1]-pts[i+1][1])>.01); this.c.push('q '+pcol(col)+' RG '+pf(lw||1)+' w 1 j '+pts.map((p,i)=>pf(p[0])+' '+pf(this.H-p[1])+(i?' l':' m')).join(' ')+' S Q'); };
+Pdf.prototype.area=function(pts,col){ if(pts.length<3) return; pts=pts.filter((p,i)=>i===0||i===pts.length-1||Math.abs(p[1]-pts[i-1][1])>.01||Math.abs(p[1]-pts[i+1][1])>.01); this.c.push('q '+pcol(col)+' rg '+pts.map((p,i)=>pf(p[0])+' '+pf(this.H-p[1])+(i?' l':' m')).join(' ')+' f Q'); };
+Pdf.prototype.tondo=function(x,y,w,h,r,lw){ const H=this.H, k=r*0.5523, Y=v=>pf(H-v), X=pf;
+  this.c.push('q 0 0 0 RG '+pf(lw||1.5)+' w '+X(x+r)+' '+Y(y+h)+' m '+X(x+w-r)+' '+Y(y+h)+' l '+X(x+w-r+k)+' '+Y(y+h)+' '+X(x+w)+' '+Y(y+h-r+k)+' '+X(x+w)+' '+Y(y+h-r)+' c '+X(x+w)+' '+Y(y+r)+' l '+X(x+w)+' '+Y(y+r-k)+' '+X(x+w-r+k)+' '+Y(y)+' '+X(x+w-r)+' '+Y(y)+' c '+X(x+r)+' '+Y(y)+' l '+X(x+r-k)+' '+Y(y)+' '+X(x)+' '+Y(y+r-k)+' '+X(x)+' '+Y(y+r)+' c '+X(x)+' '+Y(y+h-r)+' l '+X(x)+' '+Y(y+h-r+k)+' '+X(x+r-k)+' '+Y(y+h)+' '+X(x+r)+' '+Y(y+h)+' c S Q'); };
+Pdf.prototype.byte=function(){
+  const o=[], n=this.pp.length, enc=s=>{ const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i)&255; return u; };
+  o.push('<< /Type /Catalog /Pages 2 0 R >>'); o.push('<< /Type /Pages /Count '+n+' /Kids ['+this.pp.map((p,i)=>(5+2*i)+' 0 R').join(' ')+'] >>');
+  o.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'); o.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  this.pp.forEach((p,i)=>{ const st=p.join('\n'); o.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+this.W+' '+this.H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(6+2*i)+' 0 R >>'); o.push('<< /Length '+st.length+' >>\nstream\n'+st+'\nendstream'); });
+  let s='%PDF-1.4\n', x=[]; o.forEach((b,i)=>{ x.push(s.length); s+=(i+1)+' 0 obj\n'+b+'\nendobj\n'; });
+  const xr=s.length; s+='xref\n0 '+(o.length+1)+'\n0000000000 65535 f \n'+x.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(o.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n';
+  return enc(s);
+};
+/* ---------- PDF dell'unione ---------- */
+const GR='#e3342f', GO='#f28c28', GV='#3daa4a', GB='#2f80ed', GP='#8e44ad';
+const fasce=(lim,rev)=>{ const c=rev?[GP,GB,GV,GO,GR]:[GR,GO,GV,GB,GP]; return v=>{ for(let i=0;i<4;i++) if(v<lim[i]) return c[i]; return c[4]; }; };
+const fBal=v=>{ const d=Math.abs(v-50); return d<=.8?GV:d<=2.2?GO:GR; };
+const MESE=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], dd=n=>String(n).padStart(2,'0');
+function nomeUnione(U,ext){ const d=new Date(U.inizio_ms), nk=(U.nick||'4my').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'4my';
+  return nk+'-'+dd(d.getFullYear()%100)+'-'+dd(d.getMonth()+1)+'-'+dd(d.getDate())+'-'+dd(d.getHours())+dd(d.getMinutes())+'-Unione-Corsa-'+U.R.km.toFixed(2)+'km.'+ext; }
+const n1=(v,d)=>v==null?'--':v.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const passo=v=>{ if(!v) return '--'; const s=Math.round(3600/v); return Math.floor(s/60)+':'+dd(s%60); };
+const mmss=s=>{ s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return (h?h+':'+dd(m):m)+':'+dd(s%60); };
+function pdfUnione(U){
+  const R=U.R, s=U.s, P=new Pdf(), N=s.ts.length, d=new Date(U.inizio_ms), M=36, CW=523.28, usate=U.corse.filter(c=>!U.escluse.includes(c.id));
+  const titolo=(U.nick?U.nick+' ':'')+dd(d.getFullYear()%100)+MESE[d.getMonth()]+dd(d.getDate())+' '+dd(d.getHours())+dd(d.getMinutes())+' Unione Corsa '+n1(R.km,2)+' km';
+  const quandoT=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' alle ore '+dd(d.getHours())+':'+dd(d.getMinutes());
+  let pg=0, ns=0;
+  const nuova=()=>{ P.pagina(); pg++; P.testo(M,30,titolo,8,true,'#333333'); P.testo(M+CW,30,quandoT,8,false,'#333333','r'); P.linea(M,36,M+CW,36,'#000000',1); };
+  const nb=(x,y,t)=>{ const w=P.larg(t,7,true)+10; P.tondo(x,y,w,13,4,1.2); P.testo(x+5,y+9.5,t,7,true); return w; };
+  const sez=(y,t)=>{ ns++; const w=nb(M,y,'N. '+ns); P.testo(M+w+6,y+10.5,t,12,true); return y+20; };
+  const para=(y,t,sz,col)=>{ const parole=t.split(' '); let r=''; for(const p of parole){ if(P.larg(r+' '+p,sz||8)>CW&&r){ P.testo(M,y,r,sz||8,false,col||'#333333'); y+=(sz||8)+3; r=p; } else r=r?r+' '+p:p; } if(r){ P.testo(M,y,r,sz||8,false,col||'#333333'); y+=(sz||8)+3; } return y; };
+  const box=(x,y,w,h,t,v,u,sub,barra)=>{ P.tondo(x,y,w,h,6,1.5); P.testo(x+6,y+11,t,7,true,'#222222'); P.testo(x+6,y+29,v,17,true); if(u) P.testo(x+9+P.larg(v,17,true),y+29,u,8,true);
+    if(barra!=null){ const bx=x+6, bw=w-12, by=y+33; P.rett(bx,by,bw/2,5,GV); P.rett(bx+bw/2,by,bw/4,5,'#f2b400'); P.rett(bx+bw*.75,by,bw/4,5,GR); P.rett(bx+Math.min(Math.max(barra,0),10)/10*bw-1,by-2,2,9,'#000000'); }
+    if(sub) P.testo(x+6,y+(barra!=null?46:40),sub,6.5,false,'#222222'); };
+  const griglia=(y,celle,h)=>{ const w=(CW-15)/4; celle.forEach((c,i)=>box(M+(i%4)*(w+5),y+Math.floor(i/4)*(h+5),w,h,...c)); return y+Math.ceil(celle.length/4)*(h+5); };
+  const tabella=(y,cx,head,righe,sz)=>{ sz=sz||9; head.forEach((t,i)=>P.testo(M+cx[i],y+8,t,sz-.5,true)); P.linea(M,y+12,M+CW,y+12,'#000000',1.2); y+=12;
+    righe.forEach(r=>{ r.forEach((v,k)=>P.testo(M+cx[k],y+13,v,sz)); y+=18; P.linea(M,y,M+CW,y,'#999999',.6); }); return y; };
+  const lapTot=U.laps.map(L=>L.i0).slice(1);
+  const grafico=(y,h,lab,val,lo,hi,o)=>{ o=o||{}; const xl=o.x!=null?o.x:M, x0=xl+30, w=(o.w||CW)-36, X=i=>x0+i/(N-1)*w, Y=v=>y+12+(hi-Math.min(Math.max(v,lo),hi))/(hi-lo)*(h-26), fm=o.fmt||(v=>n1(v,Math.abs(hi-lo)<10?1:0));
+    if(lab) P.testo(xl,y+7,lab,8,true); if(!o.senzaAssi) for(const q of [lo,(lo+hi)/2,hi]){ P.linea(x0,Y(q),x0+w,Y(q),'#cccccc',.6); P.testo(x0-4,Y(q)+3,fm(q),7.5,false,'#000000','r'); }
+    if(!o.senzaPause) for(const b of lapTot){ P.tratteggio(X(b-.5),y+10,y+h-12,'#000000'); P.testo(X(b-.5),y+h-3,'pausa',6.5,false,'#000000','c'); }
+    if(!o.senzaTempo){ P.testo(x0,y+h-3,"0'",7.5); P.testo(x0+w,y+h-3,Math.round(R.dur/60)+"'",7.5,false,'#000000','r'); }
+    const st=Math.max(1,Math.floor(N/700));
+    U.laps.forEach((L,j)=>{ if(o.punti){ for(let i=L.i0;i<L.i1;i+=3){ const v=val[i]; if(v==null||v<lo||v>hi) continue; P.rett(X(i)-.9,Y(v)-.9,1.8,1.8,o.zc?o.zc(v):o.col); } return; }
+      const pts=[]; for(let i=L.i0;i<L.i1;i+=(o.tutti?1:st)){ const v=val[i]; if(v==null){ if(o.linea&&!o.ponte&&pts.length){ P.spezzata(pts.splice(0),o.col,o.lw||1.1); } continue; } pts.push([X(i),Y(v)]); }
+      const col=o.colLap?o.colLap(j):o.col;
+      if(o.linea){ if(pts.length>1) P.spezzata(pts,col,o.lw||1.1); } else if(pts.length>1) P.area([[pts[0][0],Y(lo)],...pts,[pts[pts.length-1][0],Y(lo)]],col); });
+    return y+h+4; };
+  const dB=v=>v==null?'n.c.':(v>=0?'+':'')+n1(v,1);
+  /* pagina 1: dati */
+  nuova(); ns=1; nb(M,46,'N. 1'); P.testo(M,92,"Corsa unita "+Math.round(R.dur/60)+"'",26,true);
+  const pil=(U.nick?U.nick+' · ':'')+'Tapis live + orologio · '+U.laps.length+' lap · '+(U.laps.length-1)+' pause'; P.tondo(M,100,P.larg(pil,10,true)+16,18,6,1.5); P.testo(M+8,112.5,pil,10,true);
+  let y=sez(130,'Dati della corsa');
+  const hrvSub=R.hrvEsclusi.length?'lap '+R.hrvEsclusi.join(', ')+' escluso: poco affidabile':'';
+  y=griglia(y,[['Durata',mmss(R.dur),'','trascorso '+mmss(R.trascorso)],['Distanza',n1(R.km,2),'km','dal tapis'],['Ascesa totale',n1(R.asc,0),'m'],['Pause',String(U.laps.length-1),'','in tutto '+mmss(R.pause)],
+    ['Velocità media',n1(R.vm,1),'km/h'],['Velocità max',n1(R.vx,1),'km/h','tenuta almeno 7 s'],['Passo medio',passo(R.vm),'/km'],['Passo max',passo(R.vx),'/km'],
+    ['FC media',n1(R.fcM,0),'bpm','la fascia più pulita'],['FC max',n1(R.fcX,0),'bpm',R.fcEsclusi?'picchi esclusi: '+R.fcEsclusi+' s':''],['Deriva media',dB(R.derM),R.derM==null?'':'%',R.derM==null?'serve un lap di almeno 10 minuti':'Buona: sotto il 5%'+(R.derLap.length?' · lap '+R.derLap.join(', '):''),R.derM],['Deriva max',dB(R.derX),R.derX==null?'':'%',R.derX==null?'':'Buona: sotto il 5%',R.derX],
+    ['Efficienza media',n1(R.effM,2),'m/battito'],['Efficienza max',n1(R.effX,2),'m/battito',R.effLap?'lap '+R.effLap:''],['Watt medi',n1(R.wm,0),'W'],['Watt max',n1(R.wx,0),'W','tenuti almeno 7 s'],
+    ['Inclin. media',n1(R.incM,1),'%'],['Inclin. max',n1(R.incX,1),'%'],['VO2max (stima)',R.vo2==null?'n.c.':String(R.vo2),R.vo2==null?'':'ml/kg/min'],['TRIMP',R.trimp==null?'--':String(R.trimp),'','somma dei lap'],
+    ['Battiti totali',R.battiti.toLocaleString('it-IT')],['HRV corsa',R.hrv==null?'--':n1(R.hrv,1),R.hrv==null?'':'ms',hrvSub],['Fasce',R.daOrologio?'2':'1','',R.daOrologio?'tapis + orologio: '+R.daOrologio+' s dall\'orologio':'quella del tapis'],['Orologio',n1(U.orologio.km,2),'km','distanza misurata dall\'orologio']],52);
+  /* pagina 2: lap, commento, FC e HRV, zone */
+  nuova(); y=sez(46,'Lap');
+  y=tabella(y,[0,30,78,128,170,212,268,330,385],['Lap','Inizio','Durata','km','km/h','FC med/max','Deriva','Effic.','HRV ms'],R.lap.map((q,i)=>{ const t=new Date(q.inizio), h=q.hrv; return [String(i+1),dd(t.getHours())+':'+dd(t.getMinutes()),mmss(q.dur),n1(q.km,2),n1(q.vm,1),q.fcM+' / '+q.fcX,q.der==null?'n.c.':dB(q.der)+'%',n1(q.eff,2),h&&h.r?n1(h.r,1)+(h.no?' *':''):'--']; }));
+  const note=[]; if(R.lap.some(q=>q.hrv&&q.hrv.no)) note.push('* HRV poco affidabile: troppi battiti scartati.'); if(R.lap.some(q=>q.der==null)) note.push('Deriva n.c.: lap troppo breve o troppi secondi esclusi.'); if(R.pauseLap.length) note.push('Pause tra i lap: '+R.pauseLap.map(mmss).join(', ')+'.');
+  y=para(y+11,note.join(' '),7.5)+6;
+  y=sez(y,'Commento sulla corsa'); const com='Corsa unita di '+Math.round(R.dur/60)+' minuti in '+U.laps.length+' lap, FC media '+R.fcM+' bpm, per lo più in zona '+R.zMax+'.'+(R.derM!=null?' Deriva cardiaca '+dB(R.derM)+'%.':''), com2='Velocità e distanza dal tapis, metriche del passo dall\'orologio.';
+  P.tondo(M,y,CW,34,6,1.5); P.testo(M+9,y+14,com,10); P.testo(M+9,y+27,com2,10); y+=44;
+  y=sez(y,'Frequenza cardiaca e HRV'); const hs=s.hr.filter(v=>v>0).sort((a,b)=>a-b), hl=Math.min(60,Math.floor((hs[Math.floor(hs.length*.02)]||70)/10)*10-10), hh=Math.ceil((R.fcX||140)/10)*10+10, wh=CW*.49;
+  const hv=U.hrvS||[], hvv=hv.filter(v=>v!=null), hvh=Math.max(20,Math.ceil(((hvv.length?Math.max(...hvv):40)+5)/10)*10), nol=R.lap.map(q=>q.hrv&&q.hrv.no);
+  const y1=grafico(y,170,'FC (bpm)',s.hr,hl,hh,{col:'#e06460',w:wh});
+  grafico(y,170,'HRV (RMSSD, ms) · ogni 10 s, sull\'ultimo minuto',hv,0,hvh,{x:M+CW-wh,w:wh,linea:1,ponte:1,tutti:1,col:'#1565c0',colLap:j=>nol[j]?'#f28c28':'#1565c0',lw:1.3}); y=y1;
+  y=para(y+4,'FC dalla fascia più pulita secondo per secondo; picchi esclusi. Le righe tratteggiate sono le pause.'+(nol.some(Boolean)?' HRV in arancione: lap poco affidabile (fascia disturbata).':''),7.5)+4;
+  y=sez(y,'Zone cardiache'); const zc=['#555555','#1565c0','#2e7d32','#c49000','#c62828'], zm=Math.max(1,...R.zone);
+  for(let z=4;z>=0;z--){ P.testo(M,y+10,'Zona '+(z+1),9); P.rett(M+50,y+3,Math.max(2,R.zone[z]/zm*390),9,zc[z]); P.testo(M+CW,y+11,mmss(R.zone[z]),9,true,'#000000','r'); y+=17; }
+  /* pagina 3: grafico a sei linee */
+  nuova(); y=sez(46,'Grafico a sei linee');
+  const ee=[]; for(let i=0;i<N;i++) ee.push(s.v[i]>3&&s.hr[i]>0?s.v[i]/0.06/s.hr[i]:null);
+  const der=new Array(N).fill(null); U.laps.forEach(L=>{ const b=[]; for(let i=L.i0+300;i<Math.min(L.i1,L.i0+420);i++) if(s.hr[i]>0) b.push(s.hr[i]); const base=b.length>60?med(b):null; if(!base) return;
+    for(let i=L.i0+420;i<L.i1;i+=5){ const w=[]; for(let k=i-120;k<=i;k++) if(s.hr[k]>0) w.push(s.hr[k]); if(w.length>60) der[i]=(med(w)-base)/base*100; } });
+  const righe=[['FC',s.hr,hl,hh,'#ff5252'],['deriva %',der,-5,10,'#ff3d9a'],['inclinazione %',s.gr,0,Math.max(2,Math.ceil(R.incX||1)+1),'#ff9f43'],['ascesa m',s.alt,0,Math.max(20,Math.ceil(((R.asc||0)+5)/10)*10),'#000000'],['velocità km/h',s.v,0,Math.max(8,Math.ceil((mx(s.v)||8)+1)),'#1e9be0'],['watt',s.w,0,Math.max(200,Math.ceil((mx(s.w)||200)/50)*50+50),'#9a6cf0'],['efficienza m/battito',ee,.6,1.4,'#1fae5b']];
+  righe.forEach(([t,a,lo,hi,c],k)=>{ y=grafico(y,92,t,a,lo,hi,{linea:1,ponte:t.startsWith('deriva'),col:c,lw:1.2,senzaTempo:k<righe.length-1,fmt:t.startsWith('eff')?(v=>n1(v,1)):undefined}); });
+  y=para(y+2,'Deriva: FC degli ultimi 2 minuti rispetto ai minuti 5-7 dello stesso lap (compare dal 7° minuto). Efficienza: metri per battito.',7.5);
+  /* pagina 4: tenuta e calo, recupero, ECG, commento */
+  nuova(); y=sez(46,'Tenuta e calo');
+  const lungo=Math.max(...R.lap.map(q=>q.dur));
+  y=para(y+4,lungo>=2100?'Un lap supera i 35 minuti: tenuta e calo sono nel PDF di quella corsa di Tapis live.':'n.c. Serve una corsa regolare di almeno 35 minuti di fila, o almeno 5 ripetute: qui il lap più lungo è di '+mmss(lungo)+'.',9,'#000000')+8;
+  y=sez(y,'Recupero cardiaco dopo ogni lap');
+  y=tabella(y,[0,40,140,240,340],['Lap','FC all\'arresto','Calo a 1 min','Calo a 2 min','Recupero durato'],U.laps.map((L,j)=>{ const c=usate.find(q=>q.id===L.id)||{}, r=c.rec||{}; return [String(j+1),r.fc0?r.fc0+' bpm':'--',r.c1!=null?'-'+r.c1+' bpm':'n.c.',r.c2!=null?'-'+r.c2+' bpm':'n.c.',r.dur!=null?mmss(r.dur):'--']; }));
+  y=para(y+11,'n.c.: recupero fermato prima di 1 o 2 minuti.',7.5)+8;
+  const ecg=[]; U.laps.forEach((L,j)=>{ const c=usate.find(q=>q.id===L.id)||{}; (c.ecg||[]).forEach(e=>ecg.push([j+1,e])); });
+  y=sez(y,'ECG registrati: '+ecg.length);
+  if(ecg.length){ y=tabella(y,[0,50,110,190,270,350],['Ora','Lap','Fase','FC','Velocità','Durata'],ecg.map(([j,e])=>{ const t=new Date(e.ms); return [dd(t.getHours())+':'+dd(t.getMinutes()),String(j),e.fase||'',e.fc?e.fc+' bpm':'--',e.v!=null?n1(e.v,1)+' km/h':'--',e.dur?e.dur+' s':'--']; }));
+    y=para(y+11,'I tracciati non sono nei dati della corsa: li trovi nel PDF di quella corsa di Tapis live.',7.5)+8; }
+  else y=para(y+4,'Nessun ECG durante queste corse.',9,'#000000')+8;
+  const cm=U.laps.map((L,j)=>{ const c=usate.find(q=>q.id===L.id)||{}; return c.comm?'Lap '+(j+1)+': '+c.comm:''; }).filter(Boolean);
+  if(cm.length){ y=sez(y,'Il tuo commento'); for(const t of cm) y=para(y+4,t,10,'#000000'); }
+  /* pagina 5: grafici alla Garmin */
+  nuova(); y=sez(46,'Velocità, watt, ascesa ed efficienza, come Garmin');
+  y=grafico(y,170,'velocità km/h',s.v,0,righe[4][3],{col:'#76aaf0'}); y=grafico(y+6,170,'watt',s.w,0,righe[5][3],{col:'#9a83f2'}); y=grafico(y+6,150,'ascesa m',s.alt,0,righe[3][3],{col:'#6cbf6f'});
+  y=grafico(y+6,150,'efficienza m/battito',ee,0.6,1.4,{col:'#4fb8a3',fmt:v=>n1(v,1)});
+  /* pagina 6: metriche dell'orologio */
+  nuova(); y=sez(46,'Metriche del passo dall\'orologio'); const g=R.g;
+  y=griglia(y,[['Cadenza media',n1(g.cadM,0),'passi/min'],['Cadenza max',n1(g.cadX,0),'passi/min'],['Lunghezza passo',g.slM==null?'--':n1(g.slM/1000,2),'m'],['Rapporto verticale',n1(g.vrM,1),'%'],
+    ['Oscillazione vert.',g.voM==null?'--':n1(g.voM/10,1),'cm'],['Tempo di contatto',n1(g.gctM,0),'ms'],['Bilanciamento',g.balM==null?'--':n1(g.balM,1)+' / '+n1(100-g.balM,1),'%','sinistro / destro'],['Temperatura',n1(g.tmpM,1),'°C',g.tmpN==null?'':'min '+g.tmpN+' · max '+g.tmpX]],46);
+  y=sez(y+4,'Grafici del passo, come Garmin'); let lx=M; P.testo(lx,y+6,'Colori a fasce come Garmin:',7.5,false,'#333333'); lx+=P.larg('Colori a fasce come Garmin:',7.5)+6;
+  [[GP,'viola'],[GB,'blu'],[GV,'verde'],[GO,'arancio'],[GR,'rosso']].forEach(([c,t])=>{ P.rett(lx,y+2,5,5,c); P.testo(lx+7,y+6.5,t,7.5,false,'#333333'); lx+=P.larg(t,7.5)+16; }); y+=12;
+  const rng=(a,lo,hi,p)=>{ a=a.filter(v=>v!=null).sort((x,z)=>x-z); if(!a.length) return [lo,hi]; return [Math.min(lo,a[Math.floor(a.length*.01)]-p),Math.max(hi,a[Math.floor(a.length*.99)]+p)]; };
+  let r=rng(s.cad,150,190,5); y=grafico(y,90,'cadenza passi/min',s.cad,Math.floor(r[0]/5)*5,Math.ceil(r[1]/5)*5,{punti:1,zc:fasce([153,164,174,184])});
+  r=rng(s.sl,550,800,20); y=grafico(y,90,'lunghezza passo mm',s.sl,Math.floor(r[0]/50)*50,Math.ceil(r[1]/50)*50,{punti:1,col:GB});
+  r=rng(s.vo,40,90,5); y=grafico(y,90,'oscillazione verticale mm',s.vo,Math.floor(r[0]/10)*10,Math.ceil(r[1]/10)*10,{punti:1,zc:fasce([64,82,98,116],1)});
+  r=rng(s.gct,200,320,10); y=grafico(y,90,'tempo di contatto ms',s.gct,Math.floor(r[0]/10)*10,Math.ceil(r[1]/10)*10,{punti:1,zc:fasce([218,249,278,309],1)});
+  r=rng(s.vr,6,12,.5); y=grafico(y,90,'rapporto verticale %',s.vr,Math.floor(r[0]),Math.ceil(r[1]),{punti:1,zc:fasce([6.1,7.5,8.7,10.2],1)});
+  y=grafico(y,90,'bilanciamento % sinistro',s.bal,45,55,{punti:1,zc:fBal});
+  const NP=P.pp.length; P.pp.forEach((c,i)=>{ P.c=c; P.testo(M+CW,826,'Tapis live + orologio · 4mySports · pagina '+(i+1)+' di '+NP,7,false,'#555555','r'); });
+  return P.byte();
+}
+/* ---------- visore dei PDF (4myHeart, Tapis live, unioni) ---------- */
+function pdfTesto(b){ let t=''; for(let i=0;i<b.length;i+=8192) t+=String.fromCharCode(...b.subarray(i,i+8192)); return t; }
+function pdfPagine(b){
+  const t=pdfTesto(b), mis=[...t.matchAll(/\/MediaBox ?\[0 0 (\S+) ([^\]]+)\]/g)], cont=[...t.matchAll(/\nstream\n([\s\S]*?)\nendstream/g)].filter(q=>!/FlateDecode/.test(t.slice(Math.max(0,q.index-120),q.index))), K=25.4/72;
+  if(!mis.length||mis.length!==cont.length) throw new Error('PDF non leggibile qui: aprilo da File');
+  return mis.map((m,i)=>({w:m[1]*K,h:m[2]*K,c:cont[i][1].split('\n')}));
+}
+function mostraPagine(pp,nome){
+  const q=E('vPag'); q.textContent=''; E('vNome').textContent=nome; E('vista').hidden=false; E('vista').scrollTop=0;
   pp.forEach((p,i)=>{
-    const MM=72/25.4, k=1800/(p.w*MM), c=document.createElement('canvas'); c.width=1800; c.height=Math.round(p.h*MM*k); c.style.cssText='width:100%;background:#fff;margin-bottom:10px'; c.setAttribute('role','img'); c.setAttribute('aria-label','Pagina '+(i+1)); q.append(c);
-    const x=c.getContext('2d'), H=c.height, X=v=>v*k, Y=v=>H-v*k, col=a=>'rgb('+a.map(v=>Math.round(v*255)).join(',')+')'; x.fillStyle='#fff'; x.fillRect(0,0,c.width,H);
+    const MM=72/25.4, k=1800/(p.w*MM), c=document.createElement('canvas'); c.width=1800; c.height=Math.round(p.h*MM*k); c.style.cssText='width:100%;height:auto;background:#fff;margin-bottom:10px'; c.setAttribute('role','img'); c.setAttribute('aria-label','Pagina '+(i+1)); q.append(c);
+    const x=c.getContext('2d'), H=c.height, X=v=>v*k, Y=v=>H-v*k, col=a=>'rgb('+a.map(v=>Math.round(v*255)).join(',')+')'; x.fillStyle='#fff'; x.fillRect(0,0,c.width,H); x.fillStyle='#000'; x.strokeStyle='#000';
     for(const o of p.c){
-      const t=/^BT \/([RB]) (\S+) Tf (\S+) (\S+) (\S+) rg (\S+) (\S+) Td \((.*)\) Tj ET$/.exec(o);
-      if(t){ x.font=(t[1]==='B'?'bold ':'')+(t[2]*k)+'px Helvetica, Arial, sans-serif'; x.fillStyle=col([+t[3],+t[4],+t[5]]); x.fillText(t[8].replace(/\\(.)/g,'$1'),X(+t[6]),Y(+t[7])); continue; }
+      const t=/^BT \/(R|B|F1|F2) (\S+) Tf (\S+) (\S+) (\S+) rg (\S+) (\S+) Td \((.*)\) Tj ET$/.exec(o);
+      if(t){ x.save(); x.font=(t[1]==='B'||t[1]==='F2'?'bold ':'')+(t[2]*k)+'px Helvetica, Arial, sans-serif'; x.fillStyle=col([+t[3],+t[4],+t[5]]); x.fillText(t[8].replace(/\\([0-7]{3})/g,(a,b)=>String.fromCharCode(parseInt(b,8))).replace(/\\(.)/g,'$1').replace(/\x95/g,'•').replace(/\x96/g,'–'),X(+t[6]),Y(+t[7])); x.restore(); continue; }
       let s=[]; x.beginPath();
       for(const w of o.split(' ')){ if(w!==''&&!isNaN(w)){ s.push(+w); continue; }
-        if(w==='RG') x.strokeStyle=col(s); else if(w==='rg') x.fillStyle=col(s); else if(w==='w') x.lineWidth=s[0]*k; else if(w==='j') x.lineJoin='round'; else if(w==='m') x.moveTo(X(s[0]),Y(s[1])); else if(w==='l') x.lineTo(X(s[0]),Y(s[1])); else if(w==='re') x.rect(X(s[0]),Y(s[1]+s[3]),s[2]*k,s[3]*k); else if(w==='f') x.fill(); else if(w==='S') x.stroke();
+        if(w==='q') x.save(); else if(w==='Q') x.restore(); else if(w==='RG') x.strokeStyle=col(s); else if(w==='rg') x.fillStyle=col(s); else if(w==='w') x.lineWidth=s[0]*k; else if(w==='j') x.lineJoin=['miter','round','bevel'][s[0]]||'round'; else if(w==='J') x.lineCap=['butt','round','square'][s[0]]||'butt';
+        else if(w==='m') x.moveTo(X(s[0]),Y(s[1])); else if(w==='l') x.lineTo(X(s[0]),Y(s[1])); else if(w==='c') x.bezierCurveTo(X(s[0]),Y(s[1]),X(s[2]),Y(s[3]),X(s[4]),Y(s[5])); else if(w==='h') x.closePath(); else if(w==='re') x.rect(X(s[0]),Y(s[1]+s[3]),s[2]*k,s[3]*k);
+        else if(w==='f'||w==='f*') x.fill(); else if(w==='S') x.stroke(); else if(w==='B'){ x.fill(); x.stroke(); }
         s=[]; }
     }
   }); zoomPagine(1);
 }
 function zoomPagine(z){ E('vPag').style.width=z*100+'%'; E('vZoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===z)); }
-E('vZoom').querySelectorAll('button').forEach(b=>b.onclick=()=>zoomPagine(+b.dataset.z)); E('vChiudi').onclick=()=>{ E('vista').hidden=true; E('vPag').textContent=''; };
-
-E('sPdf').onclick=()=>{ try{ mostraPagine(leggiPdf(aperta.o.byte,aperta.o.file).pagine); }catch(e){ E('sMsg').textContent='PDF non leggibile: '+e.message; } };
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!aperta&&E('doppio').hidden&&!E('carica').disabled) carica(); });
+/* ---------- archivio comune ---------- */
+function archivio(){ return new Promise((ok,no)=>{ const r=indexedDB.open('4my_archivio',1);
+  r.onupgradeneeded=()=>{ for(const s of ['corse','misure']) if(!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s,{keyPath:'id'}); };
+  r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); r.onblocked=()=>no(new Error('archivio occupato')); }); }
+async function usa(s,modo,f){ const db=await archivio(); try{ return await new Promise((ok,no)=>{ const tx=db.transaction(s,modo), q=f(tx.objectStore(s)); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error); }); } finally{ db.close(); } }
+const num=v=>typeof v==='number'&&isFinite(v)?v:null;
+const nf=(v,d)=>v===null||v===undefined?'--':v.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const tempo=s=>{ if(s===null||s===undefined) return '--'; s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), q=String(s%60).padStart(2,'0'); return h?h+':'+String(m).padStart(2,'0')+':'+q:m+':'+q; };
+const quando=t=>t?new Date(t).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Data non presente';
+const breve=t=>{ const d=new Date(t); return d.getDate()+' '+MESE[d.getMonth()]+' '+dd(d.getHours())+':'+dd(d.getMinutes()); };
+function msg(t,no){ E('msg').textContent=t; E('msg').className=no?'no':''; }
+/* ---------- tipi di elemento ---------- */
+let tutti=[], aperta=null; const aperti={};
+function tipo(o,s){
+  if(o.formato==='4my-ecg') return 'ecg';
+  if(s==='misure') return 'altro';
+  if(o.formato==='4my-pdf') return 'pdfTapis';
+  if(o.formato==='4my-unione') return 'unione';
+  if(o.formato==='4my-orologio') return 'orologio';
+  if(o.app==='Tapis live') return 'tapis';
+  return 'altro';
+}
+function vista(o,s){ const r=o.riepilogo||{}, t=tipo(o,s);
+  return {o,s,t,inizio:num(o.inizio_ms)||Date.parse(o.inizio)||0, km:t==='unione'?o.R.km:num(r.distanza_km), dur:t==='unione'?o.R.dur:num(r.durata_s??o.durataSec)}; }
+async function carica(){
+  try{ const a=await usa('corse','readonly',s=>s.getAll()), b=await usa('misure','readonly',s=>s.getAll()); tutti=[...a.map(o=>vista(o,'corse')),...b.map(o=>vista(o,'misure'))].sort((x,y)=>y.inizio-x.inizio); }
+  catch(e){ msg('Archivio non disponibile in questo browser',true); }
+  try{ await unioniAutomatiche(); }catch(e){ msg('Unione non riuscita: '+e.message,true); }
+  mostra();
+}
+/* ---------- riquadri ---------- */
+const RIQ=[
+  {k:'pdfTapis',tit:'PDF · Corse Tapis live',sub:'Il PDF di ogni corsa singola',car:'Carica PDF',acc:'.pdf,application/pdf',riga:a=>[breve(a.inizio)+' · '+nf(a.km,2)+' km','PDF']},
+  {k:'pdfUnione',da:'unione',tit:'PDF · Unioni',sub:'Tapis live + orologio, con le metriche del passo',riga:a=>[breve(a.inizio)+' · '+nf(a.km,2)+' km · '+a.o.laps.length+' lap','PDF']},
+  {k:'ecg',tit:'PDF · ECG 4myHeart',sub:'Tracciati ECG',car:'Carica ECG',acc:'.pdf,application/pdf',riga:a=>[breve(a.inizio)+(a.o.attivita?' · '+a.o.attivita:''),'PDF']},
+  {k:'orologio',tit:'FIT da caricare · orologi',sub:'Dagli sportwatch: Garmin e simili, FIT o ZIP. L\'unione con le corse di Tapis live alla stessa ora è automatica.',car:'Carica FIT',acc:'.fit,.zip',riga:a=>[breve(a.inizio)+' · '+(a.o.titolo||'')+' · '+nf(a.km,2)+' km','FIT']},
+  {k:'fitUnione',da:'unione',tit:'FIT da scaricare · unioni',sub:'Da caricare su Garmin Connect, Strava e app simili',riga:a=>[breve(a.inizio)+' · '+nf(a.km,2)+' km · '+a.o.laps.length+' lap','FIT']},
+  {k:'tapis',tit:'JSON · Corse Tapis live',sub:'Arrivano da soli da Tapis live',car:'Carica JSON',acc:'.json,application/json',riga:a=>[breve(a.inizio)+' · '+nf(a.km,2)+' km','JSON']},
+  {k:'altro',tit:'Altre attività',sub:'Misure HRV e file TCX, GPX, CSV',car:'Carica file',acc:'.tcx,.gpx,.csv,.json',riga:a=>[breve(a.inizio)+' · '+(a.o.titolo||(a.s==='misure'?'Misura HRV':'Attività'))+(a.km!=null?' · '+nf(a.km,2)+' km':''),(a.o.origine||'').replace('file ','')||'4myHeart']}];
+function mostra(){
+  const p=E('riquadri'); p.textContent='';
+  for(const q of RIQ){ const v=tutti.filter(a=>a.t===(q.da||q.k)); if(q.k==='altro'&&!v.length) continue;
+    const c=el(p,'riq'); c.dataset.k=q.k; const h=el(c,'rh'); el(h,'rt',q.tit); el(h,'rn',String(v.length)); el(c,'rs',q.sub);
+    const lim=aperti[q.k]?v.length:3;
+    v.slice(0,lim).forEach(a=>{ const [t,f]=q.riga(a), b=el(c,'it',undefined,'button'); el(b,'',t,'span'); el(b,'tf',f,'span'); b.onclick=()=>apri(a,q.k); });
+    if(!v.length) el(c,'vuoto',q.k==='pdfUnione'||q.k==='fitUnione'?'Nessuna unione: carica il FIT dell\'orologio':'Nessun file');
+    if(v.length>3){ const m=el(c,'piu',aperti[q.k]?'mostra meno ▴':'mostra tutti ('+v.length+') ▾','button'); m.onclick=()=>{ aperti[q.k]=!aperti[q.k]; mostra(); }; }
+    if(q.car){ const b=el(c,'',q.car,'button'); b.style.marginTop='8px'; b.onclick=()=>{ const f=E('file'); f.accept=q.acc; f.value=''; f.click(); }; }
+  }
+}
+function dato(p,e,v,u,c){ const d=el(p,'b'); el(d,'e',e); const n=el(d,'n',v); if(c) n.style.color=c; if(u&&v!=='--') el(n,'e',' '+u,'span'); return d; }
+function bottoni(l){ const g=E('sBtn'); g.textContent=''; for(let i=0;i<l.length;i+=2){ const r=el(g,'due'); r.style.marginTop='8px'; for(const [t,f] of l.slice(i,i+2)){ const b=el(r,'',t,'button'); b.onclick=f; } } }
+function apri(a,k){
+  aperta=a; E('elenco').hidden=true; E('scheda').hidden=false; scrollTo(0,0); E('sMsg').textContent=''; E('sCon').hidden=true; E('sExtra').textContent=''; E('sGraf').textContent='';
+  const o=a.o, n=E('sNum'); n.textContent=''; const c=(e,v,u,col)=>{ if(v!=='--') dato(n,e,v,u,col); };
+  E('sData').textContent=quando(a.inizio); E('sFile').textContent='';
+  if(a.t==='unione'){ const R=o.R; E('sTit').textContent=(k==='fitUnione'?'FIT':'PDF')+' · Unione '+nf(R.km,2)+' km'; E('sDa').textContent='Tapis live + orologio · '+o.laps.length+' lap · '+(o.laps.length-1)+' pause';
+    E('sFile').textContent=nomeUnione(o,k==='fitUnione'?'fit':'pdf');
+    c('Distanza',nf(R.km,2),'km'); c('Tempo',tempo(R.dur)); c('Velocità media',nf(R.vm,1),'km/h','#5CD6FF'); c('Velocità max',nf(R.vx,1),'km/h','#5CD6FF'); c('FC media',nf(R.fcM,0),'bpm','#FF8080'); c('FC max',nf(R.fcX,0),'bpm','#FF8080'); c('Watt medi',nf(R.wm,0),'W'); c('Ascesa',nf(R.asc,0),'m');
+    if(R.g.ci){ c('Cadenza',nf(R.g.cadM,0),'passi/min','#FFD54A'); c('Lungh. passo',R.g.slM==null?'--':nf(R.g.slM/1000,2),'m','#FFD54A'); }
+    schedaUnione(o);
+    if(k==='fitUnione') bottoni([['Scarica FIT',()=>salvaFile(nomeUnione(o,'fit'),fitUnione(o),'application/octet-stream')],['Salva Dropbox',()=>dbxUnione(o,true)],['Elimina unione',()=>conferma('Eliminare questa unione? Spariscono il suo PDF e il suo FIT. Le corse di Tapis live e il file dell\'orologio restano.')]]);
+    else bottoni([['Apri PDF',()=>mostraPagine(pdfPagine(pdfUnione(o)),nomeUnione(o,'pdf'))],['Salva PDF',()=>salvaFile(nomeUnione(o,'pdf'),pdfUnione(o),'application/pdf')],['Salva Dropbox',()=>dbxUnione(o,true)],['Elimina unione',()=>conferma('Eliminare questa unione? Spariscono il suo PDF e il suo FIT. Le corse di Tapis live e il file dell\'orologio restano.')]]);
+    return; }
+  if(a.t==='pdfTapis'||a.t==='ecg'){ E('sTit').textContent=a.t==='ecg'?'ECG':'PDF · Corsa Tapis live'; E('sDa').textContent=a.t==='ecg'?'Da: 4myHeart':'Da: Tapis live'; E('sFile').textContent=o.file;
+    if(a.t==='ecg'&&a.dur!=null){ c('Durata',tempo(a.dur)); c('Tracciati',nf(num(o.tracciati),0)); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); }
+    if(a.t==='pdfTapis') c('Distanza',nf(a.km,2),'km');
+    bottoni([['Apri PDF',()=>{ try{ mostraPagine(pdfPagine(o.byte),o.file); }catch(e){ E('sMsg').textContent=e.message; } }],['Salva PDF',()=>salvaFile(o.file,o.byte,'application/pdf')],['Elimina',()=>conferma('Eliminare questo PDF da 4mySports?'+(a.t==='ecg'?' L\'elenco di 4myHeart non cambia.':''))]]); return; }
+  if(a.t==='orologio'){ const r=o.riepilogo; E('sTit').textContent='FIT · '+(o.titolo||'Orologio'); E('sDa').textContent='Da: orologio'; E('sFile').textContent=o.file;
+    c('Distanza',nf(r.distanza_km,2),'km'); c('Tempo',tempo(r.durata_s)); c('Trascorso',tempo(r.trascorso_s)); c('FC media',nf(r.fc_media_bpm,0),'bpm','#FF8080'); c('FC max',nf(r.fc_max_bpm,0),'bpm','#FF8080');
+    const u=tutti.find(q=>q.t==='unione'&&q.o.orologio.id===o.id); el(E('sExtra'),'b',u?'Unito con '+(u.o.laps.length)+' corse di Tapis live.':'Nessuna corsa di Tapis live alla stessa ora.'+(o.senzaUnione?' (Unione eliminata a mano.)':''));
+    const l=[['Salva FIT',()=>salvaFile(o.file.replace(/\.zip$/i,'.fit'),new Uint8Array(o.byte),'application/octet-stream')],['Elimina',()=>conferma('Eliminare questo file dell\'orologio da 4mySports?'+(u?' L\'unione resta.':''))]];
+    if(!u&&o.senzaUnione) l.unshift(['Rifai unione',async()=>{ delete o.senzaUnione; await usa('corse','readwrite',s=>s.put(o)); E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; await carica(); }]);
+    bottoni(l); return; }
+  /* corse e altre attività */
+  const r=o.riepilogo||{}; E('sTit').textContent=(a.t==='tapis'?'JSON · ':'')+(o.nickname?o.nickname+' · ':'')+(o.titolo||(a.s==='misure'?'Misura HRV':'Attività')); E('sDa').textContent='Da: '+(o.origine||o.app||'4myHeart');
+  if(a.s==='misure'){ c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); c('SDNN',nf(num(o.sdnn),0),'ms','#5CD6FF'); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('Durata',tempo(num(o.durataSec))); }
+  else { c('Distanza',nf(a.km,2),'km'); c('Durata',tempo(a.dur)); c('Velocità media',nf(num(r.velocita_media_kmh),1),'km/h','#5CD6FF'); c('Velocità max',nf(num(r.velocita_max_kmh),1),'km/h','#5CD6FF'); c('FC media',nf(num(r.fc_media_bpm),0),'bpm','#FF8080'); c('FC max',nf(num(r.fc_max_bpm),0),'bpm','#FF8080'); c('Ascesa totale',nf(num(r.ascesa_totale_m),0),'m'); c('HRV (RMSSD)',nf(num(r.hrv_rmssd_ms),0),'ms','#5CD6FF');
+    const d=o.dati||{}; grafico(E('sGraf'),'Frequenza cardiaca (bpm)',d.t,d.fc,'#FF8080'); grafico(E('sGraf'),'Velocità (km/h)',d.t,d.velocita,'#5CD6FF'); }
+  bottoni([['Salva JSON',()=>{ const d=new Date(a.inizio), n=(a.t==='tapis'?'Tapis-live-':'4mySports-')+dd(d.getFullYear()%100)+'-'+dd(d.getMonth()+1)+'-'+dd(d.getDate())+'-'+dd(d.getHours())+dd(d.getMinutes())+'.json'; salvaFile(n,JSON.stringify(o),'application/json'); }],['Elimina',()=>conferma('Eliminare questa attività da 4mySports? Non si può annullare.'+(a.t==='tapis'?' L\'elenco Attività di Tapis live non cambia.':''))]]);
+}
+function schedaUnione(U){
+  const x=E('sExtra'), R=U.R, b=el(x,'b'); el(b,'e','Corse di Tapis live unite (togli la spunta per escluderne una: l\'unione si rifà da sola)');
+  for(const c of U.corse){ const si=!U.escluse.includes(c.id), k=el(b,'ck',undefined,'button'); k.setAttribute('aria-pressed',si); el(k,'',breve(c.inizio_ms)+' · '+nf(c.km,2)+' km · '+tempo(c.dur),'span');
+    k.onclick=async()=>{ const es=si?[...U.escluse,c.id]:U.escluse.filter(q=>q!==c.id); if(es.length>=U.corse.length){ E('sMsg').textContent='Serve almeno una corsa.'; return; } await rifaiUnione(U,es); }; }
+  const t=el(x,'b'), tb=el(t,'',undefined,'table'), r0=el(tb,'',undefined,'tr'); ['Lap','km','Tempo','FC'].forEach(h=>el(r0,'',h,'th'));
+  R.lap.forEach((q,i)=>{ const r=el(tb,'',undefined,'tr'); [String(i+1),nf(q.km,2),tempo(q.dur),q.fcM+'/'+q.fcX].forEach(v=>el(r,'',v,'td')); });
+  const f=el(x,'b'), tf=el(f,'',undefined,'table'), h=el(tf,'',undefined,'tr'); ['Confronto','Tapis','Orologio','Unione'].forEach(v=>el(h,'',v,'th'));
+  const us=U.corse.filter(c=>!U.escluse.includes(c.id)), som=k=>us.reduce((a,c)=>a+(c[k]||0),0), fm=us.length?Math.round(us.reduce((a,c)=>a+(c.fcM||0)*(c.dur||0),0)/som('dur')):null;
+  [['km',nf(som('km'),2),nf(U.orologio.km,2),nf(R.km,2)],['Tempo',tempo(som('dur')),tempo(U.orologio.dur),tempo(R.dur)],['FC media',nf(fm,0),nf(U.orologio.fcM,0),nf(R.fcM,0)],['FC max',nf(Math.max(...us.map(c=>c.fcX||0)),0),nf(U.orologio.fcX,0),nf(R.fcX,0)]].forEach(v=>{ const r=el(tf,'',undefined,'tr'); v.forEach(q=>el(r,'',q,'td')); });
+  el(x,'e','La FC dell\'unione è presa secondo per secondo dalla fascia più pulita, senza i picchi; la velocità max è quella tenuta almeno 7 secondi.').style.marginTop='6px';
+}
+async function rifaiUnione(U,es){
+  const or=tutti.find(q=>q.t==='orologio'&&q.o.id===U.orologio.id), cs=U.corse.map(c=>(tutti.find(q=>q.o.id===c.id)||{}).o).filter(Boolean);
+  if(!or||!cs.length){ E('sMsg').textContent='Mancano il file dell\'orologio o le corse: non posso rifare l\'unione.'; return; }
+  const N=unisci(or.o,cs,es); await usa('corse','readwrite',s=>s.put(N)); await carica(); const a=tutti.find(q=>q.o.id===N.id); if(a) apri(a,E('sTit').textContent.startsWith('FIT')?'fitUnione':'pdfUnione'); dbxUnione(N,false);
+}
+async function unioniAutomatiche(){
+  const or=tutti.filter(a=>a.t==='orologio'&&!a.o.senzaUnione&&!tutti.some(u=>u.t==='unione'&&u.o.orologio.id===a.o.id)); let n=0;
+  for(const a of or){ const cs=corseCombacianti(a.o,tutti.filter(q=>q.t==='tapis').map(q=>q.o)); if(!cs.length) continue;
+    const U=unisci(a.o,cs); await usa('corse','readwrite',s=>s.put(U)); tutti.push(vista(U,'corse')); n++; dbxUnione(U,false); }
+  if(n){ tutti.sort((x,y)=>y.inizio-x.inizio); msg(n===1?'Unione fatta: la trovi in PDF · Unioni e in FIT da scaricare':n+' unioni fatte'); }
+}
+let conf=null; function conferma(t){ E('sConT').textContent=t; E('sCon').hidden=false; E('sCon').scrollIntoView({block:'center'}); }
+E('sConNo').onclick=()=>{ E('sCon').hidden=true; };
+E('sConSi').onclick=async()=>{ const a=aperta; try{
+    if(a.t==='unione'){ const or=tutti.find(q=>q.t==='orologio'&&q.o.id===a.o.orologio.id); if(or){ or.o.senzaUnione=true; await usa('corse','readwrite',s=>s.put(or.o)); } }
+    await usa(a.s,'readwrite',s=>{ s.delete(a.o.id); }); E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; await carica(); msg('Eliminato'); }catch(e){ E('sMsg').textContent='Non eliminato'; } };
+function grafico(p,tit,t,v,col){
+  if(!t||!v||v.filter(q=>num(q)!==null).length<2) return; const b=el(p,'b'); el(b,'',tit).style.color=col; const c=el(b,'',undefined,'canvas'); c.setAttribute('role','img'); c.setAttribute('aria-label','Grafico: '+tit);
+  const k=devicePixelRatio||1, w=c.clientWidth, h=170, x=c.getContext('2d'); c.width=w*k; c.height=h*k; x.scale(k,k); let a=Infinity,z=-Infinity; for(const q of v) if(num(q)!==null){ a=Math.min(a,q); z=Math.max(z,q); } if(z-a<2){ a-=1; z+=1; }
+  const t0=t[0], t1=t[t.length-1], X=q=>42+(q-t0)/Math.max(1,t1-t0)*(w-48), Y=q=>140-(q-a)/(z-a)*108; x.font='600 13px sans-serif'; x.fillStyle='#fff'; x.strokeStyle='#777';
+  for(const q of [a,(a+z)/2,z]){ x.fillText(nf(q,z-a<10?1:0),0,Y(q)+4); x.beginPath(); x.moveTo(40,Y(q)); x.lineTo(w,Y(q)); x.stroke(); } x.fillText('0:00',42,162); x.textAlign='right'; x.fillText(tempo(t1-t0),w,162);
+  x.strokeStyle=col; x.lineWidth=2; x.lineJoin='round'; x.beginPath(); let su=false; v.forEach((q,i)=>{ if(num(q)===null){ su=false; return; } su?x.lineTo(X(t[i]),Y(q)):x.moveTo(X(t[i]),Y(q)); su=true; }); x.stroke();
+}
+/* ---------- salvataggio e Dropbox ---------- */
+async function salvaFile(nome,dati,tipoM){
+  const f=new File([dati],nome,{type:tipoM});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  const u=URL.createObjectURL(f), a=el(document.body,'',undefined,'a'); a.href=u; a.download=nome; a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+const DBX_KEY='kl8znl8fnj3kiju';
+function dbxDati(){ try{ return JSON.parse(localStorage.getItem('dbx')||'null'); }catch(e){ return null; } }
+async function dbxToken(){ const d=dbxDati(); if(!d) return null; if(d.at&&Date.now()<d.sc) return d.at;
+  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:d.rt,client_id:DBX_KEY})}), j=await r.json();
+  if(!r.ok) throw new Error(j.error_description||j.error||('errore '+r.status)); d.at=j.access_token; d.sc=Date.now()+(j.expires_in||14400)*1000-60000; localStorage.setItem('dbx',JSON.stringify(d)); return d.at; }
+const dbxArg=o=>JSON.stringify(o).replace(/[\u007f-\uffff]/g,c=>'\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4));
+async function dbxSalva(path,dati){ const t=await dbxToken(); if(!t) return false;
+  const r=await fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{'Authorization':'Bearer '+t,'Dropbox-API-Arg':dbxArg({path,mode:'overwrite',mute:true}),'Content-Type':'application/octet-stream'},body:new Blob([dati])});
+  if(!r.ok) throw new Error('Dropbox '+r.status); return true; }
+async function dbxUnione(U,aMano){ const out=aMano?E('sMsg'):E('msg');
+  if(!dbxDati()){ if(aMano) out.textContent='Dropbox non collegato: collegalo da Tapis live o da 4myHeart (stesso sito).'; return; }
+  const d=new Date(U.inizio_ms), mese=d.getFullYear()+'/'+dd(d.getMonth()+1);
+  try{ await dbxSalva('/PDF Unioni/'+mese+'/'+nomeUnione(U,'pdf'),pdfUnione(U)); await dbxSalva('/FIT da scaricare/'+mese+'/'+nomeUnione(U,'fit'),fitUnione(U)); if(aMano) out.textContent='✓ Salvata su Dropbox: cartelle «PDF Unioni» e «FIT da scaricare»'; }
+  catch(e){ out.textContent='Dropbox: non salvata ('+e.message+')'; }
+}
+/* ---------- arrivo dei file ---------- */
+function leggiPdfFile(nome,u8){
+  const t=pdfTesto(u8);
+  let m=/(\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)-(Corsa|Camminata)[^.]*?-(\d+\.\d\d)km/i.exec(nome);
+  if(m&&/Tapis live - pagina|Tapis live · pagina|Tapis live \x95 pagina|Tapis live \xb7 pagina/.test(t)){ const ms=new Date(2000+ +m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime();
+    return {s:'corse',o:{id:'pdf-tapis-'+ms+'-'+m[7],formato:'4my-pdf',app:'Tapis live',file:nome.replace(/^[0-9a-f]{8}-/,''),inizio_ms:ms,riepilogo:{distanza_km:+m[7]},byte:u8}}; }
+  let e=/^ECG-.*?(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)/i.exec(nome); const n=/(\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)-ECG-/i.exec(nome); if(n) e=[0,'20'+n[1],...n.slice(2)];
+  if(e){ const ms=new Date(+e[1],e[2]-1,+e[3],+e[4],+e[5]).getTime(); return {s:'misure',o:{id:'ecg-file-'+ms,formato:'4my-ecg',file:nome.replace(/^[0-9a-f]{8}-/,''),inizio:new Date(ms).toISOString(),byte:u8}}; }
+  throw new Error('non è un PDF di Tapis live o di 4myHeart');
+}
+async function leggi(nome,b){
+  const x=(/\.([a-z0-9]+)$/i.exec(nome)||['',''])[1].toLowerCase(), t=()=>new TextDecoder().decode(b);
+  try{
+    if(x==='zip'){ const l=[]; for(const [n,q] of await leggiZip(b)) l.push(...await leggi(n,q)); return l; }
+    const f={json:()=>leggiJson(t()),fit:()=>({s:'corse',o:leggiOrologio(b,nome.replace(/^[0-9a-f]{8}-/,''))}),tcx:()=>leggiTcx(t()),gpx:()=>leggiGpx(t()),csv:()=>leggiCsv(t()),pdf:()=>leggiPdfFile(nome,new Uint8Array(b))}[x];
+    if(!f) throw new Error('tipo di file non previsto'); return [{nome,...f()}];
+  }catch(e){ return [{nome,err:e instanceof SyntaxError||e instanceof RangeError?'file danneggiato':e.message}]; } }
+const chiedi=t=>new Promise(ok=>{ E('dT').textContent=t; E('doppio').hidden=false; E('doppio').scrollIntoView({block:'center'}); const f=v=>()=>{ E('doppio').hidden=true; ok(v); }; E('dSi').onclick=f(true); E('dNo').onclick=f(false); });
+async function ricevi(files){
+  let si=0,gia=0,sal=0; const er=[]; msg('Leggo…');
+  for(const f of files){ let l; try{ l=await leggi(f.name,await f.arrayBuffer()); }catch(e){ l=[{nome:f.name,err:'non leggibile'}]; }
+    for(const a of l){ if(a.err){ er.push(a.nome+': '+a.err); continue; } const v=vista(a.o,a.s); if(tutti.some(q=>q.o.id===a.o.id)){ gia++; continue; }
+      const s=v.t==='altro'&&a.s==='corse'&&tutti.find(q=>(q.t==='tapis'||q.t==='altro')&&Math.abs(q.inizio-v.inizio)<120000&&Math.abs((q.dur||0)-(v.dur||0))<Math.max(120,(v.dur||0)*.1));
+      if(s&&!await chiedi('«'+a.nome+'» sembra la stessa attività già presente ('+quando(s.inizio)+'). Aggiungo anche questa?')){ sal++; continue; }
+      try{ await usa(a.s,'readwrite',q=>q.put(a.o)); si++; tutti.push(v); }catch(e){ er.push(a.nome+': non salvato'); } } }
+  msg([si?(si===1?'1 file aggiunto':si+' file aggiunti'):'',gia?(gia===1?'1 già presente':gia+' già presenti'):'',sal?(sal===1?'1 saltato':sal+' saltati'):'',...er].filter(Boolean).join('. ')||'Nessun file',er.length>0&&!si);
+  await carica();
+}
+E('file').onchange=()=>{ const f=[...E('file').files]; if(f.length) ricevi(f); };
+E('torna').onclick=()=>{ E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; carica(); };
+E('vChiudi').onclick=()=>{ E('vista').hidden=true; E('vPag').textContent=''; };
+E('vZoom').querySelectorAll('button').forEach(b=>b.onclick=()=>zoomPagine(+b.dataset.z));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!aperta&&E('doppio').hidden) carica(); });
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 carica();
 </script>

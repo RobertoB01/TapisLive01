@@ -57,7 +57,7 @@ canvas{width:100%;height:170px;display:block}
   <div id="sMsg" role="status" style="min-height:24px;margin-top:8px;color:#6BFF8E"></div>
 </div>
 <div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.6</div>
-<div id="vista" role="dialog" aria-modal="true" aria-label="PDF" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="due" style="margin:8px 0"><button data-z="1">Pagina intera</button><button data-z="3">Ingrandisci</button></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
+<div id="vista" role="dialog" aria-modal="true" aria-label="PDF" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="due" style="margin:8px 0"><button id="vSalva">Salva</button><button id="vStampa">Stampa</button></div><div id="vMsg" role="status" style="color:#6BFF8E;margin-bottom:6px"></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
 </main>
 <script>
 'use strict';
@@ -365,8 +365,8 @@ function pdfPagine(b){
   if(!mis.length||mis.length!==cont.length) throw new Error('PDF non leggibile qui: aprilo da File');
   return mis.map((m,i)=>({w:m[1]*K,h:m[2]*K,c:cont[i][1].split('\n')}));
 }
-function mostraPagine(pp,nome){
-  const q=E('vPag'); q.textContent=''; E('vNome').textContent=nome; E('vista').hidden=false; E('vista').scrollTop=0;
+function mostraPagine(pp,nome,byte){
+  const q=E('vPag'); q.textContent=''; E('vNome').textContent=nome; vistaPdf={nome,byte}; E('vMsg').textContent=''; E('vista').hidden=false; E('vista').scrollTop=0;
   pp.forEach((p,i)=>{
     const MM=72/25.4, k=1800/(p.w*MM), c=document.createElement('canvas'); c.width=1800; c.height=Math.round(p.h*MM*k); c.style.cssText='width:100%;height:auto;background:#fff;margin-bottom:10px'; c.setAttribute('role','img'); c.setAttribute('aria-label','Pagina '+(i+1)); q.append(c);
     const x=c.getContext('2d'), H=c.height, X=v=>v*k, Y=v=>H-v*k, col=a=>'rgb('+a.map(v=>Math.round(v*255)).join(',')+')'; x.fillStyle='#fff'; x.fillRect(0,0,c.width,H); x.fillStyle='#000'; x.strokeStyle='#000';
@@ -380,9 +380,9 @@ function mostraPagine(pp,nome){
         else if(w==='f'||w==='f*') x.fill(); else if(w==='S') x.stroke(); else if(w==='B'){ x.fill(); x.stroke(); }
         s=[]; }
     }
-  }); zoomPagine(1);
+  });
 }
-function zoomPagine(z){ E('vPag').style.width=z*100+'%'; E('vZoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===z)); }
+let vistaPdf=null;
 /* ---------- archivio comune ---------- */
 function archivio(){ return new Promise((ok,no)=>{ const r=indexedDB.open('4my_archivio',1);
   r.onupgradeneeded=()=>{ for(const s of ['corse','misure']) if(!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s,{keyPath:'id'}); };
@@ -445,12 +445,12 @@ function apri(a,k){
     if(R.g.ci){ c('Cadenza',nf(R.g.cadM,0),'passi/min','#FFD54A'); c('Lungh. passo',R.g.slM==null?'--':nf(R.g.slM/1000,2),'m','#FFD54A'); }
     schedaUnione(o);
     if(k==='fitUnione') bottoni([['Scarica FIT',()=>salvaFile(nomeUnione(o,'fit'),fitUnione(o),'application/octet-stream')],['Salva Dropbox',()=>dbxUnione(o,true)],['Elimina unione',()=>conferma('Eliminare questa unione? Spariscono il suo PDF e il suo FIT. Le corse di Tapis live e il file dell\'orologio restano.')]]);
-    else bottoni([['Apri PDF',()=>mostraPagine(pdfPagine(pdfUnione(o)),nomeUnione(o,'pdf'))],['Salva PDF',()=>salvaFile(nomeUnione(o,'pdf'),pdfUnione(o),'application/pdf')],['Salva Dropbox',()=>dbxUnione(o,true)],['Elimina unione',()=>conferma('Eliminare questa unione? Spariscono il suo PDF e il suo FIT. Le corse di Tapis live e il file dell\'orologio restano.')]]);
+    else bottoni([['Apri PDF',()=>{ const b=pdfUnione(o); mostraPagine(pdfPagine(b),nomeUnione(o,'pdf'),b); }],['Salva PDF',()=>salvaFile(nomeUnione(o,'pdf'),pdfUnione(o),'application/pdf')],['Salva Dropbox',()=>dbxUnione(o,true)],['Elimina unione',()=>conferma('Eliminare questa unione? Spariscono il suo PDF e il suo FIT. Le corse di Tapis live e il file dell\'orologio restano.')]]);
     return; }
   if(a.t==='pdfTapis'||a.t==='ecg'){ E('sTit').textContent=a.t==='ecg'?'ECG':'PDF · Corsa Tapis live'; E('sDa').textContent=a.t==='ecg'?'Da: 4myHeart':'Da: Tapis live'; E('sFile').textContent=o.file;
     if(a.t==='ecg'&&a.dur!=null){ c('Durata',tempo(a.dur)); c('Tracciati',nf(num(o.tracciati),0)); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); }
     if(a.t==='pdfTapis') c('Distanza',nf(a.km,2),'km');
-    bottoni([['Apri PDF',()=>{ try{ mostraPagine(pdfPagine(o.byte),o.file); }catch(e){ E('sMsg').textContent=e.message; } }],['Salva PDF',()=>salvaFile(o.file,o.byte,'application/pdf')],['Elimina',()=>conferma('Eliminare questo PDF da 4mySports?'+(a.t==='ecg'?' L\'elenco di 4myHeart non cambia.':''))]]); return; }
+    bottoni([['Apri PDF',()=>{ try{ mostraPagine(pdfPagine(o.byte),o.file,o.byte); }catch(e){ E('sMsg').textContent=e.message; } }],['Salva PDF',()=>salvaFile(o.file,o.byte,'application/pdf')],['Elimina',()=>conferma('Eliminare questo PDF da 4mySports?'+(a.t==='ecg'?' L\'elenco di 4myHeart non cambia.':''))]]); return; }
   if(a.t==='orologio'){ const r=o.riepilogo; E('sTit').textContent='FIT · '+(o.titolo||'Orologio'); E('sDa').textContent='Da: orologio'; E('sFile').textContent=o.file;
     c('Distanza',nf(r.distanza_km,2),'km'); c('Tempo',tempo(r.durata_s)); c('Trascorso',tempo(r.trascorso_s)); c('FC media',nf(r.fc_media_bpm,0),'bpm','#FF8080'); c('FC max',nf(r.fc_max_bpm,0),'bpm','#FF8080');
     const u=tutti.find(q=>q.t==='unione'&&q.o.orologio.id===o.id); el(E('sExtra'),'b',u?'Unito con '+(u.o.laps.length)+' corse di Tapis live.':'Nessuna corsa di Tapis live alla stessa ora.'+(o.senzaUnione?' (Unione eliminata a mano.)':''));
@@ -550,7 +550,8 @@ async function ricevi(files){
 E('file').onchange=()=>{ const f=[...E('file').files]; if(f.length) ricevi(f); };
 E('torna').onclick=()=>{ E('scheda').hidden=true; E('elenco').hidden=false; aperta=null; carica(); };
 E('vChiudi').onclick=()=>{ E('vista').hidden=true; E('vPag').textContent=''; };
-E('vZoom').querySelectorAll('button').forEach(b=>b.onclick=()=>zoomPagine(+b.dataset.z));
+E('vSalva').onclick=()=>{ if(vistaPdf) salvaFile(vistaPdf.nome,vistaPdf.byte,'application/pdf'); };
+E('vStampa').onclick=()=>{ if(!vistaPdf) return; E('vMsg').textContent='Nel menu scegli «Stampa», scala 100%'; salvaFile(vistaPdf.nome,vistaPdf.byte,'application/pdf'); };
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!aperta&&E('doppio').hidden) carica(); });
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 carica();

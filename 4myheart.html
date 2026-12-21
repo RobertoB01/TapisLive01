@@ -37,7 +37,7 @@ canvas{width:100%;display:block}
 .ti{font-size:21px;font-weight:700;margin-bottom:8px}
 button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[aria-pressed=true]::before{content:"\2713  "}
 .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}.nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border:2px solid #8a8a8a;border-radius:10px;background:#1c1c1c;color:#fff;text-decoration:none;font-size:18px;font-weight:600}
-[hidden]{display:none!important}
+[hidden]{display:none!important}#fMsg:empty{min-height:0!important;margin:0!important}
 .lamp{color:#FFA033;font-weight:800;font-size:21px;letter-spacing:.5px;animation:lamp 1s steps(1) infinite}
 @keyframes lamp{0%,100%{opacity:1}60%{opacity:.15}}
 @media (prefers-reduced-motion:reduce){.lamp{animation:none}}
@@ -56,7 +56,7 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
 </head>
 <body>
 <main>
-<h1>4myHeart<svg aria-hidden="true" viewBox="0 0 44 24" style="height:.9em;width:auto;vertical-align:-0.08em;margin:0 .3em"><polyline points="1,15 10,15 13,12 16,15 19,15 21,18 24,2 27,22 29,15 33,15 36,11 39,15 43,15" fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>2.14</h1>
+<h1>4myHeart<svg aria-hidden="true" viewBox="0 0 44 24" style="height:.9em;width:auto;vertical-align:-0.08em;margin:0 .3em"><polyline points="1,15 10,15 13,12 16,15 19,15 21,18 24,2 27,22 29,15 33,15 36,11 39,15 43,15" fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>2.15</h1>
 <section class="b" style="margin:0 0 8px"><div class="riga"><span>I tuoi ECG</span><span id="eQuanti"></span></div>
   <div id="eLista" tabindex="0" role="group" aria-label="Elenco degli ECG, dal più recente"></div>
   <div class="riga" style="margin-top:8px;align-items:center"><label for="gSel">Altezza delle onde nel PDF</label><div class="s" style="min-width:52%"><select id="gSel" style="height:50px;font-size:18px"><option value="10">10 mm/mV</option><option value="20">×2 · 20 mm/mV</option></select><span aria-hidden="true" style="top:50%;transform:translateY(-50%)">▼</span></div></div>
@@ -72,8 +72,8 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
   <div class="riga" style="font-size:15px;white-space:nowrap;margin-top:2px"><span>Batteria: <span id="batteria">--</span></span><span>Trasmette: <span id="trasmette">--</span></span></div>
   <div class="g" style="margin-top:8px;align-items:stretch"><button id="subito" style="min-height:56px;font-size:22px;font-weight:700" disabled>Registra</button><div class="s"><select id="qDur" aria-label="Durata della registrazione al volo" style="height:56px;font-size:22px"></select><span aria-hidden="true" style="top:50%;transform:translateY(-50%)">▼</span></div></div>
   <div id="subitoT" style="font-size:15px;margin-top:4px"></div>
-  <div class="riga" style="margin-top:8px;align-items:center"><label for="attSel">Durante l'ECG</label><div class="s" style="min-width:58%"><select id="attSel" style="height:50px;font-size:18px"><option value="">Automatico</option><option value="ciclismo">Ciclismo</option><option value="altri">Altri sport</option></select><span aria-hidden="true" style="top:50%;transform:translateY(-50%)">▼</span></div></div>
-  <div style="font-size:14px;margin-top:2px">Automatico: a riposo, oppure in movimento se la FC media supera di 25 bpm quella a riposo.</div>
+  <div class="riga" style="margin-top:8px;align-items:center"><label for="attSel">Durante l'ECG</label><div class="s" style="min-width:58%"><select id="attSel" style="height:50px;font-size:18px"><option value="">Automatico</option><option value="ciclismo">Ciclismo</option><option value="altri">Altri sport</option><option value="tapis">Tapis</option></select><span aria-hidden="true" style="top:50%;transform:translateY(-50%)">▼</span></div></div>
+  <div style="font-size:14px;margin-top:2px">Automatico: a riposo, oppure in movimento se la FC media supera di 18 bpm quella a riposo o se la FC sale di 10 bpm nei primi 3 minuti. Con il tapis collegato si sceglie da sola «Tapis».</div>
 </section>
 <section class="b">
   <div>Tapis (facoltativo)</div>
@@ -140,7 +140,7 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
   <div class="g" style="margin-top:14px"><button id="rpSi" style="min-height:58px;font-size:20px;font-weight:700"></button><button id="rpNo" style="min-height:58px;font-size:20px;background:#1c1c1c;border-color:#8a8a8a"></button></div>
   <div style="font-size:15px;margin-top:12px;line-height:1.35">Il valore più affidabile si misura al risveglio, sdraiato, prima di alzarti.</div>
  </div></div>
-<div id="vista" role="dialog" aria-modal="true" aria-label="PDF dell'ECG" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="g" style="margin:8px 0"><button type="button" id="vSalva">Salva</button><button type="button" id="vStampa">Stampa</button></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
+<div id="vista" role="dialog" aria-modal="true" aria-label="PDF dell'ECG" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="g" style="margin:8px 0"><button type="button" id="vSalva">Salva</button><button type="button" id="vStampa">Stampa</button></div><div class="riga" id="vAttR" style="margin:0 0 8px;align-items:center"><label for="vAtt">Durante l'ECG</label><div class="s" style="min-width:58%"><select id="vAtt" style="height:50px;font-size:18px"><option value="">Automatico</option><option value="ciclismo">Ciclismo</option><option value="altri">Altri sport</option><option value="tapis">Tapis</option></select><span aria-hidden="true" style="top:50%;transform:translateY(-50%)">▼</span></div></div><div id="vMsg" role="status" style="font-size:16px"></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
 <div class="fin" id="finestra" role="dialog" aria-modal="true" aria-label="ECG su PDF" hidden><div>
   <div id="p1" hidden><div class="ti">1. Dati per l'ECG</div>
     <label>Nome e cognome<input id="uNome" autocomplete="off"></label>
@@ -160,13 +160,13 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
     <div id="rSegn"></div><div id="rAmp" style="font-size:16px;font-weight:700"></div><div id="rStato" role="status"></div><div class="g" style="gap:8px;margin:6px 0"><div class="b" style="margin:0"><div>Tempo</div><div id="rTempo" style="white-space:nowrap;font-size:clamp(28px,10vw,44px);font-weight:700;line-height:1.1"></div></div>
       <div class="b" style="margin:0"><div>FC attuale</div><div style="white-space:nowrap"><span id="rFC" style="font-size:clamp(28px,10vw,44px);font-weight:700;line-height:1.1;color:#FF8080">--</span> bpm</div></div></div>
     <canvas id="cEcg2" style="height:130px" role="img" aria-label="Tracciato ECG"></canvas>
-    <div id="rHrv" class="az"></div><div id="rFatteR"><span id="rNum"></span>fatte: <span id="rFatte">0</span></div>
+    <div id="rHrv" class="az"></div><div id="rFatteR"><span id="rNum"></span>finite: <span id="rFatte">0</span></div>
     <div style="font-size:16px;margin-top:8px">Tieni questa pagina aperta e lo schermo acceso.</div>
     <button id="rForza" hidden>Registra lo stesso</button><button id="termina">Termina</button></div>
   <div id="p4" hidden><div id="fNome" style="font-size:20px;font-weight:700;overflow-wrap:anywhere"></div>
     <div id="fRiga" class="az" style="margin-top:6px"></div>
     <div class="g"><button id="fSalva">Salva</button><button id="fApri">Apri PDF</button><button id="fStampa">Stampa</button><button type="button" id="fDbx">Salva su Dropbox</button></div><button id="fCond" hidden></button>
-    <div class="riga" id="fAttR" style="margin-top:8px;align-items:center"><label for="fAtt">Durante l'ECG</label><div class="s" style="min-width:58%"><select id="fAtt" style="height:50px;font-size:18px"><option value="">Automatico</option><option value="ciclismo">Ciclismo</option><option value="altri">Altri sport</option></select><span aria-hidden="true" style="top:50%;transform:translateY(-50%)">▼</span></div></div><div id="fMsg" role="status" style="min-height:26px;margin-top:8px"></div>
+    <div class="riga" id="fAttR" style="margin-top:8px;align-items:center"><label for="fAtt">Durante l'ECG</label><div class="s" style="min-width:58%"><select id="fAtt" style="height:50px;font-size:18px"><option value="">Automatico</option><option value="ciclismo">Ciclismo</option><option value="altri">Altri sport</option><option value="tapis">Tapis</option></select><span aria-hidden="true" style="top:50%;transform:translateY(-50%)">▼</span></div></div><div id="fMsg" role="status" style="min-height:26px;margin-top:8px"></div>
     <div class="g"><button id="fSport">Salva su 4mySports</button><button type="button" id="fKarS" hidden>Salva originale Kardia</button></div><span id="fKar" hidden></span><button id="fKarC" hidden></button>
     <label class="autoR"><input type="checkbox" class="auto" id="fAuto"><span>Salva sempre ECG e HRV in automatico su 4mySports</span></label>
     <div class="g"><button id="fNuovo">Nuovo ECG</button><button id="fEli">Elimina dall'elenco</button></div>
@@ -512,10 +512,10 @@ let tmDev=null, tmSp=null, tmInc=null, tmAt=0;
 const tapOn=()=>tmDev&&ora()-tmAt<4000&&tmSp!==null;
 function suTapis(e){ const v=e.target.value, f=v.getUint16(0,true); let o=2; if(!(f&1)){ tmSp=Math.round(v.getUint16(o,true)/10)/10; o+=2; } if(f&2) o+=2; if(f&4) o+=3; if((f&8)&&o+4<=v.byteLength){ const ii=v.getInt16(o,true); tmInc=ii===0x7FFF?null:ii/10; } tmAt=ora(); }
 E('tapisB').onclick=async()=>{ if(!navigator.bluetooth){ E('tapisS').textContent='Bluetooth non disponibile in questo browser.'; return; } const FM='00001826-0000-1000-8000-00805f9b34fb', TD='00002acd-0000-1000-8000-00805f9b34fb';
-  try{ E('tapisS').textContent='Cerco il tapis…'; const d=await navigator.bluetooth.requestDevice({filters:[{services:[FM]}]}); E('tapisS').textContent='Mi collego…'; d.addEventListener('gattserverdisconnected',()=>{ tmDev=null; E('tapisX').disabled=true; E('tapisS').textContent='Tapis scollegato.'; });
-    const sv=await d.gatt.connect(), c=await (await sv.getPrimaryService(FM)).getCharacteristic(TD); c.addEventListener('characteristicvaluechanged',suTapis); await c.startNotifications(); tmDev=d; E('tapisX').disabled=false; E('tapisS').textContent='✓ Tapis collegato: '+(d.name||'FTMS');
+  try{ E('tapisS').textContent='Cerco il tapis…'; const d=await navigator.bluetooth.requestDevice({filters:[{services:[FM]}]}); E('tapisS').textContent='Mi collego…'; d.addEventListener('gattserverdisconnected',()=>{ tmDev=null; if(E('attSel').value==='tapis') E('attSel').value=''; E('tapisX').disabled=true; E('tapisS').textContent='Tapis scollegato.'; });
+    const sv=await d.gatt.connect(), c=await (await sv.getPrimaryService(FM)).getCharacteristic(TD); c.addEventListener('characteristicvaluechanged',suTapis); await c.startNotifications(); tmDev=d; E('tapisX').disabled=false; if(!E('attSel').value) E('attSel').value='tapis'; E('tapisS').textContent='✓ Tapis collegato: '+(d.name||'FTMS');
   }catch(e){ E('tapisS').textContent='Tapis non collegato: '+((e&&e.message)||e); } };
-E('tapisX').onclick=()=>{ try{ if(tmDev&&tmDev.gatt.connected) tmDev.gatt.disconnect(); }catch(e){} tmDev=null; E('tapisX').disabled=true; E('tapisS').textContent='Non collegato.'; };
+E('tapisX').onclick=()=>{ try{ if(tmDev&&tmDev.gatt.connected) tmDev.gatt.disconnect(); }catch(e){} tmDev=null; if(E('attSel').value==='tapis') E('attSel').value=''; E('tapisX').disabled=true; E('tapisS').textContent='Non collegato.'; };
 setInterval(()=>{ if(!tmDev) return; if(tapOn()) E('tapisS').textContent='✓ Tapis: '+tmSp.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+' km/h · '+(tmInc===null?'--':tmInc.toLocaleString('it-IT',{maximumFractionDigits:1}))+'%';
   const q=reg&&reg.fase==='reg'&&reg.corrente&&reg.corrente.tapis; if(q&&tmSp!==null){ q.s0=Math.min(q.s0,tmSp); q.s1=Math.max(q.s1,tmSp); } },1000);
 const tagTapis=q=>{ const t=q.tapis; if(!t) return ''; const nf1=v=>v===null||v===undefined?'--':Number(v).toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -671,7 +671,7 @@ const salitaFc=q=>{ const w=(q.rr||[]).map(x=>x.rr).filter(x=>x>=300&&x<=2000); 
 const ecgMov=(r,lo)=>{ const f=r.fatte.map(q=>{ const v=(q.fc||[]).filter(x=>x>25&&x<230); if(v.length) return v.reduce((a,b)=>a+b,0)/v.length; const w=(q.rr||[]).map(x=>x.rr).filter(x=>x>=300&&x<=2000); return w.length?60000/(w.reduce((a,b)=>a+b,0)/w.length):null; }).filter(Boolean);
   return (f.length&&f.reduce((a,b)=>a+b,0)/f.length>=lo+18)||r.fatte.some(salitaFc); };
 const nTracc=(a,b,n)=>a===b?'Tracciato '+a+' di '+n:(b===a+1?'Tracciati '+a+' e '+b:'Tracciati '+a+'-'+b)+' di '+n;
-const attivitaEcg=r=>{ if(r.attivita==='ciclismo') return 'Ciclismo'; if(r.attivita==='altri') return 'Altri sport'; if(r.tapis) return 'Su tapis (Tapis live)';
+const attivitaEcg=r=>{ if(r.attivita==='ciclismo') return 'Ciclismo'; if(r.attivita==='altri') return 'Altri sport'; if(r.attivita==='tapis') return 'Tapis'; if(r.tapis) return 'Su tapis (Tapis live)';
   const lo=r.lo||parseInt(localStorage.getItem('restHR'))||60, f=r.fatte.map(q=>{ const v=(q.fc||[]).filter(x=>x>25&&x<230); if(v.length) return v.reduce((a,b)=>a+b,0)/v.length; const w=(q.rr||[]).map(x=>x.rr).filter(x=>x>=300&&x<=2000); return w.length?60000/(w.reduce((a,b)=>a+b,0)/w.length):null; }).filter(Boolean);
   return ecgMov(r,lo)?'In movimento':'A riposo'; };
 /* ---------- ECG di Apple Watch (PDF di Salute): lettura del tracciato ---------- */
@@ -900,7 +900,7 @@ async function usaPdf(testo){
 E('fSalva').onclick=()=>usaPdf('Nel menu scegli «Salva su File»'); E('fStampa').onclick=()=>usaPdf('Nel menu scegli «Stampa», scala 100%'); E('fCond').onclick=()=>usaPdf('Scegli a chi inviarlo');
 E('fKarS').onclick=()=>{ if(!pronto||!pronto.kardia) return; const u=URL.createObjectURL(new Blob([pronto.kardia.orig],{type:'application/pdf'})), a=document.createElement('a'); a.href=u; a.download=pronto.kardia.file; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); };
 E('fKarC').onclick=async()=>{ if(!pronto||!pronto.kardia) return; try{ const f=new File([pronto.kardia.orig],pronto.kardia.file,{type:'application/pdf'}); if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f]}); else E('fKarS').click(); }catch(e){} };
-E('fApri').onclick=()=>{ if(!pronto) return; try{ if(!pronto.pdf||!pronto.pagine) { pronto.pdf=null; filePdf(); } mostraPagine(pronto.pagine); }catch(e){ E('fMsg').textContent='PDF non creato: '+e.message; } };
+E('fApri').onclick=()=>{ if(!pronto) return; E('vAttR').hidden=!!(pronto.byte||pronto.kardia||pronto.tapis); E('vAtt').value=pronto.attivita||''; E('vMsg').textContent=''; try{ if(!pronto.pdf||!pronto.pagine) { pronto.pdf=null; filePdf(); } mostraPagine(pronto.pagine); }catch(e){ E('fMsg').textContent='PDF non creato: '+e.message; } };
 /* Bluefy non apre i PDF in una nuova scheda: le stesse pagine si vedono qui dentro */
 function mostraPagine(pp){
   const q=E('vPag'); q.textContent=''; E('vNome').textContent=pronto.file; E('vista').hidden=false; E('vista').scrollTop=0;
@@ -918,6 +918,7 @@ function mostraPagine(pp){
   }); zoomPagine(1);
 }
 function zoomPagine(z){ E('vPag').style.width=z*100+'%'; E('vZoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===z)); }
+E('vAtt').onchange=async()=>{ if(!pronto) return; E('fAtt').value=E('vAtt').value; E('vMsg').textContent='Aggiorno…'; await E('fAtt').onchange(); try{ pronto.pdf=null; pronto.pagine=null; filePdf(); mostraPagine(pronto.pagine); }catch(e){} E('vMsg').textContent=E('fMsg').textContent; };
 E('vSalva').onclick=()=>E('fSalva').click(); E('vStampa').onclick=()=>E('fStampa').click(); E('vChiudi').onclick=()=>{ E('vista').hidden=true; E('vPag').textContent=''; };
 
 /* ---------- Bluetooth ---------- */
@@ -1049,7 +1050,7 @@ function dbxMese(ms){ var d=new Date(ms),p=function(n){return ("0"+n).slice(-2)}
 function dbxScollega(){ try{ localStorage.removeItem("dbx") }catch(e){} var s=document.getElementById("dbxS"); if(s) delete s.dataset.msg; dbxUI() }
 (function(){ var b=document.getElementById("dbxB"),x=document.getElementById("dbxX"); if(b) b.onclick=dbxCollega; if(x) x.onclick=dbxScollega; dbxUI(); dbxCodice() })();
 
-const dbxTipo=r=>{ if(r.byte) return 'Da file'; if(r.kardia) return fonteE(r)==='Kardia'?'Da Kardia':'Da Orologi'; if(r.tapis) return 'Da tapis'; if(r.attivita==='ciclismo') return 'Ciclismo'; if(r.attivita==='altri') return 'Altri sport';
+const dbxTipo=r=>{ if(r.byte) return 'Da file'; if(r.kardia) return fonteE(r)==='Kardia'?'Da Kardia':'Da Orologi'; if(r.tapis||r.attivita==='tapis') return 'Da tapis'; if(r.attivita==='ciclismo') return 'Ciclismo'; if(r.attivita==='altri') return 'Altri sport';
   const lo=r.lo||parseInt(localStorage.getItem('restHR'))||60, f=r.fatte.map(q=>{ const v=(q.fc||[]).filter(x=>x>25&&x<230); if(v.length) return v.reduce((a,b)=>a+b,0)/v.length; const w=(q.rr||[]).map(x=>x.rr).filter(x=>x>=300&&x<=2000); return w.length?60000/(w.reduce((a,b)=>a+b,0)/w.length):null; }).filter(Boolean);
   return ecgMov(r,lo)?'In movimento':'A riposo'; };
 const dbxPerc=r=>{ const t=r.byte?(r.inizio||Date.now()):r.fatte[0].inizio, nm=r.byte||r.kardia?r.file:((r.utente&&r.utente.nome)?nomePdf(r):'ECG-'+t+'.pdf'); return '/4myHealth/ECG/'+dbxTipo(r)+'/'+dbxMese(t)+'/'+nm; };

@@ -38,7 +38,7 @@ canvas{width:100%;height:170px;display:block}
 <h1>4mySports<svg aria-hidden="true" viewBox="0 0 92 30" style="height:.9em;width:auto;vertical-align:-0.1em;margin:0 .3em"><g fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="9" cy="9" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M4 15 L14 12 L22 15"/><path d="M1 22 q4 -3 8 0 t8 0 t8 0"/>
 <circle cx="35" cy="22" r="5"/><circle cx="53" cy="22" r="5"/><path d="M35 22 L41 14 L50 14 L53 22"/><path d="M41 14 L44 22 L50 14"/><circle cx="45" cy="7" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M44 10 L41 14"/>
-<circle cx="76" cy="4" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M75 8 L72 16 L78 20 L76 26"/><path d="M72 16 L66 21"/><path d="M74 10 L68 12"/><path d="M74 10 L80 13 L83 10"/></g></svg>1.6</h1>
+<circle cx="76" cy="4" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M75 8 L72 16 L78 20 L76 26"/><path d="M72 16 L66 21"/><path d="M74 10 L68 12"/><path d="M74 10 L80 13 L83 10"/></g></svg>1.7</h1>
 <nav class="nav" aria-label="Altre app"><a href="treadmill-live.html">Tapis live</a><a href="4myheart.html">4myHeart</a></nav>
 <div id="elenco">
   <div id="msg" role="status"></div>
@@ -56,7 +56,7 @@ canvas{width:100%;height:170px;display:block}
   <div id="sCon" class="b" style="border-color:#FF8080" hidden><div id="sConT"></div><div class="due" style="margin-top:8px"><button id="sConSi">Elimina</button><button id="sConNo">Annulla</button></div></div>
   <div id="sMsg" role="status" style="min-height:24px;margin-top:8px;color:#6BFF8E"></div>
 </div>
-<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.6</div>
+<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.7</div>
 <div id="vista" role="dialog" aria-modal="true" aria-label="PDF" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="due" style="margin:8px 0"><button id="vSalva">Salva</button><button id="vStampa">Stampa</button></div><div id="vMsg" role="status" style="color:#6BFF8E;margin-bottom:6px"></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
 </main>
 <script>
@@ -141,19 +141,27 @@ FitW.prototype.msg=function(loc,glob,fields){ /* fields: [num,tipo,valore] tipo:
 };
 FitW.prototype.bytes=function(){ const n=this.b.length, h=[14,0x20,0x54,0x08,n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255,46,70,73,84]; const hc=fitCrc(h); h.push(hc&255,hc>>8);
   const all=new Uint8Array(14+n+2); all.set(h,0); all.set(this.b,14); const c=fitCrc(all.subarray(0,14+n)); all[14+n]=c&255; all[15+n]=c>>8; return all; };
+const SPOSTA_FIT=7200; /* il FIT dell'unione ha l'orario 2 ore prima: così si carica senza sovrapporsi all'originale */
 function fitUnione(U){
-  const R=U.R, s=U.s, O=631065600, F=new FitW(), T=t=>t-O, ts0=s.ts[0], tsN=s.ts[s.ts.length-1];
+  const R=U.R, s=U.s, O=631065600, F=new FitW(), T=t=>t-O-SPOSTA_FIT, ts0=s.ts[0], tsN=s.ts[s.ts.length-1];
   F.msg(0,0,[[0,'u8',4],[1,'u16',255],[2,'u16',1],[3,'u32',4243007],[4,'u32',T(ts0)]]);
   F.msg(1,21,[[253,'u32',T(ts0)],[0,'u8',0],[1,'u8',0]]);
+  if(U.rr&&U.rr.length) for(let r=0;r<U.rr.length;r+=5){ const v=[]; for(let k=0;k<5;k++){ const q=U.rr[r+k]; v.push(q===undefined?65535:q); } F.b.push(...(F.defs[7]==='hrv'?[]:(F.defs[7]='hrv',[0x47,0,0,78,0,1,0,10,0x84])),7); for(const q of v) F.b.push(q&255,(q>>8)&255); }
   U.laps.forEach((L,j)=>{
     if(j>0) F.msg(1,21,[[253,'u32',T(s.ts[L.i0])],[0,'u8',0],[1,'u8',0]]);
-    for(let i=L.i0;i<L.i1;i++){ const c=s.cad[i];
+    for(let i=L.i0;i<L.i1;i++){ if(i>L.i0&&s.ts[i]-s.ts[i-1]>2){ F.msg(1,21,[[253,'u32',T(s.ts[i-1])],[0,'u8',0],[1,'u8',4]]); F.msg(1,21,[[253,'u32',T(s.ts[i])],[0,'u8',0],[1,'u8',0]]); }
+      const c=s.cad[i];
       F.msg(2,20,[[253,'u32',T(s.ts[i])],[3,'u8',s.hr[i]],[4,'u8',c==null?null:Math.floor(c/2)],[53,'u8',c==null?null:Math.round((c/2-Math.floor(c/2))*128)],[5,'u32',s.d[i]*100],[73,'u32',s.v[i]/.0036],[6,'u16',s.v[i]/.0036],[78,'u32',(s.alt[i]+500)*5],[2,'u16',(s.alt[i]+500)*5],[7,'u16',s.w[i]],[9,'s16',s.gr[i]*100],[39,'u16',s.vo[i]==null?null:s.vo[i]*10],[41,'u16',s.gct[i]==null?null:s.gct[i]*10],[83,'u16',s.vr[i]==null?null:s.vr[i]*100],[84,'u16',s.bal[i]==null?null:s.bal[i]*100],[85,'u16',s.sl[i]==null?null:s.sl[i]*10],[13,'s8',s.tmp[i]]]); }
     F.msg(1,21,[[253,'u32',T(s.ts[L.i1-1])],[0,'u8',0],[1,'u8',4]]);
   });
-  U.laps.forEach((L,j)=>{ const q=R.lap[j];
-    F.msg(3,19,[[253,'u32',T(s.ts[L.i1-1])],[254,'u16',j],[0,'u8',9],[1,'u8',1],[2,'u32',T(s.ts[L.i0])],[7,'u32',q.dur*1000],[8,'u32',q.dur*1000],[9,'u32',q.m*100],[13,'u16',q.vm/.0036],[14,'u16',q.vx/.0036],[15,'u8',q.fcM],[16,'u8',q.fcX],[17,'u8',q.cad==null?null:q.cad/2],[19,'u16',q.wm],[20,'u16',q.wx],[21,'u16',q.asc],[22,'u16',0],[25,'u8',1],[39,'u8',1]]); });
-  F.msg(4,18,[[253,'u32',T(tsN)],[254,'u16',0],[0,'u8',8],[1,'u8',1],[2,'u32',T(ts0)],[5,'u8',1],[6,'u8',1],[7,'u32',(tsN-ts0+1)*1000],[8,'u32',R.dur*1000],[9,'u32',R.m*100],[14,'u16',R.vm/.0036],[15,'u16',R.vx/.0036],[16,'u8',R.fcM],[17,'u8',R.fcX],[18,'u8',R.g.cadM==null?null:R.g.cadM/2],[20,'u16',R.wm],[21,'u16',R.wx],[22,'u16',R.asc],[23,'u16',0],[25,'u16',0],[26,'u16',U.laps.length],[89,'u16',R.g.voM==null?null:R.g.voM*10],[91,'u16',R.g.gctM==null?null:R.g.gctM*10],[132,'u16',R.g.vrM==null?null:R.g.vrM*100],[133,'u16',R.g.balM==null?null:R.g.balM*100],[134,'u16',R.g.slM==null?null:R.g.slM*10]]);
+  const SG=U.seg&&U.seg.length?U.seg:U.laps.map(L=>({i0:L.i0,i1:L.i1,int:0}));
+  SG.forEach((g,j)=>{ const A=g.i0, B=g.i1, sl=k=>s[k].slice(A,B), dur=B-A, m=s.d[B-1]-(A?s.d[A-1]:0), hr=sl('hr'), vx=tenuta(sl('v')), wx=tenuta(sl('w'));
+    F.msg(3,19,[[253,'u32',T(s.ts[B-1])],[254,'u16',j],[0,'u8',9],[1,'u8',1],[2,'u32',T(s.ts[A])],[7,'u32',(s.ts[B-1]-s.ts[A]+1)*1000],[8,'u32',dur*1000],[9,'u32',m*100],[13,'u16',m/dur/.001],[14,'u16',vx==null?null:vx/.0036],[15,'u8',r0(med(hr))],[16,'u8',mx(hr)],[17,'u8',med(sl('cad'))==null?null:med(sl('cad'))/2],[19,'u16',med(sl('w'))],[20,'u16',wx],[21,'u16',Math.max(0,s.alt[B-1]-(A?s.alt[A-1]:0))],[22,'u16',0],[23,'u8',g.int],[25,'u8',1],[39,'u8',1]]); });
+  /* tempo in zona FC con le zone sulla riserva cardiaca (Z1 da 50%) */
+  { const rs=U.fcRiposo, xm=U.fcMax, bz=[.5,.6,.7,.8,.9].map(q=>Math.round(rs+q*(xm-rs))), tz=[0,0,0,0,0,0]; for(const h of s.hr){ if(!(h>0)) continue; let z=0; while(z<5&&h>=bz[z]) z++; tz[z]++; }
+    F.b.push(0x48,0,0,216,0,8, 253,4,0x86, 0,2,0x84, 1,2,0x84, 2,24,0x86, 6,5,2, 10,1,0, 11,1,2, 12,1,2); F.defs[8]='zone';
+    const u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]; F.b.push(8,...u32(T(tsN)),18,0,0,0); for(const t of tz) F.b.push(...u32(t*1000)); F.b.push(...bz.map(v=>v&255),2,xm&255,rs&255); }
+  F.msg(4,18,[[253,'u32',T(tsN)],[254,'u16',0],[0,'u8',8],[1,'u8',1],[2,'u32',T(ts0)],[5,'u8',1],[6,'u8',1],[7,'u32',(tsN-ts0+1)*1000],[8,'u32',R.dur*1000],[9,'u32',R.m*100],[14,'u16',R.vm/.0036],[15,'u16',R.vx/.0036],[16,'u8',R.fcM],[17,'u8',R.fcX],[18,'u8',R.g.cadM==null?null:R.g.cadM/2],[20,'u16',R.wm],[21,'u16',R.wx],[22,'u16',R.asc],[23,'u16',0],[25,'u16',0],[26,'u16',(U.seg&&U.seg.length?U.seg:U.laps).length],[89,'u16',R.g.voM==null?null:R.g.voM*10],[91,'u16',R.g.gctM==null?null:R.g.gctM*10],[132,'u16',R.g.vrM==null?null:R.g.vrM*100],[133,'u16',R.g.balM==null?null:R.g.balM*100],[134,'u16',R.g.slM==null?null:R.g.slM*10]]);
   const tz=-new Date(ts0*1000).getTimezoneOffset()*60;
   F.msg(5,34,[[253,'u32',T(tsN)],[0,'u32',R.dur*1000],[1,'u16',1],[2,'u8',0],[3,'u8',26],[4,'u8',1],[5,'u32',T(tsN)+tz]]);
   return F.bytes();
@@ -179,7 +187,16 @@ function unisci(orol,corse,escluse){
   const gh=filtroForte(g.ts,g.hr), at=(arr,t)=>{ for(const d of [0,-1,1,-2,2]){ const i=gi.get(t+d); if(i!==undefined&&arr[i]!=null) return arr[i]; } return null; };
   const s={ts:[],hr:[],v:[],d:[],alt:[],w:[],gr:[],cad:[],vo:[],gct:[],vr:[],bal:[],sl:[],tmp:[],fonte:[]}, laps=[], c0=usa[0], imp=c0.impostazioni||{}, peso=parseFloat(imp.peso_kg)||70;
   let d0=0, alt=0;
-  for(const c of usa){ const D=c.dati||{}, t0=Math.round(c.inizio_ms/1000), n=(D.t||[]).length, i0=s.ts.length, ts=D.t.map(t=>t0+t), fh=filtroForte(ts,D.fc||[]); let dp=0, dmax=0;
+  const seg=[], rrT=[];
+  for(const c of usa){ const D=c.dati||{}, n=(D.t||[]).length, i0=s.ts.length;
+    /* tempo della corsa (senza pause) -> orario vero, usando gli orari delle pause salvati da Tapis live v28 */
+    const pz=(c.pause||[]).filter(p=>p&&p.inizio_ms&&p.fine_ms&&p.fine_ms>p.inizio_ms).sort((x,y)=>x.inizio_ms-y.inizio_ms); let prima=0; const pm=pz.map(p=>{ const q={t:(p.inizio_ms-c.inizio_ms-prima)/1000,d:(p.fine_ms-p.inizio_ms)/1000}; prima+=p.fine_ms-p.inizio_ms; return q; });
+    const ts=D.t.map(t=>{ let x=c.inizio_ms/1000+t; for(const q of pm) if(q.t<=t) x+=q.d; return Math.round(x); }), fh=filtroForte(D.t,D.fc||[]); let dp=0, dmax=0;
+    for(let k=1;k<ts.length;k++) if(ts[k]<=ts[k-1]) ts[k]=ts[k-1]+1;
+    const gi=(c.giri||[]).filter(q=>q&&q.a_indice>q.da_indice).sort((x,y)=>x.da_indice-y.da_indice); let p0=0;
+    for(const q of gi){ const A=Math.max(p0,q.da_indice), B=Math.min(n,q.a_indice); if(A>p0) seg.push({i0:i0+p0,i1:i0+A,int:p0===0?2:1}); if(B>A) seg.push({i0:i0+A,i1:i0+B,int:0}); p0=Math.max(p0,B); }
+    if(p0<n) seg.push({i0:i0+p0,i1:i0+n,int:gi.length?1:0});
+    for(const r of (c.intervalli_rr_ms||[])) if(r>250&&r<2500) rrT.push(r);
     const cam=c.tipo==='camminata';
     for(let k=0;k<n;k++){ const t=ts[k], v=num(D.velocita[k])||0, dd=num(D.distanza[k]), gr=num((D.pendenza||[])[k])||0, d=dd===null?dp:dd;
       alt+=Math.max(0,d-dp)*gr/100; dp=d; dmax=Math.max(dmax,d);
@@ -189,7 +206,7 @@ function unisci(orol,corse,escluse){
       for(const q of ['cad','vo','gct','vr','bal','sl','tmp']) s[q].push(at(g[q],t)); }
     d0+=dmax; laps.push({i0,i1:s.ts.length,id:c.id});
   }
-  const U={id:'unione-'+orol.id.replace('orologio-',''), formato:'4my-unione', inizio_ms:s.ts[0]*1000, nick:c0.nickname||'', peso, fcMax:num(imp.fc_max_bpm)||190, fcRiposo:num(imp.fc_riposo_bpm)||60,
+  const U={seg, rr:rrT.slice(0,40000), id:'unione-'+orol.id.replace('orologio-',''), formato:'4my-unione', inizio_ms:s.ts[0]*1000, nick:c0.nickname||'', peso, fcMax:num(imp.fc_max_bpm)||190, fcRiposo:num(imp.fc_riposo_bpm)||60,
     orologio:{id:orol.id, titolo:orol.titolo, km:orol.riepilogo.distanza_km, dur:orol.riepilogo.durata_s, fcM:orol.riepilogo.fc_media_bpm, fcX:orol.riepilogo.fc_max_bpm},
     corse:corse.map(c=>({id:c.id,inizio_ms:c.inizio_ms,km:c.riepilogo.distanza_km,dur:c.riepilogo.durata_s,fcM:c.riepilogo.fc_media_bpm,fcX:c.riepilogo.fc_max_bpm,trimp:num(c.riepilogo.trimp),
       hrv:c.hrv&&c.hrv.corsa?{r:c.hrv.corsa.rmssd_ms,n:c.hrv.corsa.rr_totali,p:c.hrv.corsa.scartati_pct,no:!!c.hrv.corsa.poco_affidabile}:null, fascia:c.fascia&&c.fascia.nome||'', rec:c.recupero?{fc0:c.recupero.fc_inizio_bpm,c1:c.recupero.calo_1min_bpm,c2:c.recupero.calo_2min_bpm,dur:c.recupero.durata_s}:null,
@@ -441,6 +458,7 @@ function apri(a,k){
   E('sData').textContent=quando(a.inizio); E('sFile').textContent='';
   if(a.t==='unione'){ const R=o.R; E('sTit').textContent=(k==='fitUnione'?'FIT':'PDF')+' · Unione '+nf(R.km,2)+' km'; E('sDa').textContent='Tapis live + orologio · '+o.laps.length+' lap · '+(o.laps.length-1)+' pause';
     E('sFile').textContent=nomeUnione(o,k==='fitUnione'?'fit':'pdf');
+    if(k==='fitUnione'){ const q=new Date(o.inizio_ms-SPOSTA_FIT*1000); el(E('sExtra'),'b','Orario nel FIT: '+dd(q.getHours())+':'+dd(q.getMinutes())+', 2 ore prima di quello vero, così su Garmin e Strava non si sovrappone all\'originale. Il PDF tiene l\'orario vero.'); }
     c('Distanza',nf(R.km,2),'km'); c('Tempo',tempo(R.dur)); c('Velocità media',nf(R.vm,1),'km/h','#5CD6FF'); c('Velocità max',nf(R.vx,1),'km/h','#5CD6FF'); c('FC media',nf(R.fcM,0),'bpm','#FF8080'); c('FC max',nf(R.fcX,0),'bpm','#FF8080'); c('Watt medi',nf(R.wm,0),'W'); c('Ascesa',nf(R.asc,0),'m');
     if(R.g.ci){ c('Cadenza',nf(R.g.cadM,0),'passi/min','#FFD54A'); c('Lungh. passo',R.g.slM==null?'--':nf(R.g.slM/1000,2),'m','#FFD54A'); }
     schedaUnione(o);

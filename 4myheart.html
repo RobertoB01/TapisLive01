@@ -56,7 +56,7 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
 </head>
 <body>
 <main>
-<h1>4myHeart<svg aria-hidden="true" viewBox="0 0 44 24" style="height:.9em;width:auto;vertical-align:-0.08em;margin:0 .3em"><polyline points="1,15 10,15 13,12 16,15 19,15 21,18 24,2 27,22 29,15 33,15 36,11 39,15 43,15" fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>2.15</h1>
+<h1>4myHeart<svg aria-hidden="true" viewBox="0 0 44 24" style="height:.9em;width:auto;vertical-align:-0.08em;margin:0 .3em"><polyline points="1,15 10,15 13,12 16,15 19,15 21,18 24,2 27,22 29,15 33,15 36,11 39,15 43,15" fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>2.16</h1>
 <section class="b" style="margin:0 0 8px"><div class="riga"><span>I tuoi ECG</span><span id="eQuanti"></span></div>
   <div id="eLista" tabindex="0" role="group" aria-label="Elenco degli ECG, dal più recente"></div>
   <div class="riga" style="margin-top:8px;align-items:center"><label for="gSel">Altezza delle onde nel PDF</label><div class="s" style="min-width:52%"><select id="gSel" style="height:50px;font-size:18px"><option value="10">10 mm/mV</option><option value="20">×2 · 20 mm/mV</option></select><span aria-hidden="true" style="top:50%;transform:translateY(-50%)">▼</span></div></div>
@@ -598,6 +598,10 @@ async function sportUsa(modo,f){ const db=await new Promise((ok,no)=>{ const q=i
   try{ return await new Promise((ok,no)=>{ const tx=db.transaction('misure',modo), q=f(tx.objectStore('misure')); tx.oncomplete=()=>ok(q&&q.result); tx.onerror=tx.onabort=()=>no(tx.error); }); }finally{ db.close(); } }
 function sportTasto(si){ E('fSport').textContent=si?'✓ Salvato su 4mySports':'Salva su 4mySports'; E('fSport').disabled=si; }
 async function sportStato(r){ sportTasto(false); if(!r.id) return; try{ const k=await sportUsa('readonly',s=>s.getKey(r.id)); if(pronto===r) sportTasto(k!==undefined); }catch(e){} }
+/* gli ECG registrati con Tapis live vanno anche in 4mySports, come quelli fatti qui */
+async function syncTapis(){ if(!sAuto) return; try{ const all=await ecgUsa('readonly',s=>s.getAll());
+  for(const r of all){ if(!r||!r.tapis||r.byte||!r.fatte||!r.fatte.length) continue; const k=await sportUsa('readonly',s=>s.getKey(r.id)); if(k!==undefined) continue;
+    const c={...r}; if(!c.utente) c.utente=utente; if(c.lo==null) c.lo=lo(); if(c.hi==null) c.hi=hi(); if(!c.file) c.file=nomePdf(c); await suSport(c); } }catch(e){} }
 async function suSport(r){
   scritture++; try{
     let b=r.byte; if(!b){ const c={...r}; b=creaPdf(c); }
@@ -614,7 +618,7 @@ E('fSport').onclick=()=>{ if(pronto) suSport(pronto); };
 const segnaAuto=()=>{ E('fAuto').checked=E('hAuto').checked=sAuto; };
 for(const id of ['fAuto','hAuto']) E(id).onchange=()=>{ sAuto=E(id).checked; segnaAuto(); datiUsa('readwrite',s=>{ s.put(sAuto,'ecgSport'); }).catch(()=>{ E('fMsg').textContent='Scelta non salvata'; messaggio('Scelta non salvata'); });
   if(sAuto){ if(pronto&&id==='fAuto') suSport(pronto); if(ultimaMisura&&!salvata) salvaHrv(); } };
-datiUsa('readonly',s=>s.get('ecgSport')).then(v=>{ sAuto=v===true; segnaAuto(); }).catch(()=>{});
+datiUsa('readonly',s=>s.get('ecgSport')).then(v=>{ sAuto=v===true; segnaAuto(); syncTapis(); }).catch(()=>{});
 
 /* nome, nascita e sesso anche nella memoria grande: quella piccola può essere piena */
 qScelta(); datiUsa('readonly',s=>s.get('ecgDur')).then(v=>{ if([10,30,60,210,300].includes(v)) dur=v; qScelta(); }).catch(()=>{});
@@ -1055,9 +1059,9 @@ const dbxTipo=r=>{ if(r.byte) return 'Da file'; if(r.kardia) return fonteE(r)===
   return ecgMov(r,lo)?'In movimento':'A riposo'; };
 const dbxPerc=r=>{ const t=r.byte?(r.inizio||Date.now()):r.fatte[0].inizio, nm=r.byte||r.kardia?r.file:((r.utente&&r.utente.nome)?nomePdf(r):'ECG-'+t+'.pdf'); return '/4myHealth/ECG/'+dbxTipo(r)+'/'+dbxMese(t)+'/'+nm; };
 async function dbxTogli(p){ const t=await dbxToken(); if(!t) return false; const q=await fetch('https://api.dropboxapi.com/2/files/delete_v2',{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({path:p})}); return q.ok||q.status===409; }
-E('fAtt').onchange=async()=>{ const r=pronto; if(!r) return; const prima=dbxPerc(r); r.attivita=E('fAtt').value||null; r.pdf=null; r.pagine=null; await salvaEcg(r); E('fRiga').textContent=dettaglio(r);
-  const dopo=dbxPerc(r); if(!dbxDati()){ E('fMsg').textContent='✓ Attività cambiata: '+attivitaEcg(r)+'.'; return; } if(prima===dopo){ E('fMsg').textContent='✓ Attività cambiata: resta in '+dopo.split('/')[3]+'.'; return; }
-  if(await dbx4H(r,true)){ let tolto=false; try{ tolto=await dbxTogli(prima); }catch(e){} E('fMsg').textContent='✓ Spostato su Dropbox in '+dopo.split('/')[3]+(tolto?'':' (la copia vecchia è rimasta in '+prima.split('/')[3]+')'); } else E('fMsg').textContent='Dropbox: non spostato, riprova con «Salva su Dropbox».'; };
+E('fAtt').onchange=async()=>{ const r=pronto; if(!r) return; const prima=dbxPerc(r); r.attivita=E('fAtt').value||null; r.pdf=null; r.pagine=null; await salvaEcg(r); E('fRiga').textContent=dettaglio(r); try{ if(await sportUsa('readonly',s=>s.getKey(r.id))!==undefined) await suSport({...r}); }catch(e){}
+  const dopo=dbxPerc(r); if(!dbxDati()){ E('fMsg').textContent='✓ Attività cambiata: '+attivitaEcg(r)+'. Salvato da solo.'; return; } if(prima===dopo){ E('fMsg').textContent='✓ Attività cambiata e salvata da sola: resta in '+dopo.split('/')[3]+'.'; return; }
+  if(await dbx4H(r,true)){ let tolto=false; try{ tolto=await dbxTogli(prima); }catch(e){} E('fMsg').textContent='✓ Salvato da solo e spostato su Dropbox in '+dopo.split('/')[3]+(tolto?'':' (la copia vecchia è rimasta in '+prima.split('/')[3]+')'); } else E('fMsg').textContent='Dropbox: non spostato, riprova con «Salva su Dropbox».'; };
 async function dbx4H(r,quiet){ if(!dbxDati()){ if(!quiet) E('fMsg').textContent='Dropbox non collegato: collegalo sotto l\'elenco degli ECG.'; return false; } const s=E('dbxS');
   const t=r.byte?(r.inizio||Date.now()):r.fatte[0].inizio, nm=r.byte||r.kardia?r.file:((r.utente&&r.utente.nome)?nomePdf(r):'ECG-'+t+'.pdf'), tipo=dbxTipo(r), dir='4myHealth/ECG/'+tipo+'/'+dbxMese(t);
   try{ if(r.kardia&&r.kardia.orig) await dbxSalva('/'+dir+'/'+nm.replace(/-(Kardia|AppleWatch)-4myHeart\.pdf$/i,'-$1-originale.pdf'),r.kardia.orig); await dbxSalva('/'+dir+'/'+nm,r.byte?r.byte:creaPdf(r)); s.dataset.msg='1'; s.textContent='✓ Salvato su Dropbox: '+dir+'/'+nm; if(pronto===r&&!quiet) E('fMsg').textContent='✓ Salvato su Dropbox in '+dir; return true; }

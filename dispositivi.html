@@ -56,7 +56,7 @@
   <a href="4myheart.html" data-app>4myHeart</a>
 </nav>
 
-<h1>Dispositivi <small>v1.2 prova</small></h1>
+<h1>Dispositivi <small>v1.3 prova</small></h1>
 <div class="sub">Ogni tasto cerca solo il suo tipo di apparecchio. Si possono collegare più apparecchi insieme.</div>
 <div class="warn" id="nobt">Questo browser non ha il Bluetooth: apri la pagina in Bluefy.</div>
 
@@ -189,9 +189,9 @@ const CARDS=[
  {id:'tapis',title:'Tapis roulant',what:'tapis FTMS',req:{filters:[{services:[0x1826]}]},read:{'2acd':pTread}},
  {id:'rulli',title:'Rulli e bici smart',what:'rulli FTMS',req:{filters:[{services:[0x1826]}]},read:{'2ad2':pBike}},
  {id:'pot',title:'Potenza e passo',what:'pedali, footpod',req:{filters:[{services:[0x1818]},{services:[0x1814]},{services:[0x1816]}]},read:{'2a63':pPower,'2a53':pRSC}},
- {id:'pa',title:'Pressione arteriosa',what:'misuratori Bluetooth',wait:'In attesa della misura',hint:'La prima volta: tieni premuto il tasto Bluetooth del misuratore finché lampeggia «P». Poi fai la misura; se non arriva, premi il tasto di trasferimento.',req:{filters:[{services:[0x1810]},{namePrefix:'BLEsmart'},{namePrefix:'BLESmart'}]},read:{'2a35':pBP}},
+ {id:'pa',title:'Pressione arteriosa',what:'misuratori Bluetooth',wait:'In attesa della misura',hint:'Il misuratore si collega solo per pochi secondi, quando manda la misura: dopo «Collega» la pagina resta in ascolto per 15 minuti e lo riprende da sola. La prima volta: tieni premuto il tasto Bluetooth finché lampeggia «P».',req:{filters:[{services:[0x1810]},{namePrefix:'BLEsmart'},{namePrefix:'BLESmart'}]},read:{'2a35':pBP}},
  {id:'bil',title:'Bilancia',what:'bilance standard',wait:'Sali sulla bilancia',req:{filters:[{services:[0x181d]},{services:[0x181b]}]},read:{'2a9d':pWeight,'2a9c':pBody}},
- {id:'renpho',title:'Bilancia Renpho',what:'protocollo Renpho',wait:'Sali sulla bilancia',hint:'Prova: il peso letto è da confrontare con il display. Le % si calcolano nell\'app Renpho dall\'impedenza.',req:{filters:[{services:[0xffe0]},{services:[0xfff0]},{namePrefix:'QN'},{namePrefix:'Renpho'},{namePrefix:'RENPHO'}]},anyNotify:pRenpho,anySvc:['ffe0','fff0']},
+ {id:'renpho',title:'Bilancia Renpho',what:'protocollo Renpho',wait:'Sali sulla bilancia',hint:'Resta in ascolto 15 minuti. Prova: il peso letto è da confrontare con il display. Le % si calcolano nell\'app Renpho dall\'impedenza.',req:{filters:[{services:[0xffe0]},{services:[0xfff0]},{namePrefix:'QN'},{namePrefix:'Renpho'},{namePrefix:'RENPHO'}]},anyNotify:pRenpho,anySvc:['ffe0','fff0']},
  {id:'altro',title:'Altro',what:'elenca tutti i servizi',tag:'prova',hint:'Mostra tutti gli apparecchi vicini: serve per vedere cosa trasmette un apparecchio, per esempio il Fenix.',req:{acceptAllDevices:true},rawAll:true}
 ];
 
@@ -228,10 +228,35 @@ async function conn(id){
   if(!dev){const t=errTxt(last);setState(id,'no','Non collegato'+((last&&last.name==='NotFoundError')||/cancel|annull/i.test(t)?'':' · '+t));return}
   k.dev=dev;k.vals={};k.got=false;c.got=false;k.st={};k.devName=dev.name||'senza nome';c.devName=k.devName;
   $('dev-'+id).textContent=k.devName;
-  dev.addEventListener('gattserverdisconnected',()=>{const was=k.got;k.dev=null;k.chars=[];setState(id,was?'ok':'no',was?'Scollegato · misura ricevuta':'Scollegato');$('btn-'+id).textContent='Collega';$('btn-'+id).className='';counts()});
+  k.listen=!!c.wait;k.manual=false;k.seen=new WeakSet();
+  dev.addEventListener('gattserverdisconnected',()=>onDisc(id));
   setState(id,'wt','Collegamento…');
+  await setup(id,true);
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function onDisc(id){
+  const k=S[id];k.chars=[];
+  if(!k.dev||k.manual)return;
+  if(k.listen){setState(id,'wt',(k.got?'Misura ricevuta · ':'')+'In ascolto: fai una misura o premi il tasto Bluetooth');retry(id);return}
+  const was=k.got;k.dev=null;setState(id,was?'ok':'no',was?'Scollegato · misura ricevuta':'Scollegato');
+}
+async function retry(id){
+  const k=S[id],my=(k.loop=(k.loop||0)+1),until=Date.now()+15*60000;
+  while(k.dev&&!k.manual&&k.loop===my&&Date.now()<until){
+    await sleep(3000);
+    if(!k.dev||k.manual||k.loop!==my)return;
+    if(k.dev.gatt.connected)return;
+    try{
+      await Promise.race([k.dev.gatt.connect(),sleep(8000).then(()=>{throw new Error('tempo scaduto')})]);
+      if(await setup(id,false))return;
+    }catch(e){try{k.dev.gatt.disconnect()}catch(x){}}
+  }
+  if(k.loop===my&&k.dev&&!k.manual&&!k.dev.gatt.connected){k.dev=null;setState(id,k.got?'ok':'no',(k.got?'Misura ricevuta · ':'')+'Ascolto finito dopo 15 minuti: tocca Collega')}
+}
+async function setup(id,first){
+  const k=S[id],c=k.c,dev=k.dev;if(!dev)return false;
   try{
-    const g=await dev.gatt.connect();
+    const g=dev.gatt.connected?dev.gatt:await dev.gatt.connect();
     const svcs=await g.getPrimaryServices();
     $('tx-'+id).style.display='';
     let list='',found=false,info={};
@@ -245,11 +270,12 @@ async function conn(id){
         const fn=c.read&&c.read[cu];
         const any=(c.anyNotify&&c.anySvc.includes(su))||c.rawAll;
         if((fn||any)&&(p.notify||p.indicate)){
+          if(!k.seen.has(ch)){k.seen.add(ch);
           ch.addEventListener('characteristicvaluechanged',ev=>{const dv=ev.target.value;try{
             if(fn){k.gotAny=true;cells(id,fn(dv,c,k.st)||{});if(['2a35','2a9d'].includes(cu)){k.got=true;setState(id,'ok','Collegato · misura ricevuta')}}
             else if(c.anyNotify){const r=c.anyNotify(dv,c);if(c.got){k.got=true;setState(id,'ok','Collegato · peso ricevuto')}cells(id,r)}
             else cells(id,{['ultimo '+(CHR[cu]||cu)]:hex(dv)});
-          }catch(e){cells(id,{'errore di lettura':hex(dv)})}});
+          }catch(e){cells(id,{'errore di lettura':hex(dv)})}});}
           try{await ch.startNotifications();k.chars.push(ch);found=true}catch(e){list+='<li class="red">Invio non avviato: '+esc(errTxt(e))+'</li>'}
         }
       }
@@ -258,14 +284,16 @@ async function conn(id){
     if(svcs.some(s=>s.uuid.toLowerCase()===POLAR_PMD))cells(id,{'ECG':'disponibile','accelerometro':'disponibile'});
     $('svc-'+id).innerHTML=list||'<li>Nessun servizio leggibile</li>';
     const extra=[info['2a29'],info['2a24']].filter(Boolean).join(' ');
-    $('dev-'+id).textContent=k.devName+(extra?' · '+extra:'')+(info['2a19']?' · batteria '+info['2a19']:'');
-    if(c.wait&&!k.got)setState(id,'wt',c.wait);
+    if(first||extra)$('dev-'+id).textContent=k.devName+(extra?' · '+extra:'')+(info['2a19']?' · batteria '+info['2a19']:'');
+    if(c.wait)setState(id,'wt',(k.got?'Misura ricevuta · ':'')+'Collegato · '+c.wait.toLowerCase());
     else setState(id,'ok',found||c.rawAll?'Collegato':'Collegato · nessun dato in arrivo');
+    return true;
   }catch(e){
-    setState(id,'red','Errore: '+errTxt(e));try{dev.gatt.disconnect()}catch(x){}k.dev=null;counts();
+    if(k.listen&&!k.manual){if(!dev.gatt.connected&&first){setState(id,'wt','In ascolto: fai una misura o premi il tasto Bluetooth');retry(id)}return false}
+    setState(id,'red','Errore: '+errTxt(e));try{dev.gatt.disconnect()}catch(x){}k.dev=null;counts();return false;
   }
 }
-function disc(id){const k=S[id];try{k.dev&&k.dev.gatt.disconnect()}catch(e){}k.dev=null;setState(id,'no','Non collegato')}
+function disc(id){const k=S[id];k.manual=true;k.loop=(k.loop||0)+1;try{k.dev&&k.dev.gatt.disconnect()}catch(e){}k.dev=null;setState(id,'no','Non collegato')}
 
 /* ---------- uscita ---------- */
 let goTo=null;

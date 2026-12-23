@@ -56,7 +56,7 @@
   <a href="4myheart.html" data-app>4myHeart</a>
 </nav>
 
-<h1>Dispositivi <small>v1.1 prova</small></h1>
+<h1>Dispositivi <small>v1.2 prova</small></h1>
 <div class="sub">Ogni tasto cerca solo il suo tipo di apparecchio. Si possono collegare più apparecchi insieme.</div>
 <div class="warn" id="nobt">Questo browser non ha il Bluetooth: apri la pagina in Bluefy.</div>
 
@@ -90,8 +90,8 @@ const normReq=r=>{const o={};if(r.acceptAllDevices)o.acceptAllDevices=true;if(r.
 const errTxt=e=>e==null?'errore sconosciuto':(e.message||e.name||String(e));
 
 const SVC={'180a':'Informazioni dispositivo','180f':'Batteria','180d':'Frequenza cardiaca (FC e RR)','1826':'Macchina fitness FTMS','1818':'Potenza ciclismo','1814':'Velocità e cadenza corsa','1816':'Velocità e cadenza bici','1810':'Pressione arteriosa','181d':'Bilancia','181b':'Composizione corporea','181c':'Dati utente','1805':'Ora corrente','ffe0':'Servizio del produttore (FFE0)','fff0':'Servizio del produttore (FFF0)',[POLAR_PMD]:'Servizio Polar: ECG e accelerometro'};
-const CHR={'2a37':'Misura FC','2a38':'Posizione sensore','2a19':'Livello batteria','2acd':'Dati tapis','2ad2':'Dati bici indoor','2acc':'Funzioni macchina','2ad9':'Comandi macchina','2ada':'Stato macchina','2ad3':'Stato allenamento','2ad4':'Velocità supportate','2ad5':'Inclinazioni supportate','2ad6':'Resistenze supportate','2ad8':'Potenze supportate','2a63':'Misura potenza','2a65':'Funzioni potenza','2a5d':'Posizione sensore','2a53':'Misura corsa','2a54':'Funzioni corsa','2a5b':'Misura velocità e cadenza','2a5c':'Funzioni velocità e cadenza','2a35':'Misura pressione','2a36':'Pressione durante la misura','2a49':'Funzioni pressione','2a9d':'Misura peso','2a9e':'Funzioni bilancia','2a9c':'Composizione corporea','2a9b':'Funzioni composizione','2a52':'Archivio misure','2a29':'Produttore','2a24':'Modello','2a25':'Numero di serie','2a26':'Firmware','2a27':'Hardware','2a28':'Software','2a23':'ID sistema','2a2b':'Ora corrente','2a9f':'Utente','2a85':'Data di nascita','2a8c':'Sesso','2a8e':'Altezza'};
-const short=u=>u.endsWith(BASE)&&u.startsWith('0000')?u.slice(4,8):u;
+const CHR={'2a37':'Misura FC','2a38':'Posizione sensore','2a19':'Livello batteria','2acd':'Dati tapis','2ad2':'Dati bici indoor','2acc':'Funzioni macchina','2ad9':'Comandi macchina','2ada':'Stato macchina','2ad3':'Stato allenamento','2ad4':'Velocità supportate','2ad5':'Inclinazioni supportate','2ad6':'Resistenze supportate','2ad8':'Potenze supportate','2a63':'Misura potenza','2a65':'Funzioni potenza','2a5d':'Posizione sensore','2a53':'Misura corsa','2a54':'Funzioni corsa','2a5b':'Misura velocità e cadenza','2a5c':'Funzioni velocità e cadenza','2a35':'Misura pressione','2a36':'Pressione durante la misura','2a49':'Funzioni pressione','2a9d':'Misura peso','2a9e':'Funzioni bilancia','2a9c':'Composizione corporea','2a9b':'Funzioni composizione','2a52':'Archivio misure','2a29':'Produttore','2a24':'Modello','2a25':'Numero di serie','2a26':'Firmware','2a27':'Hardware','2a28':'Software','2a23':'ID sistema','2a2b':'Ora corrente','2a9f':'Utente','2a85':'Data di nascita','2a8c':'Sesso','2a8e':'Altezza','2a8a':'Nome','2a98':'Peso','2a8c':'Sesso','2aa2':'Lingua','2a87':'Email','2a80':'Età'};
+const short=u=>{u=String(u).toLowerCase();return u.endsWith(BASE)&&u.startsWith('0000')?u.slice(4,8):u};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const fx=(n,d)=>n.toFixed(d).replace('.',',');

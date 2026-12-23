@@ -56,7 +56,7 @@
   <a href="4myheart.html" data-app>4myHeart</a>
 </nav>
 
-<h1>Dispositivi <small>v1 prova</small></h1>
+<h1>Dispositivi <small>v1.1 prova</small></h1>
 <div class="sub">Ogni tasto cerca solo il suo tipo di apparecchio. Si possono collegare più apparecchi insieme.</div>
 <div class="warn" id="nobt">Questo browser non ha il Bluetooth: apri la pagina in Bluefy.</div>
 
@@ -84,7 +84,10 @@
 {
 const BASE='-0000-1000-8000-00805f9b34fb';
 const POLAR_PMD='fb005c80-02e7-f387-1cad-8acd2d8df0c8';
-const OPT=['battery_service','device_information','heart_rate',0x1826,0x1818,0x1814,0x1816,0x1810,0x181d,0x181b,0x181c,0x1805,0xffe0,0xfff0,POLAR_PMD];
+const U=n=>typeof n==='number'?'0000'+n.toString(16).padStart(4,'0')+BASE:n;
+const OPT=[0x180f,0x180a,0x180d,0x1826,0x1818,0x1814,0x1816,0x1810,0x181d,0x181b,0x181c,0x1805,0xffe0,0xfff0].map(U).concat([POLAR_PMD]);
+const normReq=r=>{const o={};if(r.acceptAllDevices)o.acceptAllDevices=true;if(r.filters)o.filters=r.filters.map(f=>f.services?{services:f.services.map(x=>U(x==='heart_rate'?0x180d:x))}:f);return o};
+const errTxt=e=>e==null?'errore sconosciuto':(e.message||e.name||String(e));
 
 const SVC={'180a':'Informazioni dispositivo','180f':'Batteria','180d':'Frequenza cardiaca (FC e RR)','1826':'Macchina fitness FTMS','1818':'Potenza ciclismo','1814':'Velocità e cadenza corsa','1816':'Velocità e cadenza bici','1810':'Pressione arteriosa','181d':'Bilancia','181b':'Composizione corporea','181c':'Dati utente','1805':'Ora corrente','ffe0':'Servizio del produttore (FFE0)','fff0':'Servizio del produttore (FFF0)',[POLAR_PMD]:'Servizio Polar: ECG e accelerometro'};
 const CHR={'2a37':'Misura FC','2a38':'Posizione sensore','2a19':'Livello batteria','2acd':'Dati tapis','2ad2':'Dati bici indoor','2acc':'Funzioni macchina','2ad9':'Comandi macchina','2ada':'Stato macchina','2ad3':'Stato allenamento','2ad4':'Velocità supportate','2ad5':'Inclinazioni supportate','2ad6':'Resistenze supportate','2ad8':'Potenze supportate','2a63':'Misura potenza','2a65':'Funzioni potenza','2a5d':'Posizione sensore','2a53':'Misura corsa','2a54':'Funzioni corsa','2a5b':'Misura velocità e cadenza','2a5c':'Funzioni velocità e cadenza','2a35':'Misura pressione','2a36':'Pressione durante la misura','2a49':'Funzioni pressione','2a9d':'Misura peso','2a9e':'Funzioni bilancia','2a9c':'Composizione corporea','2a9b':'Funzioni composizione','2a52':'Archivio misure','2a29':'Produttore','2a24':'Modello','2a25':'Numero di serie','2a26':'Firmware','2a27':'Hardware','2a28':'Software','2a23':'ID sistema','2a2b':'Ora corrente','2a9f':'Utente','2a85':'Data di nascita','2a8c':'Sesso','2a8e':'Altezza'};
@@ -214,8 +217,15 @@ async function conn(id){
   const k=S[id],c=k.c;
   if(!navigator.bluetooth){setState(id,'red','Bluetooth non disponibile in questo browser');return}
   let dev;
-  try{dev=await navigator.bluetooth.requestDevice(Object.assign({optionalServices:OPT},c.req))}
-  catch(e){setState(id,'no','Non collegato'+(e.name==='NotFoundError'?'':' · '+e.message));return}
+  const base=normReq(c.req);
+  const own=(base.filters||[]).flatMap(f=>f.services||[]);
+  const tries=[Object.assign({optionalServices:OPT},base),Object.assign({optionalServices:own.length?own:OPT.slice(0,3)},base),base];
+  let last=null;
+  for(const opt of tries){
+    try{dev=await navigator.bluetooth.requestDevice(opt);break}
+    catch(e){last=e;const t=errTxt(e);if((e&&e.name==='NotFoundError')||/cancel|annull/i.test(t))break}
+  }
+  if(!dev){const t=errTxt(last);setState(id,'no','Non collegato'+((last&&last.name==='NotFoundError')||/cancel|annull/i.test(t)?'':' · '+t));return}
   k.dev=dev;k.vals={};k.got=false;c.got=false;k.st={};k.devName=dev.name||'senza nome';c.devName=k.devName;
   $('dev-'+id).textContent=k.devName;
   dev.addEventListener('gattserverdisconnected',()=>{const was=k.got;k.dev=null;k.chars=[];setState(id,was?'ok':'no',was?'Scollegato · misura ricevuta':'Scollegato');$('btn-'+id).textContent='Collega';$('btn-'+id).className='';counts()});
@@ -240,19 +250,19 @@ async function conn(id){
             else if(c.anyNotify){const r=c.anyNotify(dv,c);if(c.got){k.got=true;setState(id,'ok','Collegato · peso ricevuto')}cells(id,r)}
             else cells(id,{['ultimo '+(CHR[cu]||cu)]:hex(dv)});
           }catch(e){cells(id,{'errore di lettura':hex(dv)})}});
-          try{await ch.startNotifications();k.chars.push(ch);found=true}catch(e){list+='<li class="red">Invio non avviato: '+esc(e.message)+'</li>'}
+          try{await ch.startNotifications();k.chars.push(ch);found=true}catch(e){list+='<li class="red">Invio non avviato: '+esc(errTxt(e))+'</li>'}
         }
       }
       list+='</ol></li>';
     }
-    if(svcs.some(s=>s.uuid===POLAR_PMD))cells(id,{'ECG':'disponibile','accelerometro':'disponibile'});
+    if(svcs.some(s=>s.uuid.toLowerCase()===POLAR_PMD))cells(id,{'ECG':'disponibile','accelerometro':'disponibile'});
     $('svc-'+id).innerHTML=list||'<li>Nessun servizio leggibile</li>';
     const extra=[info['2a29'],info['2a24']].filter(Boolean).join(' ');
     $('dev-'+id).textContent=k.devName+(extra?' · '+extra:'')+(info['2a19']?' · batteria '+info['2a19']:'');
     if(c.wait&&!k.got)setState(id,'wt',c.wait);
     else setState(id,'ok',found||c.rawAll?'Collegato':'Collegato · nessun dato in arrivo');
   }catch(e){
-    setState(id,'red','Errore: '+e.message);try{dev.gatt.disconnect()}catch(x){}k.dev=null;counts();
+    setState(id,'red','Errore: '+errTxt(e));try{dev.gatt.disconnect()}catch(x){}k.dev=null;counts();
   }
 }
 function disc(id){const k=S[id];try{k.dev&&k.dev.gatt.disconnect()}catch(e){}k.dev=null;setState(id,'no','Non collegato')}

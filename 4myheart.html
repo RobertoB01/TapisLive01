@@ -36,7 +36,7 @@ canvas{width:100%;display:block}
 .fin .s span{top:12px}
 .ti{font-size:21px;font-weight:700;margin-bottom:8px}
 button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[aria-pressed=true]::before{content:"\2713  "}
-.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}.nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border:2px solid #8a8a8a;border-radius:10px;background:#1c1c1c;color:#fff;text-decoration:none;font-size:18px;font-weight:600}
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border:2px solid #8a8a8a;border-radius:10px;background:#1c1c1c;color:#fff;text-decoration:none;font-size:18px;font-weight:600}
 [hidden]{display:none!important}#fMsg:empty{min-height:0!important;margin:0!important}
 .lamp{color:#FFA033;font-weight:800;font-size:21px;letter-spacing:.5px;animation:lamp 1s steps(1) infinite}
 @keyframes lamp{0%,100%{opacity:1}60%{opacity:.15}}
@@ -63,7 +63,7 @@ button[aria-pressed=true]{background:#3a3a3a;color:#fff;border-width:4px}button[
   <div style="border:2px solid #fff;border-radius:12px;padding:10px 12px;margin-top:10px"><div style="font-weight:700">Dropbox</div><div id="dbxS" role="status" style="font-size:15px;margin-top:6px"></div><button type="button" id="dbxB" style="margin-top:6px">Collega Dropbox</button><div class="g" id="dbxRiga" style="margin-top:6px"><button type="button" id="dbxTutti">Carica tutti gli ECG</button><button type="button" id="dbxX" disabled>Scollega</button></div></div>
   <button id="eAgg" style="margin-top:6px;min-height:42px;font-size:17px">Aggiungi ECG da File</button><div id="eInc" contenteditable="true" inputmode="none" style="margin-top:8px;min-height:44px;border:2px dashed #999;border-radius:10px;background:#000;color:#ccc;font:600 16px -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px">Incolla qui l'ECG (tieni premuto › Incolla)</div><input type="file" id="eFile" accept=".pdf,application/pdf" multiple hidden>
   <div id="eMsg" role="status"></div></section>
-<nav class="nav" id="nav" aria-label="Altre app"><a href="treadmill-live.html">Tapis live</a><a href="4mysports.html">4mySports</a></nav>
+<nav class="nav" id="nav" aria-label="Altre app"><a href="treadmill-live.html">Tapis live</a><a href="4mysports.html">4mySports</a><a href="dispositivi.html">Dispositivi</a></nav>
 
 <section class="b">
   <div>1. Fascia cardiaca</div>
@@ -1074,6 +1074,13 @@ setTimeout(dbxPendenti,2500);
 E('dbxTutti').onclick=async()=>{ const s=E('dbxS'); s.dataset.msg='1'; if(!dbxDati()){ s.textContent='Prima collega Dropbox.'; return; } const L=(eElenco||[]).slice(); let ok=0;
   for(let i=0;i<L.length;i++){ s.textContent='Carico su Dropbox: '+(i+1)+' di '+L.length+'…'; if(await dbx4H(L[i],true)) ok++; }
   s.textContent='✓ Caricati su Dropbox '+ok+' ECG su '+L.length+', in 4myHealth/ECG.'; };
+
+/* tasto Dispositivi spento mentre ci sono collegamenti Bluetooth o attività in corso */
+(function(){var css=document.createElement("style");css.textContent='a.spento{opacity:.35;border-style:dashed!important}';document.head.appendChild(css);
+  function occupato(){try{return !!(dev&&dev.gatt&&dev.gatt.connected)||!!(typeof tmDev!=="undefined"&&tmDev&&tmDev.gatt&&tmDev.gatt.connected)}catch(e){return false}}
+  function nota(a,t){var n=a.parentNode.nextElementSibling;if(!n||!n.classList||!n.classList.contains("dispoNota")){n=document.createElement("div");n.className="dispoNota";n.setAttribute("role","status");n.style.cssText="color:#FFD54A;font-size:15px;font-weight:600;margin:-4px 0 10px";a.parentNode.parentNode.insertBefore(n,a.parentNode.nextSibling)}n.textContent=t}
+  document.querySelectorAll('a[href="dispositivi.html"]').forEach(function(a){a.addEventListener("click",function(e){if(a.classList.contains("spento")){e.preventDefault();nota(a,"Dispositivi è spento finché la fascia o il tapis sono collegati: prima scollegali.")}})});
+  setInterval(function(){var b=occupato();document.querySelectorAll('a[href="dispositivi.html"]').forEach(function(a){a.classList.toggle("spento",b);a.setAttribute("aria-disabled",b?"true":"false");if(!b){var n=a.parentNode.nextElementSibling;if(n&&n.classList&&n.classList.contains("dispoNota"))n.remove()}})},1000)})();
 </script>
 </body>
 </html>

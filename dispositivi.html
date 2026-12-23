@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispositivi</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:#000;color:#fff;font-family:-apple-system,system-ui,sans-serif;font-size:17px;line-height:1.35;padding:0 14px 40px}
+  .top{position:sticky;top:0;z-index:5;background:#000;padding:10px 0 8px;border-bottom:1px solid #333;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .top a{display:block;background:#2a2a2a;color:#fff;border:1px solid #888;border-radius:10px;padding:10px 4px;font-size:15px;font-weight:600;text-align:center;text-decoration:none}
+  h1{font-size:26px;margin:14px 0 2px}
+  h1 small{font-size:14px;color:#bbb;font-weight:400}
+  .sub{color:#bbb;font-size:15px;margin-bottom:12px}
+  .warn{border:1px solid #e74c3c;border-radius:10px;padding:10px;font-size:15px;font-weight:700;margin-bottom:12px;display:none}
+  .bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+  .bar div{border:1px solid #555;border-radius:10px;padding:8px 10px}
+  .bar b{display:block;font-size:24px}
+  .bar span{color:#bbb;font-size:14px}
+  .card{border:1px solid #555;border-radius:12px;padding:12px;margin-bottom:12px}
+  .card.on{border-color:#2ecc71}
+  .card.wait{border-color:#f1c40f}
+  .head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+  .title{font-weight:700;font-size:19px}
+  .what{color:#bbb;font-size:14px;margin-top:2px}
+  button{background:#000;color:#fff;border:1px solid #888;border-radius:10px;padding:11px 8px;font-size:16px;font-weight:600;width:100%;font-family:inherit}
+  button.live{background:#2a2a2a}
+  .state{font-size:15px;margin-top:8px;font-weight:600}
+  .ok{color:#2ecc71}.wt{color:#f1c40f}.no{color:#888}.red{color:#ff6b6b}
+  .dev{font-size:15px;margin-top:2px}
+  .hint{color:#bbb;font-size:14px;margin-top:6px}
+  .tx{margin-top:10px;border-top:1px solid #333;padding-top:8px}
+  .tx h3{font-size:15px;color:#bbb;margin:0 0 6px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .cell{border:1px solid #444;border-radius:8px;padding:6px 8px}
+  .cell b{display:block;font-size:20px;overflow-wrap:anywhere}
+  .cell span{color:#bbb;font-size:13px}
+  ol{margin:8px 0 0;padding-left:24px;font-size:14px;color:#ddd}
+  ol ol{margin:2px 0 4px;color:#bbb}
+  .raw{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#ddd;overflow-wrap:anywhere;margin-top:6px}
+  .saved{border:1px solid #555;border-radius:12px;padding:12px;margin-top:16px}
+  .saved h2{font-size:19px;margin:0 0 6px}
+  .note{border:1px solid #e74c3c;border-radius:10px;padding:10px;font-size:15px;margin-top:16px}
+  .dlg{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+  .dlg div{background:#000;border:1px solid #e74c3c;border-radius:12px;padding:16px;max-width:360px;width:100%}
+  .dlg p{font-weight:700;margin:0 0 12px}
+  .dlg .head{grid-template-columns:repeat(2,minmax(0,1fr))}
+</style>
+</head>
+<body>
+
+<nav class="top" id="top">
+  <a href="treadmill-live.html" data-app>Tapis live</a>
+  <a href="4mysports.html" data-app>4mySports</a>
+  <a href="4myheart.html" data-app>4myHeart</a>
+</nav>
+
+<h1>Dispositivi <small>v1 prova</small></h1>
+<div class="sub">Ogni tasto cerca solo il suo tipo di apparecchio. Si possono collegare più apparecchi insieme.</div>
+<div class="warn" id="nobt">Questo browser non ha il Bluetooth: apri la pagina in Bluefy.</div>
+
+<div class="bar">
+  <div><b id="nOn">0</b><span>collegati ora</span></div>
+  <div><b id="nWait">0</b><span>in attesa</span></div>
+</div>
+
+<div id="cards"></div>
+
+<div class="saved">
+  <h2>Ultime misure salvate</h2>
+  <div class="what">Restano sul telefono, nella memoria di questo sito</div>
+  <div id="savedList"></div>
+</div>
+
+<div class="note">I collegamenti restano attivi solo in questa pagina: se la ricarichi o cambi pagina, cadono. Le misure salvate restano.</div>
+
+<div class="dlg" id="dlg"><div>
+  <p>I collegamenti si chiudono. Esco?</p>
+  <div class="head"><button class="live" id="dlgGo">Esci</button><button id="dlgStay">Resto</button></div>
+</div></div>
+
+<script>
+{
+const BASE='-0000-1000-8000-00805f9b34fb';
+const POLAR_PMD='fb005c80-02e7-f387-1cad-8acd2d8df0c8';
+const OPT=['battery_service','device_information','heart_rate',0x1826,0x1818,0x1814,0x1816,0x1810,0x181d,0x181b,0x181c,0x1805,0xffe0,0xfff0,POLAR_PMD];
+
+const SVC={'180a':'Informazioni dispositivo','180f':'Batteria','180d':'Frequenza cardiaca (FC e RR)','1826':'Macchina fitness FTMS','1818':'Potenza ciclismo','1814':'Velocità e cadenza corsa','1816':'Velocità e cadenza bici','1810':'Pressione arteriosa','181d':'Bilancia','181b':'Composizione corporea','181c':'Dati utente','1805':'Ora corrente','ffe0':'Servizio del produttore (FFE0)','fff0':'Servizio del produttore (FFF0)',[POLAR_PMD]:'Servizio Polar: ECG e accelerometro'};
+const CHR={'2a37':'Misura FC','2a38':'Posizione sensore','2a19':'Livello batteria','2acd':'Dati tapis','2ad2':'Dati bici indoor','2acc':'Funzioni macchina','2ad9':'Comandi macchina','2ada':'Stato macchina','2ad3':'Stato allenamento','2ad4':'Velocità supportate','2ad5':'Inclinazioni supportate','2ad6':'Resistenze supportate','2ad8':'Potenze supportate','2a63':'Misura potenza','2a65':'Funzioni potenza','2a5d':'Posizione sensore','2a53':'Misura corsa','2a54':'Funzioni corsa','2a5b':'Misura velocità e cadenza','2a5c':'Funzioni velocità e cadenza','2a35':'Misura pressione','2a36':'Pressione durante la misura','2a49':'Funzioni pressione','2a9d':'Misura peso','2a9e':'Funzioni bilancia','2a9c':'Composizione corporea','2a9b':'Funzioni composizione','2a52':'Archivio misure','2a29':'Produttore','2a24':'Modello','2a25':'Numero di serie','2a26':'Firmware','2a27':'Hardware','2a28':'Software','2a23':'ID sistema','2a2b':'Ora corrente','2a9f':'Utente','2a85':'Data di nascita','2a8c':'Sesso','2a8e':'Altezza'};
+const short=u=>u.endsWith(BASE)&&u.startsWith('0000')?u.slice(4,8):u;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const fx=(n,d)=>n.toFixed(d).replace('.',',');
+const tm=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const sf=(dv,o)=>{const r=dv.getUint16(o,true);let m=r&0x0fff,e=r>>12;if(m>=0x800)m-=0x1000;if(e>=8)e-=16;if([0x07ff,0x0800,0x07fe,0x0802,0x0801].includes(r&0x0fff)&&e===0)return NaN;return m*Math.pow(10,e)};
+const hex=dv=>Array.from(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)).map(b=>b.toString(16).padStart(2,'0')).join(' ');
+
+/* ---------- memoria misure ---------- */
+const KEY='dispositivi.misure.v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{PA:[],Peso:[]}}catch(e){return {PA:[],Peso:[]}}};
+const store=db=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+function saveMeasure(kind,rec){
+  const db=load();db[kind]=db[kind]||[];
+  const dup=db[kind].some(r=>kind==='PA'
+    ?(r.sys===rec.sys&&r.dia===rec.dia&&r.pulse===rec.pulse&&Math.abs(new Date(r.t)-new Date(rec.t))<120000)
+    :(Math.abs(r.kg-rec.kg)<0.05&&Math.abs(new Date(r.t)-new Date(rec.t))<60000));
+  if(dup)return false;
+  db[kind].push(rec);db[kind].sort((a,b)=>new Date(a.t)-new Date(b.t));store(db);renderSaved();return true;
+}
+const dt=t=>{const d=new Date(t);return d.toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};
+function renderSaved(){
+  const db=load(),pa=(db.PA||[]).slice(-5).reverse(),pe=(db.Peso||[]).slice(-5).reverse();
+  let h='<ol>';
+  pa.forEach(r=>h+='<li>PA '+esc(r.sys)+' / '+esc(r.dia)+' mmHg'+(r.pulse!=null?' · polso '+esc(r.pulse):'')+' · '+esc(dt(r.t))+'</li>');
+  pe.forEach(r=>h+='<li>Peso '+esc(fx(r.kg,1))+' kg · '+esc(dt(r.t))+'</li>');
+  h+='</ol>';
+  $('savedList').innerHTML=(pa.length||pe.length)?h:'<div class="hint">Nessuna misura ancora.</div>';
+}
+
+/* ---------- lettori ---------- */
+function pHR(dv){const f=dv.getUint8(0);let o=1,r={};const hr=f&1?dv.getUint16(o,true):dv.getUint8(o);o+=f&1?2:1;r['FC']=hr+' bpm';if(f&8)o+=2;if(f&16){const rr=[];while(o+1<dv.byteLength){rr.push(Math.round(dv.getUint16(o,true)/1024*1000));o+=2}if(rr.length)r['battiti RR']=rr[rr.length-1]+' ms'}return r}
+function u24(dv,o){return dv.getUint8(o)|dv.getUint8(o+1)<<8|dv.getUint8(o+2)<<16}
+function pTread(dv){const f=dv.getUint16(0,true);let o=2,r={};
+  if(!(f&1)){r['velocità']=fx(dv.getUint16(o,true)/100,1)+' km/h';o+=2}
+  if(f&2){r['velocità media']=fx(dv.getUint16(o,true)/100,1)+' km/h';o+=2}
+  if(f&4){r['distanza']=fx(u24(dv,o)/1000,2)+' km';o+=3}
+  if(f&8){r['inclinazione']=fx(dv.getInt16(o,true)/10,1)+' %';o+=4}
+  if(f&16){r['salita']=fx(dv.getUint16(o,true)/10,0)+' m';o+=4}
+  if(f&32)o+=1;if(f&64)o+=1;
+  if(f&128){r['energia']=dv.getUint16(o,true)+' kcal';o+=5}
+  if(f&256){r['FC dal tapis']=dv.getUint8(o)+' bpm';o+=1}
+  if(f&512)o+=1;
+  if(f&1024&&o+1<dv.byteLength){r['tempo']=tm(dv.getUint16(o,true));o+=2}
+  return r}
+function pBike(dv){const f=dv.getUint16(0,true);let o=2,r={};
+  if(!(f&1)){r['velocità']=fx(dv.getUint16(o,true)/100,1)+' km/h';o+=2}
+  if(f&2)o+=2;
+  if(f&4){r['cadenza']=Math.round(dv.getUint16(o,true)/2)+' rpm';o+=2}
+  if(f&8)o+=2;
+  if(f&16){r['distanza']=fx(u24(dv,o)/1000,2)+' km';o+=3}
+  if(f&32){r['resistenza']=dv.getInt16(o,true);o+=2}
+  if(f&64){r['potenza']=dv.getInt16(o,true)+' W';o+=2}
+  if(f&128)o+=2;
+  if(f&256){r['energia']=dv.getUint16(o,true)+' kcal';o+=5}
+  if(f&512){r['FC dai rulli']=dv.getUint8(o)+' bpm';o+=1}
+  if(f&1024)o+=1;
+  if(f&2048&&o+1<dv.byteLength){r['tempo']=tm(dv.getUint16(o,true));o+=2}
+  return r}
+function pPower(dv,c,st){const f=dv.getUint16(0,true);let o=4,r={};r['potenza']=dv.getInt16(2,true)+' W';
+  if(f&1){r['bilanciamento']=fx(dv.getUint8(o)/2,0)+' %';o+=1}
+  if(f&4)o+=2;if(f&16)o+=6;
+  if(f&32&&o+3<dv.byteLength){const c=dv.getUint16(o,true),t=dv.getUint16(o+2,true);
+    if(st.c!=null){const dc=(c-st.c+65536)%65536,dtt=((t-st.t+65536)%65536)/1024;if(dtt>0&&dc<20)st.cad=Math.round(dc/dtt*60);if(dc===0&&dtt===0&&++st.z>3)st.cad=0}
+    st.c=c;st.t=t;if(st.cad!=null)r['cadenza']=st.cad+' rpm'}
+  return r}
+function pRSC(dv){const f=dv.getUint8(0);let o=4,r={};r['velocità']=fx(dv.getUint16(1,true)/256*3.6,1)+' km/h';r['cadenza']=dv.getUint8(3)+' passi/min';
+  if(f&1){r['lunghezza passo']=fx(dv.getUint16(o,true)/100,2)+' m';o+=2}
+  if(f&2&&o+3<dv.byteLength){r['distanza']=fx(dv.getUint32(o,true)/10000,2)+' km'}
+  return r}
+function pBP(dv,card){const f=dv.getUint8(0);const kpa=f&1,k=kpa?7.50062:1;
+  const sys=Math.round(sf(dv,1)*k),dia=Math.round(sf(dv,3)*k),map=Math.round(sf(dv,5)*k);let o=7,t=new Date();
+  if(f&2){const y=dv.getUint16(o,true);t=new Date(y,dv.getUint8(o+2)-1,dv.getUint8(o+3),dv.getUint8(o+4),dv.getUint8(o+5),dv.getUint8(o+6));o+=7}
+  let pulse=null;if(f&4){pulse=Math.round(sf(dv,o));o+=2}
+  if(f&8)o+=1;
+  const av=[];if(f&16&&o+1<dv.byteLength){const s=dv.getUint16(o,true);if(s&1)av.push('movimento durante la misura');if(s&2)av.push('bracciale non ben stretto');if(s&4)av.push('battito irregolare');const pr=(s>>3)&3;if(pr===1)av.push('polso sopra il limite');if(pr===2)av.push('polso sotto il limite');if(s&32)av.push('posizione non corretta')}
+  const r={'mmHg':sys+' / '+dia,'polso':pulse!=null?pulse+' bpm':'—','pressione media':isNaN(map)?'—':map,'ora della misura':t.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};
+  r['avvisi']=av.length?av.join(', '):'nessuno';
+  saveMeasure('PA',{t:t.toISOString(),sys,dia,map:isNaN(map)?null:map,pulse,avvisi:av,dev:card.devName});
+  card.got=true;return r}
+function pWeight(dv,card){const f=dv.getUint8(0);const raw=dv.getUint16(1,true);const kg=f&1?raw*0.01*0.45359237:raw*0.005;let o=3,t=new Date();
+  if(f&2){t=new Date(dv.getUint16(o,true),dv.getUint8(o+2)-1,dv.getUint8(o+3),dv.getUint8(o+4),dv.getUint8(o+5),dv.getUint8(o+6));o+=7}
+  if(f&4)o+=1;const r={'peso':fx(kg,1)+' kg'};
+  if(f&8&&o+1<dv.byteLength){r['BMI']=fx(dv.getUint16(o,true)/10,1)}
+  if(kg>10)saveMeasure('Peso',{t:t.toISOString(),kg:Math.round(kg*10)/10,dev:card.devName});card.got=true;return r}
+function pBody(dv){const r={};if(dv.byteLength>=4)r['grasso']=fx(dv.getUint16(2,true)/10,1)+' %';return r}
+function pRenpho(dv,card){const b=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);const r={'ultimo pacchetto':hex(dv)};
+  if(b[0]===0x10&&b.length>=6){const kg=((b[3]<<8)|b[4])/100;const stab=b[5]===1;r['peso (da verificare)']=fx(kg,2)+' kg';r['stabile']=stab?'sì':'no';
+    if(b.length>=8){const imp=(b[6]<<8)|b[7];if(imp)r['impedenza']=imp+' Ω'}
+    if(stab&&kg>10&&kg<250){saveMeasure('Peso',{t:new Date().toISOString(),kg:Math.round(kg*10)/10,dev:card.devName,renpho:true});card.got=true}}
+  return r}
+
+/* ---------- riquadri ---------- */
+const CARDS=[
+ {id:'fc',title:'Frequenza cardiaca',what:'fasce, orologi che trasmettono FC',req:{filters:[{services:['heart_rate']}]},read:{'2a37':pHR}},
+ {id:'tapis',title:'Tapis roulant',what:'tapis FTMS',req:{filters:[{services:[0x1826]}]},read:{'2acd':pTread}},
+ {id:'rulli',title:'Rulli e bici smart',what:'rulli FTMS',req:{filters:[{services:[0x1826]}]},read:{'2ad2':pBike}},
+ {id:'pot',title:'Potenza e passo',what:'pedali, footpod',req:{filters:[{services:[0x1818]},{services:[0x1814]},{services:[0x1816]}]},read:{'2a63':pPower,'2a53':pRSC}},
+ {id:'pa',title:'Pressione arteriosa',what:'misuratori Bluetooth',wait:'In attesa della misura',hint:'La prima volta: tieni premuto il tasto Bluetooth del misuratore finché lampeggia «P». Poi fai la misura; se non arriva, premi il tasto di trasferimento.',req:{filters:[{services:[0x1810]},{namePrefix:'BLEsmart'},{namePrefix:'BLESmart'}]},read:{'2a35':pBP}},
+ {id:'bil',title:'Bilancia',what:'bilance standard',wait:'Sali sulla bilancia',req:{filters:[{services:[0x181d]},{services:[0x181b]}]},read:{'2a9d':pWeight,'2a9c':pBody}},
+ {id:'renpho',title:'Bilancia Renpho',what:'protocollo Renpho',wait:'Sali sulla bilancia',hint:'Prova: il peso letto è da confrontare con il display. Le % si calcolano nell\'app Renpho dall\'impedenza.',req:{filters:[{services:[0xffe0]},{services:[0xfff0]},{namePrefix:'QN'},{namePrefix:'Renpho'},{namePrefix:'RENPHO'}]},anyNotify:pRenpho,anySvc:['ffe0','fff0']},
+ {id:'altro',title:'Altro',what:'elenca tutti i servizi',tag:'prova',hint:'Mostra tutti gli apparecchi vicini: serve per vedere cosa trasmette un apparecchio, per esempio il Fenix.',req:{acceptAllDevices:true},rawAll:true}
+];
+
+const S={};
+const host=$('cards');
+CARDS.forEach((c,i)=>{
+  S[c.id]={c,dev:null,vals:{},chars:[],st:{}};
+  const el=document.createElement('div');el.className='card';el.id='card-'+c.id;
+  el.innerHTML='<div class="head"><div><div class="title">'+(i+1)+'. '+esc(c.title)+'</div><div class="what">'+esc(c.what)+'</div></div><button id="btn-'+c.id+'">Collega</button></div>'+
+   '<div class="state no" id="st-'+c.id+'">○ Non collegato</div><div class="dev" id="dev-'+c.id+'"></div>'+(c.hint?'<div class="hint">'+esc(c.hint)+'</div>':'')+
+   '<div class="tx" id="tx-'+c.id+'" style="display:none"><h3>Cosa trasmette</h3><div class="grid" id="cells-'+c.id+'"></div><ol id="svc-'+c.id+'"></ol></div>';
+  host.appendChild(el);
+  $('btn-'+c.id).addEventListener('click',()=>S[c.id].dev?disc(c.id):conn(c.id));
+});
+
+function setState(id,cls,txt){const k=S[id];$('card-'+id).className='card'+(cls==='ok'?' on':cls==='wt'?' wait':'');const s=$('st-'+id);s.className='state '+cls;s.textContent=(cls==='ok'?'● ':cls==='wt'?'◐ ':cls==='red'?'✕ ':'○ ')+txt;
+  const b=$('btn-'+id);b.textContent=k.dev?'Scollega':'Collega';b.className=k.dev?'live':'';counts()}
+function counts(){let on=0,w=0;for(const id in S){if(S[id].dev){if($('card-'+id).classList.contains('wait'))w++;else on++}}$('nOn').textContent=on;$('nWait').textContent=w}
+function cells(id,upd){const k=S[id];Object.assign(k.vals,upd);$('cells-'+id).innerHTML=Object.entries(k.vals).map(([l,v])=>'<div class="cell"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>').join('');
+}
+
+async function conn(id){
+  const k=S[id],c=k.c;
+  if(!navigator.bluetooth){setState(id,'red','Bluetooth non disponibile in questo browser');return}
+  let dev;
+  try{dev=await navigator.bluetooth.requestDevice(Object.assign({optionalServices:OPT},c.req))}
+  catch(e){setState(id,'no','Non collegato'+(e.name==='NotFoundError'?'':' · '+e.message));return}
+  k.dev=dev;k.vals={};k.got=false;c.got=false;k.st={};k.devName=dev.name||'senza nome';c.devName=k.devName;
+  $('dev-'+id).textContent=k.devName;
+  dev.addEventListener('gattserverdisconnected',()=>{const was=k.got;k.dev=null;k.chars=[];setState(id,was?'ok':'no',was?'Scollegato · misura ricevuta':'Scollegato');$('btn-'+id).textContent='Collega';$('btn-'+id).className='';counts()});
+  setState(id,'wt','Collegamento…');
+  try{
+    const g=await dev.gatt.connect();
+    const svcs=await g.getPrimaryServices();
+    $('tx-'+id).style.display='';
+    let list='',found=false,info={};
+    for(const s of svcs){
+      const su=short(s.uuid);let chs=[];try{chs=await s.getCharacteristics()}catch(e){}
+      list+='<li>'+esc(SVC[su]||('Servizio '+su))+'<ol>';
+      for(const ch of chs){
+        const cu=short(ch.uuid),p=ch.properties,props=[p.read&&'lettura',p.notify&&'invio continuo',p.indicate&&'invio con conferma',(p.write||p.writeWithoutResponse)&&'comandi'].filter(Boolean).join(', ');
+        list+='<li>'+esc(CHR[cu]||('Dato '+cu))+(props?' · '+esc(props):'')+'</li>';
+        if(['2a24','2a29','2a19'].includes(cu)&&p.read){try{const v=await ch.readValue();info[cu]=cu==='2a19'?v.getUint8(0)+'%':new TextDecoder().decode(v).replace(/\0/g,'').trim()}catch(e){}}
+        const fn=c.read&&c.read[cu];
+        const any=(c.anyNotify&&c.anySvc.includes(su))||c.rawAll;
+        if((fn||any)&&(p.notify||p.indicate)){
+          ch.addEventListener('characteristicvaluechanged',ev=>{const dv=ev.target.value;try{
+            if(fn){k.gotAny=true;cells(id,fn(dv,c,k.st)||{});if(['2a35','2a9d'].includes(cu)){k.got=true;setState(id,'ok','Collegato · misura ricevuta')}}
+            else if(c.anyNotify){const r=c.anyNotify(dv,c);if(c.got){k.got=true;setState(id,'ok','Collegato · peso ricevuto')}cells(id,r)}
+            else cells(id,{['ultimo '+(CHR[cu]||cu)]:hex(dv)});
+          }catch(e){cells(id,{'errore di lettura':hex(dv)})}});
+          try{await ch.startNotifications();k.chars.push(ch);found=true}catch(e){list+='<li class="red">Invio non avviato: '+esc(e.message)+'</li>'}
+        }
+      }
+      list+='</ol></li>';
+    }
+    if(svcs.some(s=>s.uuid===POLAR_PMD))cells(id,{'ECG':'disponibile','accelerometro':'disponibile'});
+    $('svc-'+id).innerHTML=list||'<li>Nessun servizio leggibile</li>';
+    const extra=[info['2a29'],info['2a24']].filter(Boolean).join(' ');
+    $('dev-'+id).textContent=k.devName+(extra?' · '+extra:'')+(info['2a19']?' · batteria '+info['2a19']:'');
+    if(c.wait&&!k.got)setState(id,'wt',c.wait);
+    else setState(id,'ok',found||c.rawAll?'Collegato':'Collegato · nessun dato in arrivo');
+  }catch(e){
+    setState(id,'red','Errore: '+e.message);try{dev.gatt.disconnect()}catch(x){}k.dev=null;counts();
+  }
+}
+function disc(id){const k=S[id];try{k.dev&&k.dev.gatt.disconnect()}catch(e){}k.dev=null;setState(id,'no','Non collegato')}
+
+/* ---------- uscita ---------- */
+let goTo=null;
+document.querySelectorAll('[data-app]').forEach(a=>a.addEventListener('click',e=>{
+  const any=Object.values(S).some(k=>k.dev);if(!any)return;
+  e.preventDefault();goTo=a.href;$('dlg').style.display='flex'}));
+$('dlgGo').addEventListener('click',()=>{Object.keys(S).forEach(disc);location.href=goTo});
+$('dlgStay').addEventListener('click',()=>{$('dlg').style.display='none'});
+
+if(!navigator.bluetooth)$('nobt').style.display='block';
+renderSaved();
+}
+</script>
+</body>
+</html>

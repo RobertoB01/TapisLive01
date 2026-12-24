@@ -23,7 +23,7 @@ button.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
 #unote{width:100%;background:#000;color:#fff;border:2px solid #fff;border-radius:12px;padding:10px;font-size:19px;font-family:inherit;line-height:1.3;resize:vertical}
 .row button{flex:1 1 0;padding:clamp(12px,2vh,22px) 6px;font-size:clamp(18px,2.8vh,26px);white-space:nowrap}
 button:disabled{opacity:.35}
-#cont,#go,#tp,#startb,#again,#bsh,#tsv,#lapx,#rcok,#infox{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+#cont,#go,#tp,#paB,#startb,#again,#bsh,#tsv,#lapx,#rcok,#infox{background:#000!important;color:#fff!important;border:2px solid #fff!important}
 #cont:disabled{border-color:#777!important;color:#777!important;opacity:1!important}
 .nb{display:inline-block;border:2px solid #fff;border-radius:6px;padding:0 8px;font-size:14px;font-weight:800;margin:14px 8px 4px 0;color:#fff}
 #ctl{position:fixed;left:0;right:0;bottom:0;max-width:900px;margin:0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line);z-index:5}
@@ -110,7 +110,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 .atb{min-height:60px;font-size:21px;background:#000;color:#fff;border:2px solid #8a8a8a}.atb[aria-pressed=true]{background:#3a3a3a;border:4px solid #fff}.atb[aria-pressed=true]::before{content:"\2713  "}
 #rcok.lampT{border:4px solid #FFA033!important;font-weight:800;animation:lampT 1s steps(1) infinite}@keyframes lampT{0%,100%{background:#5a3200;color:#fff}50%{background:#000;color:#FFA033}}@media (prefers-reduced-motion:reduce){#rcok.lampT{animation:none;background:#5a3200}}
 #col1 .lab{white-space:normal}
-</style>
+#paB,#paX{font-size:clamp(14px,4.6vw,24px)!important;letter-spacing:-.2px}</style>
 </head>
 <body>
 <div id="ttl" class="hdr"><nav class="nav4 hnav" aria-label="Pagine"><span aria-current="page">Tapis live</span><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a><a href="dispositivi.html">Dispositivi</a></nav><div class="hrow"><span class="hnm">Tapis live<svg aria-hidden="true" viewBox="0 0 44 30" style="height:.9em;width:auto;vertical-align:-0.1em;margin:0 .3em"><g fill="none" stroke="#6BFF8E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="4.5" r="3" fill="#6BFF8E" stroke="none"/><path d="M23 9 L20 17 L26 21 L24 26"/><path d="M20 17 L14 22"/><path d="M22 11 L16 13"/><path d="M22 11 L28 14 L31 11"/><path d="M4 27 L40 27"/><path d="M40 27 L42 14"/><circle cx="6" cy="27" r="1.6" fill="#6BFF8E"/><circle cx="38" cy="27" r="1.6" fill="#6BFF8E"/></g></svg></span><span class="hvr">versione v29</span></div></div>
@@ -952,7 +952,7 @@ function summary(){
   var zt=[0,0,0,0,0];hs.forEach(function(h){zt[zone(h)-1]++});
   var mx=Math.max.apply(null,zt.concat([1]));
   var pxN=fcPx.length;
-  $("zb").innerHTML=zt.map(function(n,i){return '<div class="bar"><span style="width:60px">Zona '+(i+1)+'</span><i style="width:'+Math.round(n/mx*55)+'%;background:var('+ZC[i]+')"></i><span>'+fmtT(n)+'</span></div>'}).reverse().join("")+(pxN?'<div class="lab" style="margin-top:4px">Picchi di FC tolti dal filtro: '+pxN+' s (FC stimata)</div>':"");
+  $("zb").innerHTML=zt.map(function(n,i){return '<div class="bar"><span style="width:60px">Zona '+(i+1)+'</span><i style="width:'+Math.round(n/mx*55)+'%;background:var('+ZC[i]+')"></i><span>'+fmtT(n)+'</span></div>'}).reverse().join("")+(pxN?'<div class="lab" style="margin-top:4px">Picchi di FC esclusi: '+pxN+' s</div>':"");
   SX=$("sx").value||"M";NEG=$("neg").value==="1";var rest=parseInt($("rs").value)||60;
   var R=data.length>1?analyze(data,maxHR,rest):null;if(R)v29Calc(R);lastR=R;
   if(R){var m=metricsHtml(R);$("col1").innerHTML=m[0];$("col2").innerHTML=m[1];$("row3").innerHTML=m[2]+formaHtml(R);var c=charts(R,data);$("g1").innerHTML=c[0];$("g3").innerHTML=c[1];$("g4").innerHTML=c[2];$("g4").style.display=c[2]?"":"none";$("hrvn").textContent=c[3].length>=2?"HRV medio (RMSSD): "+nf(c[3].reduce(function(a,q){return a+q.v},0)/c[3].length,0)+" ms, calcolato ogni minuto":"HRV non disponibile: in questa corsa la fascia non ha inviato gli intervalli tra i battiti.";var ft=[];if(!R.hasRR)ft.push("Intervalli RR non ricevuti: FC non confrontabile con i battiti.");else if(R.secBeat>0)ft.push("FC dai battiti per "+fmtMS(R.secBeat)+".");if(R.secHold>0)ft.push("FC non valida per "+fmtMS(R.secHold)+": tenuto l'ultimo valore.");$("fcn").textContent=ft.join(" ");$("ph").innerHTML=phasesHtml(R)}

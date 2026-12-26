@@ -56,7 +56,7 @@
   <a href="4myheart.html" data-app>4myHeart</a>
 </nav>
 
-<h1>Dispositivi <small>v1.3 prova</small></h1>
+<h1>Dispositivi <small>v1.5 prova</small></h1>
 <div class="sub">Ogni tasto cerca solo il suo tipo di apparecchio. Si possono collegare più apparecchi insieme.</div>
 <div class="warn" id="nobt">Questo browser non ha il Bluetooth: apri la pagina in Bluefy.</div>
 
@@ -185,7 +185,7 @@ function pRenpho(dv,card){const b=new Uint8Array(dv.buffer,dv.byteOffset,dv.byte
 
 /* ---------- riquadri ---------- */
 const CARDS=[
- {id:'fc',title:'Frequenza cardiaca',what:'fasce, orologi che trasmettono FC',req:{filters:[{services:['heart_rate']}]},read:{'2a37':pHR}},
+ {id:'fc',title:'Frequenza cardiaca',what:'fasce, orologi che trasmettono FC',req:{filters:[{services:['heart_rate']}]},read:{'2a37':pHR,'2a53':pRSC}},
  {id:'tapis',title:'Tapis roulant',what:'tapis FTMS',req:{filters:[{services:[0x1826]}]},read:{'2acd':pTread}},
  {id:'rulli',title:'Rulli e bici smart',what:'rulli FTMS',req:{filters:[{services:[0x1826]}]},read:{'2ad2':pBike}},
  {id:'pot',title:'Potenza e passo',what:'pedali, footpod',req:{filters:[{services:[0x1818]},{services:[0x1814]},{services:[0x1816]}]},read:{'2a63':pPower,'2a53':pRSC}},
@@ -255,11 +255,20 @@ async function retry(id){
 }
 async function setup(id,first){
   const k=S[id],c=k.c,dev=k.dev;if(!dev)return false;
+  let fase='il collegamento';
   try{
     const g=dev.gatt.connected?dev.gatt:await dev.gatt.connect();
-    const svcs=await g.getPrimaryServices();
+    fase='la lettura dei servizi';
+    let svcs,unoAlla=false;
+    try{svcs=await g.getPrimaryServices()}
+    catch(e0){ /* elenco completo rifiutato (es. Fenix): servizi chiesti uno alla volta, quelli protetti saltati */
+      svcs=[];unoAlla=true;
+      for(const u of OPT){try{svcs.push(await g.getPrimaryService(u))}catch(x){}}
+      if(!svcs.length)throw e0;
+    }
+    fase='l\'avvio dei dati';
     $('tx-'+id).style.display='';
-    let list='',found=false,info={};
+    let list=unoAlla?'<li class="wt">Elenco completo rifiutato dall\'apparecchio: servizi letti uno alla volta</li>':'',found=false,info={};
     for(const s of svcs){
       const su=short(s.uuid);let chs=[];try{chs=await s.getCharacteristics()}catch(e){}
       list+='<li>'+esc(SVC[su]||('Servizio '+su))+'<ol>';
@@ -290,7 +299,7 @@ async function setup(id,first){
     return true;
   }catch(e){
     if(k.listen&&!k.manual){if(!dev.gatt.connected&&first){setState(id,'wt','In ascolto: fai una misura o premi il tasto Bluetooth');retry(id)}return false}
-    setState(id,'red','Errore: '+errTxt(e));try{dev.gatt.disconnect()}catch(x){}k.dev=null;counts();return false;
+    k.dev=null;try{dev.gatt.disconnect()}catch(x){}setState(id,'red','Errore durante '+fase+': '+errTxt(e));return false;
   }
 }
 function disc(id){const k=S[id];k.manual=true;k.loop=(k.loop||0)+1;try{k.dev&&k.dev.gatt.disconnect()}catch(e){}k.dev=null;setState(id,'no','Non collegato')}

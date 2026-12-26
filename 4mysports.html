@@ -38,7 +38,7 @@ canvas{width:100%;height:170px;display:block}
 <h1>4mySports<svg aria-hidden="true" viewBox="0 0 92 30" style="height:.9em;width:auto;vertical-align:-0.1em;margin:0 .3em"><g fill="none" stroke="#6BFF8E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="9" cy="9" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M4 15 L14 12 L22 15"/><path d="M1 22 q4 -3 8 0 t8 0 t8 0"/>
 <circle cx="35" cy="22" r="5"/><circle cx="53" cy="22" r="5"/><path d="M35 22 L41 14 L50 14 L53 22"/><path d="M41 14 L44 22 L50 14"/><circle cx="45" cy="7" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M44 10 L41 14"/>
-<circle cx="76" cy="4" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M75 8 L72 16 L78 20 L76 26"/><path d="M72 16 L66 21"/><path d="M74 10 L68 12"/><path d="M74 10 L80 13 L83 10"/></g></svg>1.7</h1>
+<circle cx="76" cy="4" r="2.6" fill="#6BFF8E" stroke="none"/><path d="M75 8 L72 16 L78 20 L76 26"/><path d="M72 16 L66 21"/><path d="M74 10 L68 12"/><path d="M74 10 L80 13 L83 10"/></g></svg>1.8</h1>
 <nav class="nav" aria-label="Altre app"><a href="treadmill-live.html">Tapis live</a><a href="4myheart.html">4myHeart</a><a href="dispositivi.html">Dispositivi</a></nav>
 <div id="elenco">
   <div id="msg" role="status"></div>
@@ -56,7 +56,7 @@ canvas{width:100%;height:170px;display:block}
   <div id="sCon" class="b" style="border-color:#FF8080" hidden><div id="sConT"></div><div class="due" style="margin-top:8px"><button id="sConSi">Elimina</button><button id="sConNo">Annulla</button></div></div>
   <div id="sMsg" role="status" style="min-height:24px;margin-top:8px;color:#6BFF8E"></div>
 </div>
-<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.7</div>
+<div style="font-size:13px;margin-top:16px">I dati restano su questo telefono, in Bluefy. Versione 1.8</div>
 <div id="vista" role="dialog" aria-modal="true" aria-label="PDF" style="position:fixed;inset:0;background:#000;overflow:auto;z-index:9;padding:10px" hidden><button id="vChiudi" style="position:sticky;top:0;left:0;z-index:2;min-height:50px">Chiudi</button><div id="vZoom" class="due" style="margin:8px 0"><button id="vSalva">Salva</button><button id="vStampa">Stampa</button></div><div id="vMsg" role="status" style="color:#6BFF8E;margin-bottom:6px"></div><div id="vNome" style="font-weight:700;overflow-wrap:anywhere;margin-bottom:8px"></div><div id="vPag"></div></div>
 </main>
 <script>
@@ -414,6 +414,7 @@ function msg(t,no){ E('msg').textContent=t; E('msg').className=no?'no':''; }
 /* ---------- tipi di elemento ---------- */
 let tutti=[], aperta=null; const aperti={};
 function tipo(o,s){
+  if(o.formato==='4my-pedalata') return 'ciclismo';
   if(o.formato==='4my-ecg') return 'ecg';
   if(s==='misure') return 'altro';
   if(o.formato==='4my-pdf') return 'pdfTapis';
@@ -435,6 +436,7 @@ const RIQ=[
   {k:'pdfTapis',tit:'PDF · Corse Tapis live',sub:'Il PDF di ogni corsa singola',car:'Carica PDF',acc:'.pdf,application/pdf',riga:a=>[breve(a.inizio)+' · '+nf(a.km,2)+' km','PDF']},
   {k:'pdfUnione',da:'unione',tit:'PDF · Unioni',sub:'Tapis live + orologio, con le metriche del passo',riga:a=>[breve(a.inizio)+' · '+nf(a.km,2)+' km · '+a.o.laps.length+' lap','PDF']},
   {k:'ecg',tit:'PDF · ECG 4myHeart',sub:'Tracciati ECG',car:'Carica ECG',acc:'.pdf,application/pdf',riga:a=>[breve(a.inizio)+(a.o.attivita?' · '+a.o.attivita:''),'PDF']},
+  {k:'ciclismo',tit:'PDF · Ciclismo',sub:'Pedalate con ECG e sensori di potenza: il PDF della pedalata, da 4myHeart',car:'Carica PDF',acc:'.pdf,application/pdf',riga:a=>[breve(a.inizio)+' · '+tempo(a.dur)+' · '+nf(num(a.o.wMedi),0)+' W · '+nf(num(a.o.cadMedia),0)+' rpm','PDF']},
   {k:'orologio',tit:'FIT da caricare · orologi',sub:'Dagli sportwatch: Garmin e simili, FIT o ZIP. L\'unione con le corse di Tapis live alla stessa ora è automatica.',car:'Carica FIT',acc:'.fit,.zip',riga:a=>[breve(a.inizio)+' · '+(a.o.titolo||'')+' · '+nf(a.km,2)+' km','FIT']},
   {k:'fitUnione',da:'unione',tit:'FIT da scaricare · unioni',sub:'Da caricare su Garmin Connect, Strava e app simili',riga:a=>[breve(a.inizio)+' · '+nf(a.km,2)+' km · '+a.o.laps.length+' lap','FIT']},
   {k:'tapis',tit:'JSON · Corse Tapis live',sub:'Arrivano da soli da Tapis live',car:'Carica JSON',acc:'.json,application/json',riga:a=>[breve(a.inizio)+' · '+nf(a.km,2)+' km','JSON']},
@@ -465,7 +467,8 @@ function apri(a,k){
     if(k==='fitUnione') bottoni([['Scarica FIT',()=>salvaFile(nomeUnione(o,'fit'),fitUnione(o),'application/octet-stream')],['Salva Dropbox',()=>dbxUnione(o,true)],['Elimina unione',()=>conferma('Eliminare questa unione? Spariscono il suo PDF e il suo FIT. Le corse di Tapis live e il file dell\'orologio restano.')]]);
     else bottoni([['Apri PDF',()=>{ const b=pdfUnione(o); mostraPagine(pdfPagine(b),nomeUnione(o,'pdf'),b); }],['Salva PDF',()=>salvaFile(nomeUnione(o,'pdf'),pdfUnione(o),'application/pdf')],['Salva Dropbox',()=>dbxUnione(o,true)],['Elimina unione',()=>conferma('Eliminare questa unione? Spariscono il suo PDF e il suo FIT. Le corse di Tapis live e il file dell\'orologio restano.')]]);
     return; }
-  if(a.t==='pdfTapis'||a.t==='ecg'){ E('sTit').textContent=a.t==='ecg'?'ECG':'PDF · Corsa Tapis live'; E('sDa').textContent=a.t==='ecg'?'Da: 4myHeart':'Da: Tapis live'; E('sFile').textContent=o.file;
+  if(a.t==='pdfTapis'||a.t==='ecg'||a.t==='ciclismo'){ E('sTit').textContent=a.t==='ecg'?'ECG':a.t==='ciclismo'?'PDF · Pedalata':'PDF · Corsa Tapis live'; E('sDa').textContent=a.t==='pdfTapis'?'Da: Tapis live':'Da: 4myHeart';
+    if(a.t==='ciclismo'){ c('Durata',a.dur!=null?tempo(a.dur):'--'); c('Watt medi',nf(num(o.wMedi),0),'W','#FFD54A'); c('Watt max',nf(num(o.wMax),0),'W','#FFD54A'); c('Cadenza',nf(num(o.cadMedia),0),'rpm'); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('FC max',nf(num(o.fcMax),0),'bpm','#FF8080'); c('ECG',nf(num(o.ecg),0)); } E('sFile').textContent=o.file;
     if(a.t==='ecg'&&a.dur!=null){ c('Durata',tempo(a.dur)); c('Tracciati',nf(num(o.tracciati),0)); c('FC media',nf(num(o.fcMedia),0),'bpm','#FF8080'); c('RMSSD',nf(num(o.rmssd),0),'ms','#5CD6FF'); }
     if(a.t==='pdfTapis') c('Distanza',nf(a.km,2),'km');
     bottoni([['Apri PDF',()=>{ try{ mostraPagine(pdfPagine(o.byte),o.file,o.byte); }catch(e){ E('sMsg').textContent=e.message; } }],['Salva PDF',()=>salvaFile(o.file,o.byte,'application/pdf')],['Elimina',()=>conferma('Eliminare questo PDF da 4mySports?'+(a.t==='ecg'?' L\'elenco di 4myHeart non cambia.':''))]]); return; }
@@ -543,6 +546,7 @@ function leggiPdfFile(nome,u8){
   let m=/(\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)-(Corsa|Camminata)[^.]*?-(\d+\.\d\d)km/i.exec(nome);
   if(m&&/Tapis live - pagina|Tapis live · pagina|Tapis live \x95 pagina|Tapis live \xb7 pagina/.test(t)){ const ms=new Date(2000+ +m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime();
     return {s:'corse',o:{id:'pdf-tapis-'+ms+'-'+m[7],formato:'4my-pdf',app:'Tapis live',file:nome.replace(/^[0-9a-f]{8}-/,''),inizio_ms:ms,riepilogo:{distanza_km:+m[7]},byte:u8}}; }
+  const pd=/(\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)-Pedalata-/i.exec(nome); if(pd){ const ms=new Date(2000+ +pd[1],pd[2]-1,+pd[3],+pd[4],+pd[5]).getTime(); return {s:'misure',o:{id:'ped-file-'+ms,formato:'4my-pedalata',file:nome.replace(/^[0-9a-f]{8}-/,''),inizio:new Date(ms).toISOString(),byte:u8}}; }
   let e=/^ECG-.*?(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)/i.exec(nome); const n=/(\d\d)-(\d\d)-(\d\d)-(\d\d)(\d\d)-ECG-/i.exec(nome); if(n) e=[0,'20'+n[1],...n.slice(2)];
   if(e){ const ms=new Date(+e[1],e[2]-1,+e[3],+e[4],+e[5]).getTime(); return {s:'misure',o:{id:'ecg-file-'+ms,formato:'4my-ecg',file:nome.replace(/^[0-9a-f]{8}-/,''),inizio:new Date(ms).toISOString(),byte:u8}}; }
   throw new Error('non è un PDF di Tapis live o di 4myHeart');

@@ -43,6 +43,8 @@
   ol ol{margin:2px 0 4px;color:#bbb}
   .saved{border:1px solid #555;border-radius:12px;padding:12px;margin-top:16px}
   .saved h2{font-size:19px;margin:0 0 6px}
+  input{background:#000;color:#fff;border:1px solid #888;border-radius:10px;padding:10px 8px;font-size:16px;width:100%;font-family:inherit;min-height:44px}
+  .lab{color:#bbb;font-size:13px;margin:6px 0 2px}
   .note{border:1px solid #e74c3c;border-radius:10px;padding:10px;font-size:15px;margin-top:16px}
 </style>
 </head>
@@ -54,7 +56,7 @@
   <a href="4myheart.html" data-app>4myHeart</a>
   <span aria-current="page">Dispositivi</span>
 </nav>
-<div class="nome"><h1><svg aria-hidden="true" viewBox="0 0 24 24" style="height:.9em;width:auto"><polyline points="6,7 17,17 12,21 12,3 17,7 6,17" fill="none" stroke="#5CD6FF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>Dispositivi</h1><small>versione 1.7 prova</small></div>
+<div class="nome"><h1><svg aria-hidden="true" viewBox="0 0 24 24" style="height:.9em;width:auto"><polyline points="6,7 17,17 12,21 12,3 17,7 6,17" fill="none" stroke="#5CD6FF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>Dispositivi</h1><small>versione 1.8 prova</small></div>
 <div class="sub">Ogni tasto cerca solo il suo tipo di apparecchio. Si possono collegare più apparecchi insieme. Ogni apparecchio si collega una volta sola: se è già collegato in un riquadro, non compare nella ricerca di un altro.</div>
 <div class="warn" id="nobt">Questo browser non ha il Bluetooth: apri la pagina in Bluefy.</div>
 
@@ -156,19 +158,40 @@ function pTread(dv){const f=dv.getUint16(0,true);let o=2,r={};
   if(f&512)o+=1;
   if(f&1024&&o+1<dv.byteLength){r['tempo']=tm(dv.getUint16(o,true));o+=2}
   return r}
-function pBike(dv){const f=dv.getUint16(0,true);let o=2,r={};
-  if(!(f&1)){r['velocità']=fx(dv.getUint16(o,true)/100,1)+' km/h';o+=2}
+let BK={};
+function pBike(dv){const f=dv.getUint16(0,true);let o=2,r={};BK={t:Date.now()};
+  if(!(f&1)){BK.v=dv.getUint16(o,true)/100;r['velocità']=fx(BK.v,1)+' km/h';o+=2}
   if(f&2)o+=2;
-  if(f&4){r['cadenza']=Math.round(dv.getUint16(o,true)/2)+' rpm';o+=2}
+  if(f&4){BK.cad=dv.getUint16(o,true)/2;r['cadenza']=Math.round(BK.cad)+' rpm';o+=2}
   if(f&8)o+=2;
   if(f&16){r['distanza']=fx(u24(dv,o)/1000,2)+' km';o+=3}
   if(f&32){r['livello resistenza']=fx(dv.getInt16(o,true)/10,1);o+=2}
-  if(f&64){r['potenza']=dv.getInt16(o,true)+' W';o+=2}
+  if(f&64){BK.w=dv.getInt16(o,true);r['potenza']=BK.w+' W';o+=2}
   if(f&128)o+=2;
   if(f&256){r['energia']=dv.getUint16(o,true)+' kcal';o+=5}
   if(f&512){r['FC dai rulli']=dv.getUint8(o)+' bpm';o+=1}
   if(f&1024)o+=1;
   if(f&2048&&o+1<dv.byteLength){r['tempo']=tm(dv.getUint16(o,true));o+=2}
+  Object.assign(r,derivati());return r}
+/* ---------- rulli: metri per pedalata, marcia stimata, pendenza equivalente ---------- */
+const RUOTA=2.096,CORONE=[50,34];
+const BKEY='dispositivi.bici.v1';
+const bici=()=>{try{return Object.assign({ciclista:85,bici:9,pignoni:[11,12,13,14,15,17,19,21,23,25,28]},JSON.parse(localStorage.getItem(BKEY))||{})}catch(e){return {ciclista:85,bici:9,pignoni:[11,12,13,14,15,17,19,21,23,25,28]}}};
+const salvaBici=o=>{try{localStorage.setItem(BKEY,JSON.stringify(o))}catch(e){}};
+let MPP=[],marcia=null,prova=null;
+function derivati(){const r={},B=bici();
+  if(!(BK.v>1&&BK.cad>20)){marcia=null;return {'metri per pedalata':'—','marcia stimata':'—','pendenza equivalente':'—'}}
+  const mpp=BK.v/3.6*60/BK.cad;MPP.push(mpp);if(MPP.length>5)MPP.shift();
+  const m=MPP.reduce((a,b)=>a+b,0)/MPP.length,rap=m/RUOTA;
+  if(prova&&Date.now()<prova.fine)prova.r.push(rap);
+  r['metri per pedalata']=fx(m,2)+' m';
+  let best=null;for(const c of CORONE)for(const p of B.pignoni){const e=Math.abs(c/p-rap)/rap;if(!best||e<best.e)best={c,p,e}}
+  if(marcia){const e=Math.abs(marcia.c/marcia.p-rap)/rap;if(e<=best.e+0.03&&e<0.08)best={c:marcia.c,p:marcia.p,e}}
+  marcia=best&&best.e<0.08?best:null;
+  r['marcia stimata']=marcia?marcia.c+'×'+marcia.p:'—';
+  if(BK.w!=null&&BK.w>0){const kg=B.ciclista+B.bici,v=BK.v/3.6,g=9.81;const F=BK.w*0.97/v;const gr=(F-0.005*kg*g-0.5*1.2*0.40*v*v)/(kg*g)*100;
+    r['pendenza equivalente']={t:fx(Math.max(-20,Math.min(30,gr)),1)+' %',lab:'pendenza equivalente (stima, '+kg+' kg)'}}
+  else r['pendenza equivalente']='—';
   return r}
 function pPower(dv,k){const st=k.st,f=dv.getUint16(0,true);let o=4,r={};r['potenza']=dv.getInt16(2,true)+' W';
   if(f&1){r['bilanciamento']=fx(dv.getUint8(o)/2,0)+' %';o+=1}
@@ -205,12 +228,12 @@ function pRenpho(dv,k){const b=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLen
 const CARDS=[
  {id:'fc',title:'Frequenza cardiaca',what:'fasce, orologi che trasmettono FC',hint:'Solo FC e battiti RR. La Polar H10 ha anche ECG e accelerometro: l\'accelerometro si legge nel riquadro 6.',req:{filters:[{services:[0x180d]}]},read:{'2a37':pHR}},
  {id:'tapis',title:'Tapis roulant',what:'tapis FTMS',req:{filters:[{services:[0x1826]}]},read:{'2acd':pTread}},
- {id:'stryd',title:'Stryd',what:'footpod di potenza per la corsa',hint:'Un solo collegamento per tutto: potenza, velocità, cadenza, passo, distanza e i dati dei servizi Stryd (per ora grezzi). Correndo, se la cadenza arriva sotto 110 viene raddoppiata. Lo Stryd accetta un collegamento solo: non collegarlo anche all\'orologio o in altre pagine.',req:{filters:[{namePrefix:'Stryd'},{services:[0x1818]},{services:[0x1814]}]},read:{'2a63':pStrydW,'2a53':pStryd},rawSvc:[STRYD_A,STRYD_B]},
+ {id:'stryd',title:'Stryd',what:'footpod di potenza per la corsa',hint:'Un solo collegamento per tutto: potenza, velocità, cadenza, passo, distanza e i dati dei servizi Stryd (per ora grezzi). Correndo, se la cadenza arriva sotto 110 viene raddoppiata. Lo Stryd accetta un collegamento solo: non collegarlo anche all\'orologio o in altre pagine.',req:{filters:[{namePrefix:'Stryd'}]},read:{'2a63':pStrydW,'2a53':pStryd},rawSvc:[STRYD_A,STRYD_B]},
  {id:'sw',title:'Sportwatch',what:'orologi che trasmettono FC e dati di corsa',hint:'Tutto quello che manda l\'orologio, in un posto solo. Sul Fenix va attivata la trasmissione della FC. La cadenza arriva per un piede: qui è già raddoppiata.',req:{filters:[{namePrefix:'fenix'},{namePrefix:'Fenix'},{namePrefix:'Forerunner'},{namePrefix:'Polar'},{namePrefix:'Garmin'},{services:[0x180d]},{services:[0x1814]}]},read:{'2a37':pHR,'2a53':pSW}},
  {id:'vc',title:'Velocità e cadenza',what:'corsa: orologi, fasce, footpod',hint:'La cadenza arriva per un piede: qui è già raddoppiata. Con il tapis collegato vale la velocità del tapis.',req:{filters:[{services:[0x1814]}]},read:{'2a53':pRSC2}},
  {id:'mc',title:'Metriche della corsa',what:'passo, distanza; Polar H10: accelerometro',hint:'Con la Polar H10: cadenza dal torace, oscillazione verticale e movimento (stime), frequenza respiratoria stimata dai battiti RR, solo da fermo. Oscillazione e tempo di contatto di Garmin restano chiusi.',req:{filters:[{services:[0x1814]},{namePrefix:'Polar H10'},{namePrefix:'Polar H9'}]},read:{'2a53':pRSC3,'2a37':pRR3},after:avviaAcc},
  {id:'rulli',title:'Rulli e bici smart',what:'rulli FTMS',hint:'Se il rullo accetta i comandi, sotto compaiono livello, watt fissi e pendenza. Il rullo ubbidisce a una sola app alla volta.',req:{filters:[{services:[0x1826]}]},read:{'2ad2':pBike},after:comandiRullo,ctl:true},
- {id:'pot',title:'Potenza (pedali)',what:'pedali e sensori di potenza',hint:'Assioma Duo: basta collegare il pedale sinistro (L).',req:{filters:[{services:[0x1818]}]},read:{'2a63':pPower}},
+ {id:'pot',title:'Potenza (pedali)',what:'pedali e sensori di potenza, anche in coppia',hint:'«Collega pedali»: scegli il primo pedale, poi tocca «Aggiungi il secondo» e scegli l\'altro. Dalla volta dopo, se Bluefy li ricorda, un tocco li ricollega tutti e due. Se un pedale manda già il totale (Assioma Duo in coppia), la pagina non somma.',pair:true,ctl:true},
  {id:'pa',title:'Pressione arteriosa',what:'misuratori Bluetooth',wait:'In attesa della misura',hint:'Il misuratore si collega solo per pochi secondi, quando manda la misura: dopo «Collega» la pagina resta in ascolto per 15 minuti e lo riprende da sola. La prima volta: tieni premuto il tasto Bluetooth finché lampeggia «P». Tienilo in ascolto in una pagina sola.',req:{filters:[{services:[0x1810]},{namePrefix:'BLEsmart'},{namePrefix:'BLESmart'}]},read:{'2a35':pBP},after:archivioPA,ctl:true},
  {id:'bil',title:'Bilancia',what:'bilance standard',wait:'Sali sulla bilancia',req:{filters:[{services:[0x181d]},{services:[0x181b]}]},read:{'2a9d':pWeight,'2a9c':pBody}},
  {id:'renpho',title:'Bilancia Renpho',what:'protocollo Renpho',wait:'Sali sulla bilancia',hint:'Resta in ascolto 15 minuti. Prova: il peso letto è da confrontare con il display. Le % si calcolano nell\'app Renpho dall\'impedenza.',req:{filters:[{services:[0xffe0]},{services:[0xfff0]},{namePrefix:'QN'},{namePrefix:'Renpho'},{namePrefix:'RENPHO'}]},anyNotify:pRenpho,anySvc:['ffe0','fff0']},
@@ -223,16 +246,16 @@ const host=$('cards');
 CARDS.forEach((c,i)=>{
   S[c.id]={c,dev:null,vals:{},st:{},all:{}};
   const el=document.createElement('div');el.className='card';el.id='card-'+c.id;
-  el.innerHTML='<div class="head"><div><div class="title">'+(i+1)+'. '+esc(c.title)+'</div><div class="what">'+esc(c.what)+'</div></div><button id="btn-'+c.id+'">'+(c.gps?'Avvia GPS':'Collega')+'</button></div>'+
+  el.innerHTML='<div class="head"><div><div class="title">'+(i+1)+'. '+esc(c.title)+'</div><div class="what">'+esc(c.what)+'</div></div><button id="btn-'+c.id+'">'+(c.pair?'Collega pedali':c.gps?'Avvia GPS':'Collega')+'</button></div>'+
    '<div class="state no" id="st-'+c.id+'">○ Non collegato</div><div class="dev" id="dev-'+c.id+'"></div>'+(c.hint?'<div class="hint">'+esc(c.hint)+'</div>':'')+
    (c.ctl?'<div class="ctl" id="ctl-'+c.id+'" hidden></div>':'')+
    '<div class="tx" id="tx-'+c.id+'" style="display:none"><h3>Cosa trasmette</h3><div class="grid" id="cells-'+c.id+'"></div><ol id="svc-'+c.id+'"></ol></div>';
   host.appendChild(el);
-  $('btn-'+c.id).addEventListener('click',()=>c.gps?(S[c.id].dev?gpsStop():gpsStart()):(S[c.id].dev?disc(c.id):conn(c.id)));
+  $('btn-'+c.id).addEventListener('click',()=>c.pair?(S[c.id].dev?potStop():potStart()):c.gps?(S[c.id].dev?gpsStop():gpsStart()):(S[c.id].dev?disc(c.id):conn(c.id)));
 });
 
 function setState(id,cls,txt){const k=S[id];$('card-'+id).className='card'+(cls==='ok'?' on':cls==='wt'?' wait':'');const s=$('st-'+id);s.className='state '+cls;s.textContent=(cls==='ok'?'● ':cls==='wt'?'◐ ':cls==='red'?'✕ ':'○ ')+txt;
-  const b=$('btn-'+id);b.textContent=k.c.gps?(k.dev?'Ferma GPS':'Avvia GPS'):(k.dev?'Scollega':'Collega');b.className=k.dev?'live':'';counts()}
+  const b=$('btn-'+id);b.textContent=k.c.pair?(k.dev?'Scollega':'Collega pedali'):k.c.gps?(k.dev?'Ferma GPS':'Avvia GPS'):(k.dev?'Scollega':'Collega');b.className=k.dev?'live':'';counts()}
 function counts(){let on=0,w=0;for(const id in S){if(S[id].dev){if($('card-'+id).classList.contains('wait'))w++;else on++}}$('nOn').textContent=on;$('nWait').textContent=w}
 function cells(id,upd){const k=S[id];if(!upd)return;Object.assign(k.vals,upd);$('cells-'+id).innerHTML=Object.entries(k.vals).map(([l,v])=>{const o=v&&typeof v==='object'?v:{t:v};return '<div class="cell'+(o.dim?' dim':'')+'"><b>'+esc(o.t)+'</b><span>'+esc(o.lab||l)+'</span></div>'}).join('')}
 
@@ -366,7 +389,8 @@ setInterval(()=>{
 
 /* ---------- riquadro 5: comandi del rullo (FTMS) ---------- */
 async function comandiRullo(k,id){
-  const cp=k.all['2ad9'],box=$('ctl-'+id);if(!cp){box.hidden=true;return}
+  const cp=k.all['2ad9'],box=$('ctl-'+id);box.hidden=false;box.innerHTML='';const extra=document.createElement('div');extra.id='rm-extra';
+  if(!cp){box.appendChild(extra);biciCtl(extra);return}
   const C=k.ctl={mode:'liv',liv:1,w:100,g:0,inc:1,rmin:null,rmax:null,wmin:null,wmax:null,preso:false,liv16:false};
   try{const v=await k.all['2ad6'].readValue();C.rmin=v.getInt16(0,true)/10;C.rmax=v.getInt16(2,true)/10;C.inc=v.getUint16(4,true)/10||1;C.liv=C.rmin}catch(e){}
   try{const v=await k.all['2ad8'].readValue();C.wmin=v.getInt16(0,true);C.wmax=v.getInt16(2,true)}catch(e){}
@@ -394,7 +418,18 @@ async function comandiRullo(k,id){
     else{C.g=Math.round((C.g+s*0.5)*10)/10;C.g=Math.max(-10,Math.min(20,C.g))}
     show();$('rm-st').textContent='Invio…';invia()};
   $('rm-meno').onclick=()=>step(-1);$('rm-piu').onclick=()=>step(1);
+  box.appendChild(extra);biciCtl(extra);
 }
+function biciCtl(el){const B=bici();
+  el.innerHTML='<div class="tx"><h3>Bici (per marcia e pendenza)</h3><div class="grid"><div><div class="lab">peso ciclista kg</div><input id="bk-c" type="number" inputmode="decimal" value="'+B.ciclista+'"></div><div><div class="lab">peso bici kg</div><input id="bk-b" type="number" inputmode="decimal" value="'+B.bici+'"></div></div>'+
+   '<div class="hint">Corone 50/34 · pignoni '+B.pignoni.join('-')+' · ruota 2,096 m</div>'+
+   '<button id="bk-t" style="margin-top:8px">Controlla i pignoni</button><div class="hint" id="bk-r">Metti la corona da 50, pedala regolare 20 secondi su un pignone, poi tocca di nuovo per il pignone seguente.</div></div>';
+  const sv=()=>{const o=bici();o.ciclista=parseFloat($('bk-c').value.replace(',','.'))||85;o.bici=parseFloat($('bk-b').value.replace(',','.'))||9;salvaBici(o)};
+  $('bk-c').onchange=sv;$('bk-b').onchange=sv;
+  $('bk-t').onclick=()=>{if(prova&&Date.now()<prova.fine)return;prova={fine:Date.now()+20000,r:[]};$('bk-r').textContent='Misuro per 20 secondi: pedala regolare…';
+    setTimeout(()=>{const a=prova.r.slice().sort((x,y)=>x-y);if(a.length<5){$('bk-r').textContent='Pochi dati: il rullo deve mandare velocità e cadenza. Riprova pedalando.';return}
+      const md=a[Math.floor(a.length/2)];$('bk-r').textContent='Con la corona da 50: pignone di circa '+fx(50/md,1)+' denti (con la 34: '+fx(34/md,1)+'). Rapporto '+fx(md,2)+'.'},20500)}}
+
 
 /* ---------- riquadro 7: archivio del misuratore ---------- */
 async function archivioPA(k,id){
@@ -453,6 +488,58 @@ async function suDropbox(L){
   return 'Dropbox: salvate in 4myHealth/PA e aggiunte a PA.csv.';
 }
 
+/* ---------- pedali in coppia ---------- */
+const PKEY='dispositivi.pedali.v1';
+const P={devs:[]};
+const lato=n=>/R$/i.test(n||'')?'destro':/L$/i.test(n||'')?'sinistro':'pedale';
+function potRender(){const k=S.pot,box=$('ctl-pot');const L=P.devs;
+  k.dev=L.length?{pair:true}:null;
+  const v={};let tot=null,duo=false;
+  for(const d of L){const on=d.dev&&d.dev.gatt.connected&&Date.now()-(d.t||0)<4000;
+    v['watt '+d.side+' · '+d.name]={t:on&&d.w!=null?d.w+' W':'—',dim:!on,lab:'watt '+d.side+' · '+d.name+(d.batt?' · batteria '+d.batt:'')+(on?'':' · non arriva')};
+    if(on&&d.bal)duo=true}
+  const vivi=L.filter(d=>d.dev&&d.dev.gatt.connected&&Date.now()-(d.t||0)<4000&&d.w!=null);
+  if(duo){const m=vivi.find(d=>d.bal);tot=m.w;v['watt totali']={t:tot+' W',lab:'watt totali (il '+m.side+' manda già il totale)'}}
+  else if(vivi.length>=2){tot=vivi.reduce((a,d)=>a+d.w,0);v['watt totali']={t:tot+' W',lab:'watt totali (somma dei due)'}}
+  else if(vivi.length===1){v['watt totali']={t:vivi[0].w+' W',dim:true,lab:'solo il '+vivi[0].side+': '+(vivi[0].side==='sinistro'?'manca il destro':vivi[0].side==='destro'?'manca il sinistro':'manca l\'altro')+' · watt di un pedale solo'}}
+  const cad=vivi.map(d=>d.cad).find(c=>c!=null);v['cadenza']=cad!=null?cad+' rpm':'—';
+  k.vals={};cells('pot',v);$('tx-pot').style.display=L.length?'':'none';
+  box.hidden=!L.length;box.innerHTML=L.length<2?'<button id="pot-add">Aggiungi il secondo</button>':'';
+  if($('pot-add'))$('pot-add').onclick=()=>potScegli();
+  const n=vivi.length;$('dev-pot').textContent=L.map(d=>d.name).join(' + ');
+  setState('pot',n?'ok':L.length?'wt':'no',n===2||duo?'Collegati':n===1?'Collegato un pedale':L.length?'Collegamento…':'Non collegato')}
+function potPacket(d,dv){const f=dv.getUint16(0,true);let o=4;d.w=dv.getInt16(2,true);d.t=Date.now();d.bal=!!(f&1);if(f&1)o+=1;if(f&4)o+=2;if(f&16)o+=6;
+  if(f&32&&o+3<dv.byteLength){const c=dv.getUint16(o,true),t=dv.getUint16(o+2,true);const st=d.st;
+    if(st.c!=null){const dc=(c-st.c+65536)%65536,dtt=((t-st.t+65536)%65536)/1024;if(dtt>0&&dc<20){d.cad=Math.round(dc/dtt*60);st.z=0}else if(dc===0&&++st.z>3)d.cad=0}st.c=c;st.t=t}
+  potRender()}
+async function potApri(dev){
+  if(P.devs.some(x=>x.dev===dev||x.dev.id===dev.id))return;
+  const d={dev,name:dev.name||'pedale',side:lato(dev.name),st:{}};P.devs.push(d);potRender();
+  if(!dev._pot){dev._pot=true;dev.addEventListener('gattserverdisconnected',()=>{if(P.devs.includes(d)){potRender();potRiprova(d)}})}
+  await potGatt(d)}
+async function potGatt(d){try{const g=d.dev.gatt.connected?d.dev.gatt:await Promise.race([d.dev.gatt.connect(),sleep(10000).then(()=>{throw new Error('tempo scaduto')})]);
+    const sv=await g.getPrimaryService(U(0x1818));const ch=await sv.getCharacteristic(U(0x2a63));
+    if(!ch._p){ch._p=true;ch.addEventListener('characteristicvaluechanged',e=>{if(P.devs.includes(d))potPacket(d,e.target.value)})}
+    await ch.startNotifications();
+    try{const b=await (await g.getPrimaryService(U(0x180f))).getCharacteristic(U(0x2a19));d.batt=(await b.readValue()).getUint8(0)+'%'}catch(e){}
+    potRicorda();potRender();return true}
+  catch(e){potRender();$('st-pot').textContent='◐ '+d.name+': '+errTxt(e);return false}}
+async function potRiprova(d){for(let i=0;i<40&&P.devs.includes(d);i++){await sleep(3000);if(!P.devs.includes(d)||d.dev.gatt.connected)return;if(await potGatt(d))return}}
+function potRicorda(){try{localStorage.setItem(PKEY,JSON.stringify(P.devs.map(d=>d.dev.id)))}catch(e){}}
+async function potScegli(){
+  if(!navigator.bluetooth){setState('pot','red','Bluetooth non disponibile in questo browser');return}
+  try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:[U(0x1818)]},{namePrefix:'ASSIOMA'}],optionalServices:[U(0x1818),U(0x180f),U(0x180a)]});await potApri(dev)}
+  catch(e){if(!(e&&e.name==='NotFoundError')&&!/cancel|annull/i.test(errTxt(e)))$('st-pot').textContent='✕ '+errTxt(e);potRender()}}
+async function potStart(){
+  let ids=[];try{ids=JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){}
+  if(ids.length&&navigator.bluetooth&&navigator.bluetooth.getDevices){
+    try{const ds=(await navigator.bluetooth.getDevices()).filter(d=>ids.includes(d.id));
+      if(ds.length){setState('pot','wt','Ricollego '+ds.length+' pedal'+(ds.length>1?'i':'e')+'…');for(const d of ds)await potApri(d);
+        if(P.devs.some(d=>d.dev.gatt.connected))return}}catch(e){}}
+  P.devs=[];await potScegli()}
+setInterval(()=>{if(P.devs.length)potRender()},2000);
+function potStop(){const L=P.devs;P.devs=[];for(const d of L){try{d.dev.gatt.disconnect()}catch(e){}}S.pot.dev=null;S.pot.vals={};$('cells-pot').innerHTML='';$('ctl-pot').hidden=true;$('tx-pot').style.display='none';$('dev-pot').textContent='';setState('pot','no','Non collegato')}
+
 /* ---------- GPS del cellulare ---------- */
 const hav=(a,b)=>{const R=6371000,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t,x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 function gpsStart(){const k=S.gps;
@@ -469,7 +556,7 @@ function gpsStart(){const k=S.gps;
 function gpsStop(msg){const k=S.gps;if(k.watch!=null){try{navigator.geolocation.clearWatch(k.watch)}catch(e){}k.watch=null}k.dev=null;setState('gps',msg?'red':'no',msg||'Fermo')}
 
 /* ---------- uscita: scollega tutto ---------- */
-function scollegaTutto(){if(S.gps&&S.gps.watch!=null){try{navigator.geolocation.clearWatch(S.gps.watch)}catch(e){}S.gps.watch=null}for(const id in S){const k=S[id];k.manual=true;k.loop=(k.loop||0)+1;const d=k.dev;k.dev=null;try{d&&d.gatt&&d.gatt.disconnect()}catch(e){}}}
+function scollegaTutto(){const pl=P.devs;P.devs=[];for(const d of pl){try{d.dev.gatt.disconnect()}catch(e){}}if(S.gps&&S.gps.watch!=null){try{navigator.geolocation.clearWatch(S.gps.watch)}catch(e){}S.gps.watch=null}for(const id in S){const k=S[id];k.manual=true;k.loop=(k.loop||0)+1;const d=k.dev;k.dev=null;try{d&&d.gatt&&d.gatt.disconnect()}catch(e){}}}
 document.querySelectorAll('[data-app]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();scollegaTutto();setTimeout(()=>{location.href=a.href},300)}));
 addEventListener('pagehide',scollegaTutto);
 

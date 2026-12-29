@@ -23,7 +23,7 @@ button.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
 #unote{width:100%;background:#000;color:#fff;border:2px solid #fff;border-radius:12px;padding:10px;font-size:19px;font-family:inherit;line-height:1.3;resize:vertical}
 .row button{flex:1 1 0;padding:clamp(12px,2vh,22px) 6px;font-size:clamp(18px,2.8vh,26px);white-space:nowrap}
 button:disabled{opacity:.35}
-#cont,#go,#tp,#paB,#o2B,#startb,#again,#bsh,#tsv,#lapx,#rcok,#infox{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+#cont,#go,#tp,#paB,#o2B,#sB,#startb,#again,#bsh,#tsv,#lapx,#rcok,#infox{background:#000!important;color:#fff!important;border:2px solid #fff!important}
 #cont:disabled{border-color:#777!important;color:#777!important;opacity:1!important}
 .nb{display:inline-block;border:2px solid #fff;border-radius:6px;padding:0 8px;font-size:14px;font-weight:800;margin:14px 8px 4px 0;color:#fff}
 #ctl{position:fixed;left:0;right:0;bottom:0;max-width:900px;margin:0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line);z-index:5}
@@ -113,7 +113,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 #paB,#paX{font-size:clamp(14px,4.6vw,24px)!important;letter-spacing:-.2px}</style>
 </head>
 <body>
-<div id="ttl" class="hdr"><nav class="nav4 hnav" aria-label="Pagine"><span aria-current="page">Tapis live</span><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a><a href="dispositivi.html">Dispositivi</a></nav><div class="hrow"><span class="hnm">Tapis live<svg aria-hidden="true" viewBox="0 0 44 30" style="height:.9em;width:auto;vertical-align:-0.1em;margin:0 .3em"><g fill="none" stroke="#6BFF8E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="4.5" r="3" fill="#6BFF8E" stroke="none"/><path d="M23 9 L20 17 L26 21 L24 26"/><path d="M20 17 L14 22"/><path d="M22 11 L16 13"/><path d="M22 11 L28 14 L31 11"/><path d="M4 27 L40 27"/><path d="M40 27 L42 14"/><circle cx="6" cy="27" r="1.6" fill="#6BFF8E"/><circle cx="38" cy="27" r="1.6" fill="#6BFF8E"/></g></svg></span><span class="hvr">versione v30</span></div></div>
+<div id="ttl" class="hdr"><nav class="nav4 hnav" aria-label="Pagine"><span aria-current="page">Tapis live</span><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a><a href="dispositivi.html">Dispositivi</a></nav><div class="hrow"><span class="hnm">Tapis live<svg aria-hidden="true" viewBox="0 0 44 30" style="height:.9em;width:auto;vertical-align:-0.1em;margin:0 .3em"><g fill="none" stroke="#6BFF8E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="4.5" r="3" fill="#6BFF8E" stroke="none"/><path d="M23 9 L20 17 L26 21 L24 26"/><path d="M20 17 L14 22"/><path d="M22 11 L16 13"/><path d="M22 11 L28 14 L31 11"/><path d="M4 27 L40 27"/><path d="M40 27 L42 14"/><circle cx="6" cy="27" r="1.6" fill="#6BFF8E"/><circle cx="38" cy="27" r="1.6" fill="#6BFF8E"/></g></svg></span><span class="hvr">versione v31</span></div></div>
 <div id="kpB" class="hide" role="alertdialog" style="border:3px solid #fff;border-radius:14px;padding:12px 14px;margin:8px 0;background:#000"><div style="font-size:21px;font-weight:700;color:#fff;line-height:1.3">Fascia e tapis ancora collegati. Li tengo?</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><button type="button" id="kpSi" style="background:#000!important;color:#fff!important;border:2px solid #fff!important;font-size:20px;padding:13px 4px">Tienili</button><button type="button" id="kpNo" style="background:#000!important;color:#fff!important;border:2px solid #fff!important;font-size:20px;padding:13px 4px">Scollega</button></div><div id="kpS" style="font-size:16px;color:#ddd;font-weight:600;margin-top:8px"></div></div><div id="top">
   <div class="cell" id="nickc" style="margin:6px 0"><label class="lab" for="nick">Nickname</label><input id="nick" type="text" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Scrivi un nickname" style="width:100%;font:inherit;font-size:22px;font-weight:700;padding:10px;border-radius:10px;border:2px solid #fff;background:#000;color:#fff"><div class="lab" style="font-size:13px;margin-top:6px">Il nickname serve per dare un nome preimpostato ai file che salvi. Il nome comprende anche data, ora, tipo di corsa e distanza.</div><div class="lab" id="nickm" style="display:none;font-weight:700;margin-top:6px">Prima scrivi il nickname. Poi puoi continuare.</div></div>
   <div class="grid" style="gap:8px;margin:6px 0">
@@ -145,7 +145,10 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 <div class="cell" style="margin:8px 0"><div class="lab">4. Orologio o HRM Pro: 2ª FC e cadenza (facoltativo)</div>
     <div class="row" style="margin:6px 0"><button id="o2B">Collega</button><button id="o2X" class="sec" disabled>Scollega</button></div>
     <div class="lab" id="o2S">○ Non collegato</div><div class="lab" style="font-size:14px">Sul Fenix attiva «Trasmetti FC». Si può partire anche solo con questo e il tapis: durante la corsa uso la FC più attendibile tra fascia e orologio.</div></div>
-    <div id="ecgr" style="border:3px solid #6BFF8E;border-radius:12px;padding:12px;margin-top:12px">
+    <div class="cell" style="margin:8px 0"><div class="lab">5. Stryd (facoltativo)</div>
+    <div class="row" style="margin:6px 0"><button id="sB">Collega Stryd</button><button id="sX" class="sec" disabled>Scollega</button></div>
+    <div class="lab" id="sS">○ Non collegato</div><div class="lab" style="font-size:14px">Collegalo solo qui (non in Dispositivi né sull'orologio): accetta un collegamento solo. Con lo Stryd Duo, dopo il primo tocca «Aggiungi il secondo».</div></div>
+  <div id="ecgr" style="border:3px solid #6BFF8E;border-radius:12px;padding:12px;margin-top:12px">
   <label style="display:flex;align-items:center;gap:12px;font-size:18px;line-height:1.3;color:#fff"><style>#ecgS{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:32px;margin:0;border:2px solid #fff;border-radius:6px;background:#000;color:#6BFF8E;display:flex;align-items:center;justify-content:center}#ecgS:checked::before{content:"\2713";font:700 26px/1 sans-serif}</style><input type="checkbox" id="ecgS"><span>Registra ECG in sottofondo durante la corsa<br><small style="color:#bbb;font-size:15px">Solo con Polar H10. La corsa, le zone e il riepilogo restano come ora. In attivazione e recupero: 10" ogni 2'30".</small></span></label>
   <label style="display:flex;align-items:center;gap:12px;font-size:18px;line-height:1.3;color:#fff;margin-top:10px"><style>#paSS{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:32px;margin:0;border:2px solid #fff;border-radius:6px;background:#000;color:#FF8FB1;display:flex;align-items:center;justify-content:center}#paSS:checked::before{content:"\2713";font:700 26px/1 sans-serif}</style><input type="checkbox" id="paSS" checked><span>Pressione in sottofondo durante la corsa<br><small style="color:#bbb;font-size:15px">Ogni misura che fai entra da sola, con FC, velocità e pendenza di quel momento. Niente promemoria.</small></span></label>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><div><label class="lab" for="ecgD" style="font-size:15px">Durata</label><select id="ecgD" class="sel"></select></div><div><label class="lab" for="ecgR" style="font-size:15px">Ogni</label><select id="ecgR" class="sel"></select></div></div></div>
@@ -196,6 +199,8 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
     <div class="cell"><div class="lab">Pendenza media</div><div><span class="mid" id="inca">--</span><span class="unit"> %</span></div></div>
     <div class="cell"><div class="lab">Watt attuali (algoritmo)</div><div><span class="mid" id="wta">--</span><span class="unit"> W</span></div></div>
     <div class="cell"><div class="lab">Watt medi (algoritmo)</div><div><span class="mid" id="wtm">--</span><span class="unit"> W</span></div></div>
+    <div class="cell hide stc"><div class="lab">Watt Stryd</div><div><span class="mid" id="wsA">--</span><span class="unit"> W</span></div><div class="lab" id="wsN" style="font-size:13px"></div></div>
+    <div class="cell hide stc"><div class="lab">Watt Stryd medi</div><div><span class="mid" id="wsM">--</span><span class="unit"> W</span></div><div class="lab" id="wsMn" style="font-size:13px"></div></div>
     <div class="cell"><div class="lab">Deriva cardiaca</div><div><span class="mid" id="dr">--</span><span class="unit"> %</span></div><div class="lab" id="drn" style="font-size:13px">serve almeno 10 min</div></div>
     <div class="cell"><div class="lab">Efficienza</div><div><span class="mid" id="ef">--</span></div><div class="lab" id="efn" style="font-size:13px">disponibile dopo 12'</div></div>
     <div class="cell"><div class="lab">Cadenza</div><div><span class="mid" id="cdL">--</span><span class="unit"> passi/min</span></div><div class="lab" id="cdN" style="font-size:13px"></div></div>
@@ -206,7 +211,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
 </div>
 
 <div id="res" class="hide">
-  <div id="ttlR" class="hdr"><nav class="nav4 hnav" aria-label="Pagine"><span aria-current="page">Tapis live</span><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a><a href="dispositivi.html">Dispositivi</a></nav><div class="hrow"><span class="hnm">Tapis live<svg aria-hidden="true" viewBox="0 0 44 30" style="height:.9em;width:auto;vertical-align:-0.1em;margin:0 .3em"><g fill="none" stroke="#6BFF8E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="4.5" r="3" fill="#6BFF8E" stroke="none"/><path d="M23 9 L20 17 L26 21 L24 26"/><path d="M20 17 L14 22"/><path d="M22 11 L16 13"/><path d="M22 11 L28 14 L31 11"/><path d="M4 27 L40 27"/><path d="M40 27 L42 14"/><circle cx="6" cy="27" r="1.6" fill="#6BFF8E"/><circle cx="38" cy="27" r="1.6" fill="#6BFF8E"/></g></svg></span><span class="hvr">versione v30</span></div></div>
+  <div id="ttlR" class="hdr"><nav class="nav4 hnav" aria-label="Pagine"><span aria-current="page">Tapis live</span><a href="4mysports.html">4mySports</a><a href="4myheart.html">4myHeart</a><a href="dispositivi.html">Dispositivi</a></nav><div class="hrow"><span class="hnm">Tapis live<svg aria-hidden="true" viewBox="0 0 44 30" style="height:.9em;width:auto;vertical-align:-0.1em;margin:0 .3em"><g fill="none" stroke="#6BFF8E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="4.5" r="3" fill="#6BFF8E" stroke="none"/><path d="M23 9 L20 17 L26 21 L24 26"/><path d="M20 17 L14 22"/><path d="M22 11 L16 13"/><path d="M22 11 L28 14 L31 11"/><path d="M4 27 L40 27"/><path d="M40 27 L42 14"/><circle cx="6" cy="27" r="1.6" fill="#6BFF8E"/><circle cx="38" cy="27" r="1.6" fill="#6BFF8E"/></g></svg></span><span class="hvr">versione v31</span></div></div>
   <h1>Riepilogo</h1>
   <div><span class="nb" style="margin-top:4px">N. 1</span></div>
   <div class="lab" id="rdate"></div>
@@ -226,7 +231,7 @@ canvas{width:100%;height:170px;background:var(--card);border-radius:12px;display
   <svg id="g3" viewBox="0 0 340 246" width="100%" role="img" aria-label="Grafico a sei linee: frequenza cardiaca, deriva, inclinazione e ascesa, velocità, watt, efficienza"></svg>
   <div><span class="nb">N. 7</span><span class="lab">Tenuta e calo</span></div>
   <div id="ph"></div>
-  <div id="kmbox"></div><div id="lapsbox"></div><div id="ripbox" class="hide"><div class="lab" id="ripTit" style="font-size:20px;margin:10px 0 6px;font-weight:800"></div><div id="ripc" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px"></div><div id="ript"></div></div><div id="pendbox"></div><div id="zpbox"></div><div id="pabox"></div><div id="passobox"></div><div id="ecgbox"></div>
+  <div id="kmbox"></div><div id="lapsbox"></div><div id="ripbox" class="hide"><div class="lab" id="ripTit" style="font-size:20px;margin:10px 0 6px;font-weight:800"></div><div id="ripc" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px"></div><div id="ript"></div></div><div id="pendbox"></div><div id="zpbox"></div><div id="pabox"></div><div id="passobox"></div><div id="strydbox"></div><div id="ecgbox"></div>
   <div><span class="nb">N. 9</span><span class="lab">Il tuo commento</span></div>
   <textarea id="unote" rows="4" maxlength="800" aria-label="Il tuo commento personale" placeholder="Scrivi qui un tuo commento su questa corsa"></textarea>
   <div class="lab" style="font-size:13px;margin:4px 0 8px">Compare nel PDF e nel file JSON di questa corsa. Solo tu puoi cancellarlo. Non passa alle corse successive.</div>
@@ -642,13 +647,13 @@ function tick(){
   }
   if(tmStale&&gapIdx<0){gapIdx=data.length;gapD0=lastDm===null?0:lastDm}
   if(!tmStale&&dmNow!==null)lastDm=dmNow;
-  var AX=axSec(),CD=cadNow();data.push({hp:pVal(),h2:q2At&&Date.now()-q2At<6000?q2Hr:0,fo:fcSel.f?"fomt".indexOf(fcSel.f[0]):-1,cd:CD?CD.v:null,cs:CD?CD.s:null,vo:AX?AX.vo:null,im:AX?AX.im:null,br:axBr,mk:AX?AX.mk:null,lk:lockOn?1:0,t:t,hr:hrStale?0:hrNow(),hrf:hrStale?0:hr,hs:hrStale?0:hrSrc,sp:tmStale?0:sp,dm:tmStale?null:dmNow,inc:tmStale?null:tmInc});if(riprende){data[data.length-1].rp=1;riprende=false}autoCheck();ripTick();artLiveTick();kmTick();
+  var AX=axSec(),CD=cadNow(),SW=stSec();data.push({ws:SW?SW.w:null,wsl:SW?SW.l:null,wsr:SW?SW.r:null,ssp:SW?SW.v:null,sdm:SW?SW.d:null,hp:pVal(),h2:q2At&&Date.now()-q2At<6000?q2Hr:0,fo:fcSel.f?"fomt".indexOf(fcSel.f[0]):-1,cd:CD?CD.v:null,cs:CD?CD.s:null,vo:AX?AX.vo:null,im:AX?AX.im:null,br:axBr,mk:AX?AX.mk:null,lk:lockOn?1:0,t:t,hr:hrStale?0:hrNow(),hrf:hrStale?0:hr,hs:hrStale?0:hrSrc,sp:tmStale?0:sp,dm:tmStale?null:dmNow,inc:tmStale?null:tmInc});if(riprende){data[data.length-1].rp=1;riprende=false}autoCheck();ripTick();artLiveTick();kmTick();
   if(!tmStale&&gapIdx>=0){
     var nG=data.length-1-gapIdx;
     if(nG>0&&dmNow!==null&&dmNow>gapD0){var vg=(dmNow-gapD0)/nG;for(var q=0;q<nG;q++){data[gapIdx+q].sp=vg;data[gapIdx+q].dm=gapD0+(q+1)*vg}}
     gapIdx=-1;
   }
-  $("tm").textContent=fmtT(t);passoLive(CD,AX);if(data.length%30===0)bozzaSalva();
+  $("tm").textContent=fmtT(t);passoLive(CD,AX);strydLive(SW);stGrezzo(t);if(data.length%30===0)bozzaSalva();
   showHR();updLapOv();
   var d=drift();
   if(d===null){var m=Math.max(0,Math.ceil((600-t)/60));$("drn").textContent="disponibile tra circa "+m+" min"}
@@ -1170,8 +1175,10 @@ var curRun=null,lastR=null,runNick="";
 function nfc(v,d){return v===null||v===undefined?"":v.toFixed(d).replace(".",",")}
 function enc(){var o={t:[],h:[],s:[],d:[],i:[]};data.forEach(function(x){o.t.push(Math.round(x.t));o.h.push(x.hr>0?x.hr:0);o.s.push(Math.round(x.sp*100));o.d.push(x.dm===null||x.dm===undefined?-1:Math.round(x.dm));o.i.push(x.inc===null||x.inc===undefined?-999:Math.round(x.inc*10))});
   if(data.some(function(x){return x.h2>0||x.cd||x.vo})){o.x={h2:[],hp:[],fo:[],cd:[],cs:[],vo:[],im:[],br:[],mk:[],lk:[]};data.forEach(function(x){o.x.h2.push(x.h2||0);o.x.hp.push(x.hp||0);o.x.fo.push(x.fo===undefined?-1:x.fo);o.x.cd.push(x.cd?Math.round(x.cd):0);o.x.cs.push(x.cs===null||x.cs===undefined?-1:x.cs);o.x.vo.push(x.vo?Math.round(x.vo*10):0);o.x.im.push(x.im?Math.round(x.im*100):0);o.x.br.push(x.br?Math.round(x.br):0);o.x.mk.push(x.mk===null||x.mk===undefined?-1:x.mk);o.x.lk.push(x.lk||0)})}
+  if(data.some(function(x){return x.ws!==null&&x.ws!==undefined})){o.y={w:[],l:[],r:[],v:[],d:[]};data.forEach(function(x){o.y.w.push(x.ws===null||x.ws===undefined?-1:x.ws);o.y.l.push(x.wsl===null||x.wsl===undefined?-1:x.wsl);o.y.r.push(x.wsr===null||x.wsr===undefined?-1:x.wsr);o.y.v.push(x.ssp===null||x.ssp===undefined?-1:Math.round(x.ssp*100));o.y.d.push(x.sdm===null||x.sdm===undefined?-1:Math.round(x.sdm))})}
   return o}
 function dec(o){var a=[];for(var k=0;k<o.t.length;k++)a.push({t:o.t[k],hr:o.h[k],sp:o.s[k]/100,dm:o.d[k]<0?null:o.d[k],inc:o.i[k]===-999?null:o.i[k]/10,hrf:o.f?o.f[k]:o.h[k],hs:o.q?o.q[k]:0});
+  if(o.y)a.forEach(function(d,k){var S=o.y,q=function(v){return v<0?null:v};d.ws=q(S.w[k]);d.wsl=q(S.l[k]);d.wsr=q(S.r[k]);d.ssp=S.v[k]<0?null:S.v[k]/100;d.sdm=q(S.d[k])});
   if(o.x)a.forEach(function(d,k){var X=o.x;d.h2=X.h2[k]||0;d.hp=X.hp[k]||0;d.fo=X.fo[k];d.cd=X.cd[k]||null;d.cs=X.cs[k]<0?null:X.cs[k];d.vo=X.vo[k]?X.vo[k]/10:null;d.im=X.im[k]?X.im[k]/100:null;d.br=X.br[k]||null;d.mk=X.mk[k]<0?null:X.mk[k];d.lk=X.lk[k]||0});return a}
 /* Corse e nickname nella memoria grande del browser: quella piccola (localStorage) si riempie dopo alcune decine di corse */
 var RM={},tDb=null;
@@ -1195,7 +1202,7 @@ async function tapAvvio(){
   }catch(e){}}
 function salvaNick(v){try{localStorage.setItem("nick",v)}catch(e){}tapPut("dati","nick",v).catch(function(){})}
 function runsIdx(){try{return JSON.parse(localStorage.getItem("runs")||"[]")}catch(e){return []}}
-function runObj(title){return {dn2:q2Name,tp:tipo,at:atd,rd:rcd,d:enc(),l:laps.map(function(l){return [l.a,l.b===null?data.length:l.b,l.auto?1:0]}),es:artRanges(),ar:artTr,pa:paRun,title:title,nick:runNick||nickV(),rs:runStart,rc:[rcHr0,recDrop1,recDrop2],px:fcPx,rr:rrArr.map(function(x){return Math.round(x*1000)}),note:uNote,dn:devName,rt:rrAt.map(function(x){return Math.round(x-runStart)}),pv:pauseIv.map(function(p){return [Math.round(p.a-runStart),p.b===null?null:Math.round(p.b-runStart),p.auto?1:0]}),rcs:rcStart?Math.round(rcStart-runStart):null,f:data.map(function(x){return x.hrf>0?x.hrf:0}),q:data.map(function(x){return x.hs||0})}}
+function runObj(title){return {stN:stNomi(),stG:stG.slice(),dn2:q2Name,tp:tipo,at:atd,rd:rcd,d:enc(),l:laps.map(function(l){return [l.a,l.b===null?data.length:l.b,l.auto?1:0]}),es:artRanges(),ar:artTr,pa:paRun,title:title,nick:runNick||nickV(),rs:runStart,rc:[rcHr0,recDrop1,recDrop2],px:fcPx,rr:rrArr.map(function(x){return Math.round(x*1000)}),note:uNote,dn:devName,rt:rrAt.map(function(x){return Math.round(x-runStart)}),pv:pauseIv.map(function(p){return [Math.round(p.a-runStart),p.b===null?null:Math.round(p.b-runStart),p.auto?1:0]}),rcs:rcStart?Math.round(rcStart-runStart):null,f:data.map(function(x){return x.hrf>0?x.hrf:0}),q:data.map(function(x){return x.hs||0})}}
 function saveRun(){
   if(data.length<30)return;ecgSalva(String(runStart||Date.now()));
   var id=String(runStart||Date.now()),title=$("rtitle").textContent,meta={id:id,title:title,nick:runNick,dist:lastR?lastR.dist:0,dur:lastR?lastR.dur:0};
@@ -1217,7 +1224,7 @@ function repairDm(a){var off=0,pv=null;a.forEach(function(d){if(d.dm!==null&&d.d
 function openRun(id){
   var o=null;try{o=JSON.parse(rsGet(id))}catch(e){}
   if(!o){msg("Attività non trovata.");return}
-  data=dec(o.d);repairDm(data);laps=o.l.map(function(l){return {a:l[0],b:l[1],auto:!!l[2]}});lapActive=false;runStart=o.rs||+id;curRun=id;runNick=o.nick||"";rcHr0=o.rc?o.rc[0]:0;recDrop1=o.rc?o.rc[1]:null;recDrop2=o.rc?o.rc[2]:null;fcPx=o.px||[];rrArr=(o.rr||[]).map(function(x){return x/1000});devName=o.dn||"";q2Name=o.dn2||"";rrAt=(o.rt||[]).map(function(x){return runStart+x});pauseIv=(o.pv||[]).map(function(p){return {a:runStart+p[0],b:p[1]===null?null:runStart+p[1],auto:p.length>2?!!p[2]:null}});v29Apri(o);rcStart=(o.rcs!==null&&o.rcs!==undefined)?runStart+o.rcs:0;uNote=o.note||"";$("unote").value=uNote;maxHR=parseInt($("mx").value)||190;
+  data=dec(o.d);repairDm(data);laps=o.l.map(function(l){return {a:l[0],b:l[1],auto:!!l[2]}});lapActive=false;runStart=o.rs||+id;curRun=id;runNick=o.nick||"";rcHr0=o.rc?o.rc[0]:0;recDrop1=o.rc?o.rc[1]:null;recDrop2=o.rc?o.rc[2]:null;fcPx=o.px||[];rrArr=(o.rr||[]).map(function(x){return x/1000});devName=o.dn||"";q2Name=o.dn2||"";stNomiV=o.stN||"";stG=o.stG||[];rrAt=(o.rt||[]).map(function(x){return runStart+x});pauseIv=(o.pv||[]).map(function(p){return {a:runStart+p[0],b:p[1]===null?null:runStart+p[1],auto:p.length>2?!!p[2]:null}});v29Apri(o);rcStart=(o.rcs!==null&&o.rcs!==undefined)?runStart+o.rcs:0;uNote=o.note||"";$("unote").value=uNote;maxHR=parseInt($("mx").value)||190;
   inLive=false;$("setup").classList.add("hide");$("ttl").classList.add("hide");$("top").classList.add("hide");$("live").classList.add("hide");$("ctl").classList.add("hide");$("res").classList.remove("hide");
   atd=o.at||null;rcd=o.rd||null;tipo=o.tp||null;ecgL=[];ecgCarica(id);
   $("m4s").textContent="";summary();if(lastR&&lastR.tipo==="camminata"&&/^Corsa \d+'$/.test(o.title||""))o.title=o.title.replace("Corsa","Camminata");try{if(lastR){var ix2=runsIdx();ix2.forEach(function(r){if(r.id===String(id)){r.dist=lastR.dist;r.dur=lastR.dur}});localStorage.setItem("runs",JSON.stringify(ix2))}}catch(e){}$("rtitle").textContent=o.title||$("rtitle").textContent;$("tnote").textContent="Attività salvata nel diario";updNick()}
@@ -1375,6 +1382,7 @@ function pdfRecap(){
   if($("pendc")){head("Salita e discesa");grid($("pendc"));var pt2=$("pendbox").querySelector("table");if(pt2){head("Per fasce di pendenza");table(pt2)}}
   if($("zpbox").innerHTML){head($("zpbox").querySelector(".lab").textContent);blocks($("zpbox"))}
   if($("passobox")&&$("passobox").innerHTML){head("Passo, cadenza e respirazione");grid($("passobox"));[].forEach.call($("passobox").querySelectorAll("div.nota30"),function(e){para(e.textContent,9,false,"#333333",3)})}
+  if($("strydbox")&&$("strydbox").innerHTML){head("Stryd");grid($("strydbox"));[].forEach.call($("strydbox").querySelectorAll("div.nota31"),function(e){para(e.textContent,9,false,"#333333",3)})}
   if($("pabox").innerHTML){head("Pressione arteriosa");blocks($("pabox"));[].forEach.call($("pabox").querySelectorAll("div.lab[style*='13px']"),function(e){para(e.textContent,9,false,"#333333",3)})}
   if(ecgL.length){ var PM=72/25.4,ESEC=5,GN=(function(){try{return localStorage.getItem("ecgGain")==="20"?20:10}catch(e){return 10}})();
     var gr=function(x0,t0,w,h){var a=[],b=[];for(var i=0;i*PM<=w+0.01;i++){var X=x0+i*PM;(i%5?a:b).push(f(X)+" "+f(Y(t0))+" m "+f(X)+" "+f(Y(t0+h))+" l")}for(var j=0;j*PM<=h+0.01;j++){var T=t0+j*PM;(j%5?a:b).push(f(x0)+" "+f(Y(T))+" m "+f(x0+w)+" "+f(Y(T))+" l")}cur.push("q 0.953 0.725 0.725 RG 0.25 w "+a.join(" ")+" S Q");cur.push("q 0.878 0.482 0.482 RG 0.6 w "+b.join(" ")+" S Q")};
@@ -1445,7 +1453,7 @@ function hrvJ(h){return h?{rmssd_ms:h.rm===null?null:Math.round(h.rm*10)/10,rr_t
 function rrJ(R){var RF=R.rr;if(!RF)return null;return {descrizione:"intervalli RR in ms con il momento in secondi dall'Avvia, la fase (corsa, pausa, recupero) e sospetto 1 se scartato dal filtro (scarto oltre il 20% dalla mediana dei vicini)",t_s:RF.at.map(function(x){return x===null||!runStart?null:Math.round((x-runStart)/100)/10}),ms:RF.v,fase:RF.ph,sospetto:RF.bad.map(function(b){return b?1:0})}}
 function jsonRun(){
   var R=lastR||{},r2=function(x,n){return x===null||x===undefined?null:Math.round(x*n)/n};
-  var o={app:"Tapis live",versione:"v30",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
+  var o={app:"Tapis live",versione:"v31",titolo:$("rtitle").textContent,nickname:runNick||nickV(),inizio_ms:runStart||null,inizio:runStart?new Date(runStart).toISOString():null,
     impostazioni:{sesso:SX,fc_riposo_bpm:parseInt($("rs").value)||null,fc_max_bpm:parseInt($("mx").value)||null,critical_power_w:parseInt($("cp").value)||null,peso_kg:$("kg").value||null},
     riepilogo:{durata_s:r2(R.dur,1),distanza_km:r2(R.dist,1000),velocita_media_kmh:r2(R.vm,100),velocita_max_kmh:r2(R.vx,10),velocita_max_istantanea_kmh:r2(R.vxI,100),fc_media_bpm:r2(R.fcMed,10),fc_max_bpm:r2(R.fcMax,1),ascesa_totale_m:r2(R.salita,10),salita_totale_km:r2(R.salKm,1000),trimp:r2(R.trimp,10),hrv_rmssd_ms:r2(R.rmssd,10)},
     fascia:{nome:devName||null,rr_ricevuti:!!R.hasRR},
@@ -1468,9 +1476,10 @@ function jsonRun(){
     dati:{descrizione:"un valore per secondo: t secondi dall'inizio, fc battiti al minuto (dopo la correzione), fc_fascia come inviata dalla fascia, fc_origine 0 fascia 1 dai battiti 2 valore tenuto, velocita km/h, distanza metri, pendenza percento",
       t:data.map(function(x){return Math.round(x.t)}),fc:data.map(function(x){return x.hr>0?x.hr:null}),fc_fascia:data.map(function(x){return x.hrf>0?x.hrf:(x.hr>0?x.hr:null)}),fc_origine:data.map(function(x){return x.hs||0}),velocita:data.map(function(x){return r2(x.sp*3.6,100)}),
       distanza:data.map(function(x){return x.dm===null||x.dm===undefined?null:Math.round(x.dm)}),pendenza:data.map(function(x){return r2(x.inc,10)}),fc_stimata:data.map(function(x){return x.est?1:0}),
-      fc_2:data.map(function(x){return x.h2>0?x.h2:null}),fc_scelta_da:data.map(function(x){return x.fo>=0?["fascia","orologio","media","stima"][x.fo]:null}),cadenza:data.map(function(x){return x.cd||null}),cadenza_da:data.map(function(x){return x.cs===null||x.cs===undefined?null:["orologio","fascia","petto"][x.cs]}),
+      fc_2:data.map(function(x){return x.h2>0?x.h2:null}),fc_scelta_da:data.map(function(x){return x.fo>=0?["fascia","orologio","media","stima"][x.fo]:null}),cadenza:data.map(function(x){return x.cd||null}),cadenza_da:data.map(function(x){return x.cs===null||x.cs===undefined?null:["orologio","fascia","petto","stryd"][x.cs]}),
       passo_m:data.map(function(x){return x.cd&&x.sp>1?r2(x.sp/(x.cd/60),100):null}),oscillazione_cm:data.map(function(x){return x.vo||null}),impatto_g:data.map(function(x){return x.im||null}),respirazione:data.map(function(x){return x.br||null}),movimento:data.map(function(x){return x.mk===null||x.mk===undefined?null:["fermo","cammino","corsa"][x.mk]}),fc_uguale_cadenza:data.map(function(x){return x.lk||0})},
-    passo:passoJ(),dispositivo_2:q2Name||null};
+    passo:passoJ(),dispositivo_2:q2Name||null,stryd:strydJ()};
+    if(o.stryd){o.dati.stryd_w=data.map(function(x){return x.ws===undefined?null:x.ws});o.dati.stryd_w_pendenza=data.map(function(x){return stPend(x)});o.dati.stryd_w_sx=data.map(function(x){return x.wsl===undefined?null:x.wsl});o.dati.stryd_w_dx=data.map(function(x){return x.wsr===undefined?null:x.wsr});o.dati.stryd_velocita=data.map(function(x){return x.ssp===null||x.ssp===undefined?null:Math.round(x.ssp*3.6*100)/100});o.dati.stryd_distanza_m=data.map(function(x){return x.sdm===undefined?null:x.sdm});o.stryd_grezzi=stG}
   return JSON.stringify(o)}
 $("djson").onclick=function(){closeMn();try{saveFile(fname()+".json","application/json",jsonRun())}catch(e){msg("Non sono riuscito a creare il file JSON: "+e.message)}};
 $("dcsv").onclick=function(){closeMn();saveFile(fname()+".csv","text/csv",csvRun())};
@@ -1866,7 +1875,7 @@ async function q2Avvia(){var s=await q2Dev.gatt.connect(),hs=await s.getPrimaryS
 async function q2Ricollega(){if(q2Busy||!q2Dev||stopping)return;q2Busy=true;try{await q2Avvia()}catch(e){}await wait(3000);q2Busy=false}
 $("o2B").onclick=q2Collega;$("o2X").onclick=function(){try{if(q2Dev&&q2Dev.gatt.connected)q2Dev.gatt.disconnect()}catch(e){}q2Dev=null;q2Ok=false;q2At=0;q2Hr=0;$("o2S").textContent="○ Non collegato";$("o2X").disabled=true;watchSetup()};
 /* cadenza: orologio/HRM Pro (raddoppiata se serve), poi la fascia principale se manda la cadenza, poi il petto (H10) */
-function cadNow(){var n=Date.now();if(q2Cad&&n-q2CadAt<5000)return {v:q2Cad,s:0};if(p1Cad&&n-p1CadAt<5000)return {v:p1Cad,s:1};if(AXC&&n-AXC.at<5000)return {v:AXC.v,s:2};return null}
+function cadNow(){var n=Date.now();var sc=stCad();if(sc)return sc;if(q2Cad&&n-q2CadAt<5000)return {v:q2Cad,s:0};if(p1Cad&&n-p1CadAt<5000)return {v:p1Cad,s:1};if(AXC&&n-AXC.at<5000)return {v:AXC.v,s:2};return null}
 /* scelta della FC più attendibile, ogni secondo */
 function fcScelta(agg){var p=pVal(),w=q2At&&Date.now()-q2At<6000?q2Hr:0,c=cadNow(),cv=c?c.v:null,S=fcSel,el=inLive&&runStart?(Date.now()-runStart)/1000:999;
   var lk=!!(p>140&&cv&&Math.abs(p-cv)<=8);if(agg){lockN=lk?lockN+1:0;lockOn=lockN>=3}
@@ -1912,16 +1921,16 @@ function axRespiro(){var N=1500;if(AXB.length<N)return null;var W=AXB.slice(-N),
     if(bL&&(!best||bv>best.r))best={r:bv,v:Math.round(60*50/bL)}}
   return best?best.v:null}
 function passoLive(CD,AX){var e=function(i,t){var x=$(i);if(x)x.textContent=t};
-  e("cdL",CD?String(CD.v):"--");e("cdN",CD?["dall'orologio","dalla fascia","dal petto"][CD.s]:"");
+  e("cdL",CD?String(CD.v):"--");e("cdN",CD?(CD.s===3?"dallo Stryd"+(CD.raw&&CD.raw!==CD.v?" · arrivato "+CD.raw+" ×2":""):["dall'orologio","dalla fascia","dal petto"][CD.s]):"");
   e("slL",CD&&sp>1?nf(sp/(CD.v/60),2):"--");e("voL",AX&&AX.vo?nf(AX.vo,1):"--");e("brL",axBr?String(axBr):"--")}
 /* riepilogo */
-function passoCalc(){var c=[],sl=[],vo=[],vr=[],im=[],br=[],h2=[],fo=[0,0,0,0],mk=[0,0,0],lk=0,cs=[0,0,0];
+function passoCalc(){var c=[],sl=[],vo=[],vr=[],im=[],br=[],h2=[],fo=[0,0,0,0],mk=[0,0,0],lk=0,cs=[0,0,0,0];
   data.forEach(function(d){if(d.cd&&d.sp>1){c.push(d.cd);var s_=d.sp/(d.cd/60);sl.push(s_);if(d.vo)vr.push(d.vo/(s_*100)*100)}if(d.cs!==null&&d.cs!==undefined)cs[d.cs]++;if(d.vo)vo.push(d.vo);if(d.im)im.push(d.im);if(d.br)br.push(d.br);if(d.h2>0)h2.push(d.h2);if(d.fo>=0)fo[d.fo]++;if(d.mk!==null&&d.mk!==undefined)mk[d.mk]++;if(d.lk)lk++});
   var A=function(a){return a.length?avg(a):null};return {cad:A(c),cadX:c.length?Math.max.apply(null,c):null,sl:A(sl),vo:A(vo),vr:A(vr),im:A(im),br:A(br),brX:br.length?Math.max.apply(null,br):null,h2:A(h2),h2X:h2.length?Math.max.apply(null,h2):null,fo:fo,mk:mk,lk:lk,cs:cs}}
 function passoJ(){var P=passoCalc(),r=function(x,n){return x===null?null:Math.round(x*n)/n};return {cadenza_media:r(P.cad,1),cadenza_max:P.cadX,passo_medio_m:r(P.sl,100),oscillazione_media_cm:r(P.vo,10),rapporto_verticale_pct:r(P.vr,10),impatto_medio_g:r(P.im,100),respirazione_media:r(P.br,1),fc_2_media:r(P.h2,1),fc_2_max:P.h2X,secondi_fc_da:{fascia:P.fo[0],orologio:P.fo[1],media:P.fo[2],stima:P.fo[3]},secondi_movimento:{fermo:P.mk[0],cammino:P.mk[1],corsa:P.mk[2]},secondi_fc_uguale_cadenza:P.lk}}
 function passoHtml(){var P=passoCalc(),T=P.fo[0]+P.fo[1]+P.fo[2]+P.fo[3];if(!P.cad&&!P.vo&&!P.h2&&!T)return "";
   var c=function(l,v,u,n){return cellH(l,v,v!=="--"?u:"",n?'<div class="lab" style="font-size:13px">'+n+'</div>':'')},v=function(x,d){return x===null?"--":nf(x,d)},pc=function(x){return T?Math.round(x/T*100)+"%":"--"};
-  var cs=P.cs[0]?"dall'orologio":P.cs[1]?"dalla fascia":P.cs[2]?"dal petto":"";
+  var cs=P.cs[3]?"dallo Stryd":P.cs[0]?"dall'orologio":P.cs[1]?"dalla fascia":P.cs[2]?"dal petto":"";
   var h='<div><span class="lab" style="font-weight:800;color:#FFD54A">Passo, cadenza e respirazione</span></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px">'+
     c("Cadenza media",v(P.cad,0),"passi/min",P.cadX?"max "+P.cadX+(cs?" · "+cs:""):"")+c("Lunghezza passo",v(P.sl,2),"m")+
     c("Oscillazione vert.",v(P.vo,1),"cm","dal petto")+c("Rapporto verticale",v(P.vr,1),"%")+
@@ -1944,6 +1953,60 @@ addEventListener("pagehide",function(){bozzaSalva()});document.addEventListener(
 (async function(){var id=null;try{id=localStorage.getItem("tl_bozza")}catch(e){}if(!id)return;var t=null;try{t=await tapGet("dati","bozza")}catch(e){}if(!t)return;var M=JSON.parse(t).meta,q=new Date(M.at||+M.id);
   conferma("Corsa interrotta: la recupero?","Una corsa di "+fmtT(M.dur)+" e "+nf(M.dist||0,2)+" km non è stata terminata. Ultimo salvataggio alle "+("0"+q.getHours()).slice(-2)+":"+("0"+q.getMinutes()).slice(-2)+". Con «Annulla» resta da parte e la recupero prima della prossima corsa.","Recupera",function(){bozzaInArchivio(true)})})();
 
+
+/* ===== v31: Stryd (uno o due, come i pedali) ===== */
+var STR=[],stVia=false,stNomiV="",stG=[];
+var ST_CP="00001818-0000-1000-8000-00805f9b34fb",ST_PM="00002a63-0000-1000-8000-00805f9b34fb",ST_RS="00001814-0000-1000-8000-00805f9b34fb",ST_RM="00002a53-0000-1000-8000-00805f9b34fb",ST_A="3fe7aa12-44e3-cdb5-fc08-7db6a30b0131",ST_B="7e78aa18-72cd-d3b8-a81f-5b7e589bea0f",ST_BAT="0000180f-0000-1000-8000-00805f9b34fb";
+function stNomi(){return STR.length?STR.map(function(p){return p.d.name||"Stryd"}).join(" + "):stNomiV}
+function stLato(n){return /L$/i.test(n||"")?"L":/R$/i.test(n||"")?"R":"U"}
+function hex_(v){var h="";for(var i=0;i<v.byteLength;i++)h+=("0"+v.getUint8(i).toString(16)).slice(-2);return h}
+async function stAggancia(p){var sv=await p.d.gatt.connect();
+  var pc=await (await sv.getPrimaryService(ST_CP)).getCharacteristic(ST_PM);if(!p.hp)p.hp=function(e){var v=e.target.value;if(v.byteLength<4)return;p.w=Math.max(0,v.getInt16(2,true));p.at=Date.now()};pc.addEventListener("characteristicvaluechanged",p.hp);await pc.startNotifications();
+  try{var rc=await (await sv.getPrimaryService(ST_RS)).getCharacteristic(ST_RM);if(!p.hr)p.hr=function(e){var v=e.target.value,f=v.getUint8(0),o=4;p.v=v.getUint16(1,true)/256;p.c=v.getUint8(3);p.run=!!(f&4);if(f&1){p.sl=v.getUint16(o,true)/100;o+=2}if((f&2)&&o+4<=v.byteLength){p.dist=v.getUint32(o,true)/10}p.cAt=Date.now()};rc.addEventListener("characteristicvaluechanged",p.hr);await rc.startNotifications()}catch(e){}
+  [ST_A,ST_B].forEach(async function(u,ix){try{var S=await sv.getPrimaryService(u),L=await S.getCharacteristics();L.forEach(async function(ch){if(!ch.properties||!(ch.properties.notify||ch.properties.indicate))return;ch.addEventListener("characteristicvaluechanged",function(e){p.raw[(ix?"b":"a")+(ch.uuid||"").slice(4,8)]=hex_(e.target.value)});try{await ch.startNotifications()}catch(e){}})}catch(e){}});
+  try{var bc=await (await sv.getPrimaryService(ST_BAT)).getCharacteristic("00002a19-0000-1000-8000-00805f9b34fb");p.batt=(await bc.readValue()).getUint8(0)}catch(e){}}
+function stUI(t){var n=STR.length;$("sB").disabled=n>=2;$("sB").textContent=n===1?"Aggiungi il secondo":"Collega Stryd";$("sX").disabled=!n;
+  if(t)$("sS").textContent=t;else $("sS").textContent=n?"✔ "+STR.map(function(p){return (p.d.name||"Stryd")+(p.lato!=="U"?" ("+(p.lato==="L"?"sinistro":"destro")+")":"")+(p.batt!=null?" · batteria "+p.batt+"%":"")}).join(" + ")+" collegato":"○ Non collegato";
+  [].forEach.call(document.querySelectorAll(".stc"),function(c){c.classList.toggle("hide",!n&&!data.some(function(x){return x.ws!=null}))})}
+$("sB").onclick=async function(){if(!navigator.bluetooth){msg("Questo browser non supporta il Bluetooth.");return}
+  try{stUI(STR.length?"Scegli il secondo Stryd…":"Cerco lo Stryd…");var d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"Stryd"}],optionalServices:[ST_CP,ST_RS,ST_BAT,"0000180a-0000-1000-8000-00805f9b34fb",ST_A,ST_B]});
+    if(STR.some(function(p){return p.d.id===d.id})){stUI("È lo stesso Stryd già collegato.");return}
+    var p={d:d,lato:stLato(d.name),w:null,at:0,v:null,c:null,cAt:0,sl:null,dist:null,run:false,batt:null,raw:{}};
+    d.addEventListener("gattserverdisconnected",function(){stPerso(p)});stUI("Mi collego…");await stAggancia(p);STR.push(p);stVia=false;
+    if(STR.length===2&&STR[0].lato==="U"&&STR[1].lato==="U"){STR[0].lato="L";STR[1].lato="R"}stUI();watchSetup&&watchSetup();
+  }catch(e){stUI(STR.length?null:"○ Non collegato ("+((e&&e.name)||"errore")+")")}};
+function stPerso(p){if(stVia||STR.indexOf(p)<0)return;p.w=null;var n=0;stUI((p.d.name||"Stryd")+" perso: provo a ricollegarlo…");
+  var prova=async function(){if(stVia||STR.indexOf(p)<0)return;n++;try{await stAggancia(p);stUI()}catch(e){if(n<40)setTimeout(prova,3000);else{STR=STR.filter(function(q){return q!==p});stUI()}}};setTimeout(prova,1000)}
+$("sX").onclick=function(){stVia=true;var L=STR;STR=[];L.forEach(function(p){try{if(p.d.gatt.connected)p.d.gatt.disconnect()}catch(e){}});stUI()};
+/* ogni secondo: watt (media se sono due: ognuno stima la potenza di tutto il corpo), velocità, distanza */
+function stSec(){var n=Date.now(),V=STR.filter(function(p){return p.w!==null&&n-p.at<4000});if(!V.length)return null;
+  var w=Math.round(V.reduce(function(a,p){return a+p.w},0)/V.length),l=null,r=null;V.forEach(function(p){if(p.lato==="L")l=p.w;if(p.lato==="R")r=p.w});
+  var vs=V.filter(function(p){return p.v!==null&&n-p.cAt<4000}),v=vs.length?vs.reduce(function(a,p){return a+p.v},0)/vs.length:null,dd=V.filter(function(p){return p.dist!==null});
+  return {w:w,l:V.length>1?l:null,r:V.length>1?r:null,v:v,d:dd.length?dd[0].dist:null}}
+function stCad(){var n=Date.now(),V=STR.filter(function(p){return p.c&&n-p.cAt<4000});if(!V.length)return null;var raw=V[0].c,c=raw,v=sp>1?sp:(V[0].v||0);
+  if(v>1){var a=v/(c/60),b=v/(2*c/60),ok=function(x){return x>=0.35&&x<=1.9};if(!ok(a)&&ok(b))c=c*2;else if(ok(a)&&ok(b)&&c<110&&(V[0].run||v*3.6>=6.5))c=c*2}else if(c<110&&(V[0].run||(V[0].v||0)*3.6>=6.5))c=c*2;
+  return {v:c,s:3,raw:raw}}
+function stPend(d){if(d.ws===null||d.ws===undefined)return null;return Math.round(d.ws+weight()*9.81*(d.sp||0)*((d.inc||0)/100))}
+var stRawT=-99;
+function stGrezzo(t){if(!STR.length)return;var ev=t<1200?1:5;if(t-stRawT<ev)return;stRawT=t;var R={t:t};STR.forEach(function(p,i){for(var k in p.raw)R[(STR.length>1?(p.lato||i)+"_":"")+k]=p.raw[k]});if(Object.keys(R).length>1&&stG.length<4000)stG.push(R)}
+function strydLive(SW){if(!STR.length)return;stUI();if(!SW){$("wsA").textContent="--";$("wsN").textContent=(STR.length?"Stryd senza dati":"");return}
+  $("wsA").textContent=SW.w;var pw=stPend({ws:SW.w,sp:sp,inc:tmInc});$("wsN").textContent=(Math.abs(pw-SW.w)>=1?"+ pendenza: "+pw+" W (stima)":"")+(SW.l!=null&&SW.r!=null?(Math.abs(pw-SW.w)>=1?" · ":"")+"sx "+SW.l+" · dx "+SW.r:"");
+  var s_=0,n_=0;for(var j=0;j<data.length;j++){if(data[j].ws!=null&&data[j].sp>.5){s_+=data[j].ws;n_++}}$("wsM").textContent=n_?Math.round(s_/n_):"--";$("wsMn").textContent=STR.length>1?"media dei due Stryd":""}
+function strydCalc(){var w=[],wp=[],wt=[],l=[],r=[],dT=0,dS=0,dTall=0,dSall=0,ok=0;
+  data.forEach(function(d){if(d.ws===null||d.ws===undefined||!(d.sp>.5))return;w.push(d.ws);wp.push(stPend(d));wt.push(wattOf(d.sp,d.inc||0));if(d.wsl!=null&&d.wsr!=null){l.push(d.wsl);r.push(d.wsr)}
+    if(d.ssp!=null){dTall+=d.sp;dSall+=d.ssp;if(Math.abs(d.inc||0)<=1&&d.sp>1.1){dT+=d.sp;dS+=d.ssp;ok++}}});
+  if(!w.length)return null;var A=function(a){return a.length?avg(a):null};
+  return {w:A(w),wX:Math.max.apply(null,w),wp:A(wp),wt:A(wt),l:A(l),r:A(r),kmS:dSall/1000,kmT:dTall/1000,fat:ok>=60&&dS>0?dT/dS:null,ok:ok}}
+function strydHtml(){var S=strydCalc();if(!S)return "";var c=function(l,v,u,n){return cellH(l,v,v!=="--"?u:"",n?'<div class="lab" style="font-size:13px">'+n+'</div>':'')},v=function(x,d){return x===null||x===undefined?"--":nf(x,d)};
+  var df=S.w?(S.wt-S.w)/S.w*100:null;
+  var h='<div><span class="lab" style="font-weight:800;color:#FFD54A">Stryd</span></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px">'+
+    c("Watt Stryd",v(S.w,0),"W","max "+S.wX+(stNomi()?" · "+stNomi():""))+c("Stryd + pendenza",v(S.wp,0),"W","stima")+
+    c("Watt Tapis live",v(S.wt,0),"W",df===null?"":(df>=0?"+":"")+nf(df,1)+"% sullo Stryd")+c("Distanza Stryd",v(S.kmS,2),"km","tapis "+nf(S.kmT,2)+(S.fat?" · fattore "+nf(S.fat,3)+" (0-1%)":""))+
+    (S.l!==null?c("Stryd sinistro",v(S.l,0),"W","")+c("Stryd destro",v(S.r,0),"W",""):"")+'</div>';
+  return h+'<div class="lab nota31" style="font-size:13px;margin:4px 0 8px">Stryd + pendenza: watt dello Stryd più la parte della salita (peso × 9,81 × velocità × pendenza), stima. Fattore: distanza del tapis divisa per quella dello Stryd nei tratti a pendenza 0-1%; per calibrare, moltiplica per questo numero il fattore dell\'app Stryd.'+(S.fat?'':' Fattore non calcolato: servono almeno 60" a pendenza 0-1%.')+'</div>'}
+function strydJ(){var S=strydCalc();if(!S)return null;var r=function(x,n){return x===null||x===undefined?null:Math.round(x*n)/n};
+  return {apparecchi:stNomi(),watt_medi:r(S.w,1),watt_max:S.wX,watt_pendenza_medi_stima:r(S.wp,1),watt_tapis_live_medi:r(S.wt,1),watt_sx_medi:r(S.l,1),watt_dx_medi:r(S.r,1),distanza_km:r(S.kmS,1000),distanza_tapis_km:r(S.kmT,1000),fattore_calibrazione:S.fat?r(S.fat,1000):null,secondi_pendenza_0_1:S.ok}}
+
 /* --- riquadri nuovi del riepilogo --- */
 function v29Riep(R){
   if($("vnbox"))$("vnbox").innerHTML=R?vnHtml(R):"";
@@ -1952,7 +2015,8 @@ function v29Riep(R){
   if($("pendbox"))$("pendbox").innerHTML=R?pendHtml(R):"";
   if($("zpbox"))$("zpbox").innerHTML=R?zpHtml(R):"";
   if($("pabox"))$("pabox").innerHTML=paPaRiepHtml();
-  if($("passobox"))$("passobox").innerHTML=R?passoHtml():""}
+  if($("passobox"))$("passobox").innerHTML=R?passoHtml():"";
+  if($("strydbox"))$("strydbox").innerHTML=R?strydHtml():""}
 
 /* --- Dropbox: conferma, carica tutte le corse --- */
 function conferma(tit,sub,ok,cb){$("cfT").textContent=tit;$("cfS").textContent=sub;$("cfOk").textContent=ok;$("cfF").hidden=false;$("cfOk").onclick=function(){$("cfF").hidden=true;cb()};$("cfNo").onclick=function(){$("cfF").hidden=true}}

@@ -67,7 +67,7 @@
   <span aria-current="page">Dispositivi</span>
   <a href="runout.html" data-app>RunOut</a>
 </nav>
-<div class="nome"><h1><svg aria-hidden="true" viewBox="0 0 24 24" style="height:.9em;width:auto"><polyline points="6,7 17,17 12,21 12,3 17,7 6,17" fill="none" stroke="#5CD6FF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>Dispositivi</h1><small>versione 1.9 prova</small></div>
+<div class="nome"><h1><svg aria-hidden="true" viewBox="0 0 24 24" style="height:.9em;width:auto"><polyline points="6,7 17,17 12,21 12,3 17,7 6,17" fill="none" stroke="#5CD6FF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>Dispositivi</h1><small>versione 2.0 prova</small></div>
 <div class="sub">In alto il tasto «Dispositivi»: scegli Salute o Sport, collega un apparecchio e compare tutto quello che manda. Sotto, i riquadri di prova: ogni tasto cerca solo il suo tipo di apparecchio. Si possono collegare più apparecchi insieme. Ogni apparecchio si collega una volta sola: se è già collegato in un riquadro, non compare nella ricerca di un altro.</div>
 <div class="warn" id="nobt">Questo browser non ha il Bluetooth: apri la pagina in Bluefy.</div>
 
@@ -360,7 +360,7 @@ async function setup(id,first){
 }
 function disc(id){
   const k=S[id],dev=k.dev;k.manual=true;k.loop=(k.loop||0)+1;k.recovering=false;
-  if(id==='main'&&k.all[PMD_C]&&dev&&dev.gatt.connected){try{scrivi(k.all[PMD_C],[0x03,0x00]).catch(()=>{});scrivi(k.all[PMD_C],[0x03,0x02]).catch(()=>{})}catch(e){}}
+  if(id==='main'&&k.all[PMD_C]&&dev&&dev.gatt.connected){try{scrivi(k.all[PMD_C],[0x03,0x00]).catch(()=>{});scrivi(k.all[PMD_C],[0x03,0x02]).catch(()=>{});scrivi(k.all[PMD_C],[0x03,0x03]).catch(()=>{})}catch(e){}}
   if(id==='mc'&&k.all[PMD_C]&&dev&&dev.gatt.connected){try{scrivi(k.all[PMD_C],[0x03,0x02]).catch(()=>{})}catch(e){}}
   k.dev=null;
   const altri=dev&&Object.values(S).some(o=>o.dev&&(o.dev===dev||(o.dev.id&&o.dev.id===dev.id)));
@@ -580,7 +580,7 @@ function gpsStop(msg){const k=S.gps;if(k.watch!=null){try{navigator.geolocation.
 /* ---------- tasto principale «Dispositivi» (Salute / Sport) ---------- */
 const MKEY='dispositivi.modo.v1';
 const MODI={
-  sport:{f:[{services:[0x180d]},{services:[0x1814]},{services:[0x1818]},{services:[0x1816]},{services:[0x1826]},{namePrefix:'Stryd'},{namePrefix:'ASSIOMA'}],
+  sport:{f:[{services:[0x180d]},{services:[0x1814]},{services:[0x1818]},{services:[0x1816]},{services:[0x1826]},{namePrefix:'Stryd'},{namePrefix:'ASSIOMA'},{namePrefix:'Polar Sense'}],
     h:'Sport: fasce, sportwatch, Stryd, footpod, sensori bici, pedali, rulli e tapis.'},
   salute:{f:[{services:[0x1810]},{services:[0x181d]},{services:[0x181b]},{services:[0x1822]},{services:[0x1808]},{namePrefix:'BLEsmart'},{namePrefix:'BLESmart'},{namePrefix:'Polar H10'}],
     h:'Salute: misuratori di pressione, bilance, ECG (Polar H10), saturimetri, glicometri.'}};
@@ -603,7 +603,7 @@ function modoUI(){$('m-salute').className=modo==='salute'?'on':'';$('m-sport').c
 ['salute','sport'].forEach(m=>$('m-'+m).onclick=()=>{if(S.main.dev)return;modo=m;try{localStorage.setItem(MKEY,m)}catch(e){}modoUI()});
 $('btn-main').onclick=()=>{if(S.main.dev){disc('main');mainStop();return}MC.req={filters:MODI[modo].f};MC.wait=null;S.main.vals={};$('ecgbox').style.display='none';conn('main')};
 modoUI();
-const GRUPPI=[['Cuore',/^(FC|battiti RR|HRV|ECG)/],['Pressione',/^(mmHg|polso$|pressione media|ora della misura|avvisi|recupero)/],['Peso',/^(peso|BMI|grasso)/],['Saturazione',/^(SpO2|polso SpO2)/],['Glicemia',/^glicemia/],
+const GRUPPI=[['Cuore',/^(FC|battiti RR|battiti PP|contatto|PPI|HRV|ECG|misure disponibili)/],['Pressione',/^(mmHg|polso$|pressione media|ora della misura|avvisi|recupero)/],['Peso',/^(peso|BMI|grasso)/],['Saturazione',/^(SpO2|polso SpO2)/],['Glicemia',/^glicemia/],
   ['Potenza',/^(potenza|W\/kg|efficacia|bilanciamento)/],['Dinamiche di corsa',/(\(Garmin\)|\(Stryd\)|^potenza di forma|^potenza dell|^stiffness)/],['Corsa',/^(velocità$|passo|cadenza$|lunghezza passo|distanza$|cammino)/],
   ['Accelerometro',/^(movimento|respiro|cadenza dal torace|oscillazione verticale$|posizione|impatti|accelerometro)/],['Macchina',/./],['Dati Stryd grezzi',/^ultimo /]];
 function grpOf(key){if(/^ultimo /.test(key))return 'Dati Stryd grezzi';if(GRUPPI[6][1].test(key))return 'Dinamiche di corsa';for(const [g,re] of GRUPPI){if(g==='Macchina'||g==='Dati Stryd grezzi')continue;if(re.test(key))return g}return 'Macchina'}
@@ -620,17 +620,41 @@ async function mainAfter(k,id){
     if(k.all['2a35'])await archivioPA(k,'main')}
   if(k.all[PMD_C]&&k.all[PMD_D])await polarMain(k)}
 /* Polar H10: ECG e accelerometro insieme */
-async function polarMain(k){const c=k.all[PMD_C],d=k.all[PMD_D];k.ecg=[];k.acc=[];k.accv=[];k.base=null;k.accT=Date.now();
+/* Polar (H10, Verity Sense…): misure disponibili, impostazioni lette dal sensore, ECG, accelerometro, PPI */
+const PMD_NOMI={0:'ECG',1:'PPG',2:'accelerometro',3:'PPI',5:'giroscopio',6:'magnetometro'};
+const PMD_LEN={0:2,1:2,2:2,3:4,4:1,5:4};
+async function pmdCmd(c,k,bytes){k.pmdResp=null;await scrivi(c,bytes);for(let i=0;i<30;i++){await sleep(100);const r=k.pmdResp;if(r&&r[1]===bytes[0]&&r[2]===bytes[1])return r}return null}
+async function pmdAvvia(c,k,type){
+  const r=await pmdCmd(c,k,[0x01,type]);const cmd=[0x02,type];const info={};
+  if(r&&r[3]===0){let i=5;while(i+1<r.length){const st=r[i],n=r[i+1],L=PMD_LEN[st]||2;const vals=[];for(let j=0;j<n;j++){let v=0;for(let b=0;b<L;b++)v|=r[i+2+j*L+b]<<(8*b);vals.push(v)}i+=2+n*L;
+      let v=vals[0];if(st===0&&type===2&&vals.includes(52))v=52;if(st===2&&vals.includes(8))v=8;info[st]=v;cmd.push(st,1);for(let b=0;b<L;b++)cmd.push((v>>(8*b))&255)}}
+  const a=await pmdCmd(c,k,cmd);if(!a)throw new Error('nessuna risposta');if(a[3]!==0)throw new Error('codice '+a[3]);return info}
+function leggiBit(buf,pos,n){let v=0;for(let i=0;i<n;i++){const by=buf[(pos+i)>>3];if(by>>((pos+i)&7)&1)v|=1<<i}if(v&(1<<(n-1)))v-=1<<n;return v}
+function decodAcc(kk,v){const ft=v.getUint8(9),u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);const out=[];
+  if(ft&0x80){const res=kk.accRes||16,B=Math.ceil(res/8);let i=10;const ref=[];for(let c=0;c<3;c++){let n=0;for(let b=0;b<B;b++)n|=u[i+b]<<(8*b);if(n&(1<<(res-1)))n-=1<<res;ref.push(n);i+=B}out.push(ref.slice());
+    while(i+1<u.length){const w=u[i],cnt=u[i+1];i+=2;const bits=w*cnt*3,bytes=Math.ceil(bits/8);if(i+bytes>u.length||!w)break;const blk=u.subarray(i,i+bytes);let pos=0;
+      for(let s=0;s<cnt;s++){for(let c=0;c<3;c++){ref[c]+=leggiBit(blk,pos,w);pos+=w}out.push(ref.slice())}i+=bytes}}
+  else{const st=ft===0x01?6:ft===0x02?9:ft===0x00?3:0;if(!st)return null;for(let i=10;i+st<=v.byteLength;i+=st){if(st===6)out.push([v.getInt16(i,true),v.getInt16(i+2,true),v.getInt16(i+4,true)]);else if(st===3)out.push([v.getInt8(i),v.getInt8(i+1),v.getInt8(i+2)]);
+    else{const r=o=>{let n=v.getUint8(o)|v.getUint8(o+1)<<8|v.getUint8(o+2)<<16;if(n&0x800000)n-=0x1000000;return n};out.push([r(i),r(i+3),r(i+6)])}}}
+  return out}
+async function polarMain(k){const c=k.all[PMD_C],d=k.all[PMD_D];k.ecg=[];k.acc=[];k.accv=[];k.base=null;k.accT=Date.now();k.accRes=16;
+  if(!c._main){c._main=true;c.addEventListener('characteristicvaluechanged',ev=>{const v=ev.target.value;const u=new Uint8Array(v.byteLength);for(let i=0;i<v.byteLength;i++)u[i]=v.getUint8(i);if(u[0]===0xF0)S.main.pmdResp=u})}
   if(!d._main){d._main=true;d.addEventListener('characteristicvaluechanged',ev=>{const kk=S.main;if(!kk.dev)return;const v=ev.target.value,ty=v.getUint8(0);
     if(ty===0x00&&v.getUint8(9)===0x00){for(let i=10;i+2<v.byteLength;i+=3){let n=v.getUint8(i)|v.getUint8(i+1)<<8|v.getUint8(i+2)<<16;if(n&0x800000)n-=0x1000000;kk.ecg.push(n/1000)}if(kk.ecg.length>2000)kk.ecg.splice(0,kk.ecg.length-2000)}
-    else if(ty===0x02){const ft=v.getUint8(9),st=ft===0x01?6:ft===0x02?9:ft===0x00?3:0;if(!st){kk.accFmt='compresso';return}
-      for(let i=10;i+st<=v.byteLength;i+=st){let x,y,z;if(st===6){x=v.getInt16(i,true);y=v.getInt16(i+2,true);z=v.getInt16(i+4,true)}else if(st===3){x=v.getInt8(i);y=v.getInt8(i+1);z=v.getInt8(i+2)}else{const r=o=>{let n=v.getUint8(o)|v.getUint8(o+1)<<8|v.getUint8(o+2)<<16;if(n&0x800000)n-=0x1000000;return n};x=r(i);y=r(i+3);z=r(i+6)}
-        kk.accv.push([x/1000,y/1000,z/1000]);kk.acc.push(Math.sqrt(x*x+y*y+z*z)/1000)}
-      if(kk.acc.length>FS*20){kk.acc=kk.acc.slice(-FS*15);kk.accv=kk.accv.slice(-FS*15)}}})}
+    else if(ty===0x02){const L=decodAcc(kk,v);if(!L){kk.accFmt='formato '+v.getUint8(9);return}
+      for(const [x,y,z] of L){kk.accv.push([x/1000,y/1000,z/1000]);kk.acc.push(Math.sqrt(x*x+y*y+z*z)/1000)}
+      if(kk.acc.length>FS*20){kk.acc=kk.acc.slice(-FS*15);kk.accv=kk.accv.slice(-FS*15)}}
+    else if(ty===0x03){const upd={};for(let i=10;i+5<v.byteLength;i+=6){const hr=v.getUint8(i),pp=v.getUint16(i+1,true),er=v.getUint16(i+3,true),fl=v.getUint8(i+5);
+        if(!(fl&1)&&pp>=300&&pp<=2000){kk.rr=kk.rr||[];kk.rrT=(kk.rrT||0)+pp/1000;kk.rr.push({t:kk.rrT,rr:pp});if(kk.rr.length>400)kk.rr=kk.rr.slice(-400)}
+        upd['battiti PP']={t:pp+' ms',lab:'battiti PP (dal polso/tempia) · errore ± '+er+' ms'};if(fl&4)upd['contatto']={t:fl&2?'sì':'no',lab:'contatto con la pelle'};if(hr)upd['FC']={t:hr+' bpm',lab:'FC (dal sensore ottico)'}}
+      kk.fcT=kk.fcT||Date.now();cells('main',upd)}})}
   try{await c.startNotifications()}catch(e){}try{await d.startNotifications()}catch(e){}
-  try{await scrivi(c,[0x02,0x00,0x00,0x01,0x82,0x00,0x01,0x01,0x0E,0x00]);$('ecgbox').style.display='';cells('main',{'ECG':'in diretta'})}catch(e){cells('main',{'ECG':'non avviato: '+errTxt(e)})}
-  await sleep(400);
-  try{await scrivi(c,[0x02,0x02,0x00,0x01,0x34,0x00,0x01,0x01,0x10,0x00,0x02,0x01,0x08,0x00]);cells('main',{'accelerometro':'avviato'})}catch(e){cells('main',{'accelerometro':'non avviato: '+errTxt(e)})}}
+  let feat=null;try{const f=await c.readValue();if(f.getUint8(0)===0x0F)feat=f.getUint8(1)|(f.byteLength>2?f.getUint8(2)<<8:0)}catch(e){}
+  const has=t=>feat==null?(t===0||t===2):!!(feat&(1<<t));
+  if(feat!=null)cells('main',{'misure disponibili':{t:Object.keys(PMD_NOMI).filter(t=>feat&(1<<t)).map(t=>PMD_NOMI[t]).join(', ')||'nessuna',lab:'misure disponibili nel sensore (codice '+feat.toString(16)+')',wide:true}});
+  if(has(0)){try{await scrivi(c,[0x02,0x00,0x00,0x01,0x82,0x00,0x01,0x01,0x0E,0x00]);$('ecgbox').style.display='';cells('main',{'ECG':'in diretta'})}catch(e){cells('main',{'ECG':'non avviato: '+errTxt(e)})}await sleep(400)}
+  if(has(2)){try{const inf=await pmdAvvia(c,k,2);if(inf[1])k.accRes=inf[1];cells('main',{'accelerometro':{t:'avviato',lab:'accelerometro'+(inf[0]?' · '+inf[0]+' Hz':'')+(inf[2]?' · ±'+inf[2]+' g':'')}})}catch(e){cells('main',{'accelerometro':'non avviato: '+errTxt(e)})}await sleep(300)}
+  if(has(3)){try{await pmdAvvia(c,k,3);cells('main',{'PPI':{t:'avviato',lab:'PPI · intervalli tra i battiti'}})}catch(e){cells('main',{'PPI':'non avviato: '+errTxt(e)})}}}
 function mainStop(){$('ecgbox').style.display='none';S.main.ecg=[];$('cells-main').innerHTML='';$('tx-main').style.display='none'}
 /* disegno ECG */
 const cv=$('ecg'),g2=cv.getContext('2d');let ex=0,ey=null;g2.fillStyle='#000';g2.fillRect(0,0,cv.width,cv.height);
